@@ -17,7 +17,7 @@ class Account::ShowView < ApplicationView
       items:     [
         { icon: PhlexIcons::Lucide::Truck, key: 'vehicle', path_name: :vehicle, badge: false },
         { icon: PhlexIcons::Lucide::Download, key: 'exports', path_name: :exports, badge: false },
-        { icon: PhlexIcons::Lucide::LifeBuoy, key: 'help', path_name: :help, badge: false }
+        { icon: PhlexIcons::Lucide::CircleQuestionMark, key: 'help', path_name: :help, badge: false }
       ]
     }
   ].freeze
@@ -133,7 +133,7 @@ class Account::ShowView < ApplicationView
     div do
       p(class: 'text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 px-1') { t(group[:title_key]) }
       div(class: 'bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden') do
-        group[:items].each_with_index { |item, index| group_item(item, last: index == group[:items].size - 1) }
+        group[:items].each_with_index { |item, index| group_item(item, last: index == group[:items].size - 1, dense: false) }
       end
     end
   end
@@ -142,15 +142,15 @@ class Account::ShowView < ApplicationView
     div do
       p(class: 'text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2.5 px-1') { t(group[:title_key]) }
       div(class: 'bg-white rounded-xl border border-slate-200 overflow-hidden') do
-        group[:items].each_with_index { |item, index| group_item(item, last: index == group[:items].size - 1) }
+        group[:items].each_with_index { |item, index| group_item(item, last: index == group[:items].size - 1, dense: true) }
       end
     end
   end
 
-  def group_item(item, last:)
+  def group_item(item, last:, dense:)
     link_to(
       helpers.public_send("#{item[:path_name]}_path", **(item[:return_here] ? { return_to: helpers.request.fullpath } : {})),
-      class: "w-full flex items-center gap-3 px-4 py-3.5 hover:bg-slate-50 #{'border-b border-slate-100' unless last}"
+      class: "w-full flex items-center gap-3 px-4 #{dense ? 'py-3' : 'py-3.5'} hover:bg-slate-50 #{'border-b border-slate-100' unless last}"
     ) do
       div(class: 'w-9 h-9 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center flex-shrink-0') do
         render item[:icon].new(class: 'w-[17px] h-[17px]')

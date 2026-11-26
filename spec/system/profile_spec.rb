@@ -17,6 +17,17 @@ RSpec.describe 'Profile', type: :system, js: true do
     expect(page).to fit_the_phone_width
   end
 
+  it 'shows the inline error on the name field without leaving the phone form' do
+    visit edit_profile_path
+    fill_in I18n.t('profiles.edit_view.name'), with: ''
+
+    click_button I18n.t('profiles.edit_view.save')
+
+    expect(page).to have_css('input[name="user[name]"].border-red-300')
+    expect(page).to have_css('p.text-red-600', text: /\S/)
+    expect(page).to fit_the_phone_width
+  end
+
   it 'puts a 220px save button on the desktop topbar before a divider and the bell' do
     create(:notification, user: current_user)
     emulate_desktop_screen
