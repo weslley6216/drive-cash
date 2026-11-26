@@ -17,6 +17,27 @@ RSpec.describe 'Exports', type: :system, js: true do
     expect(page).to fit_the_phone_width
   end
 
+  it 'gives the period chip a 44px tap area and shows the format options and recent exports on a phone' do
+    export = create(:export, user: current_user, format: 'csv', period_kind: 'year', status: 'done')
+    export.file.attach(io: StringIO.new('x' * 88.kilobytes), filename: 'r.csv', content_type: 'text/csv')
+
+    visit exports_path
+
+    period_chip = find('label', text: I18n.t('exports.period.this_month'))
+    rect = box(period_chip)
+    tap_center = rect['x'] + (rect['width'] / 2)
+    top_hit = page.evaluate_script("document.elementFromPoint(#{tap_center}, #{rect['top'] + rect['height'] / 2 - 22 + 1})?.closest('label')?.textContent")
+    bottom_hit = page.evaluate_script("document.elementFromPoint(#{tap_center}, #{rect['top'] + rect['height'] / 2 + 22 - 2})?.closest('label')?.textContent")
+    format_pill = find('label', text: I18n.t('exports.format.pdf'))
+    recent_row = find('p', text: '88 KB', match: :first)
+
+    expect(rect['height']).to be < 44
+    expect([top_hit, bottom_hit]).to eq([I18n.t('exports.period.this_month')] * 2)
+    expect(box(format_pill)['height']).to be >= 44
+    expect(recent_row).to have_text('CSV')
+    expect(page).to fit_the_phone_width
+  end
+
   it 'heads the desktop screen with the export topbar ending in the bell without actions' do
     create(:notification, user: current_user)
     emulate_desktop_screen

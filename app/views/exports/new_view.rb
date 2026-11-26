@@ -116,17 +116,18 @@ module Exports
         }
       ) do
         input(type: 'radio', name: 'export[period_kind]', value: kind, checked: selected, class: 'sr-only', data: { export_period_target: 'radio' })
+        span(class: 'absolute inset-x-0 -inset-y-[5px]', aria_hidden: 'true')
         plain period_label(kind)
       end
     end
 
     def mobile_chip_classes(selected)
-      base = 'rounded-full px-3.5 py-2 text-sm font-medium border cursor-pointer'
+      base = 'relative rounded-full px-3.5 py-2 text-sm font-medium border cursor-pointer'
       selected ? "#{base} bg-slate-800 text-white border-slate-800" : "#{base} bg-white text-slate-600 border-slate-200"
     end
 
     def desktop_chip_classes(selected)
-      base = 'rounded-lg px-3.5 py-2 text-sm font-medium border cursor-pointer'
+      base = 'relative rounded-lg px-3.5 py-2 text-sm font-medium border cursor-pointer'
       selected ? "#{base} bg-blue-600 text-white border-blue-600" : "#{base} bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
     end
 
