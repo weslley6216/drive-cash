@@ -14,10 +14,10 @@ module Help
             desktop_topbar
           end
           screen.with_content do
-            div(class: 'pb-10') do
+            div(class: 'pt-1 pb-10 lg:pt-0') do
               div(class: 'lg:max-w-4xl lg:grid lg:grid-cols-[1.4fr_1fr] lg:gap-6 lg:items-start') do
-                div(class: 'mb-6 lg:mb-0') { faq_section }
-                div(class: 'space-y-6') do
+                div(class: 'mb-5 lg:mb-0') { faq_section }
+                div(class: 'space-y-5 lg:space-y-6') do
                   contact_section
                   about_section
                 end
@@ -54,19 +54,19 @@ module Help
       div(class: 'max-w-2xl') do
         p(class: 'text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 px-1') { t('.faq_title') }
         div(class: 'bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden') do
-          faqs.each_with_index { |faq, index| faq_item(faq, last: index == faqs.size - 1) }
+          faqs.each_with_index { |faq, index| faq_item(faq, open: index.zero?, last: index == faqs.size - 1) }
         end
       end
     end
 
-    def faq_item(faq, last:)
+    def faq_item(faq, open:, last:)
       div(class: (last ? '' : 'border-b border-slate-100'), data: { controller: 'disclosure' }) do
         button(type: 'button', data: { action: 'disclosure#toggle' }, class: 'w-full flex items-center gap-3 px-4 py-3.5 text-left') do
           p(class: 'text-sm font-semibold text-slate-800 flex-1') { faq[:question] }
-          span(data: { disclosure_target: 'iconClosed' }) { render PhlexIcons::Lucide::ChevronDown.new(class: 'w-4 h-4 text-slate-400 flex-shrink-0') }
-          span(class: 'hidden', data: { disclosure_target: 'iconOpen' }) { render PhlexIcons::Lucide::ChevronUp.new(class: 'w-4 h-4 text-slate-400 flex-shrink-0') }
+          span(class: ('hidden' if open), data: { disclosure_target: 'iconClosed' }) { render PhlexIcons::Lucide::ChevronDown.new(class: 'w-4 h-4 text-slate-400 flex-shrink-0') }
+          span(class: ('hidden' unless open), data: { disclosure_target: 'iconOpen' }) { render PhlexIcons::Lucide::ChevronUp.new(class: 'w-4 h-4 text-slate-400 flex-shrink-0') }
         end
-        p(class: 'hidden px-4 pb-4 text-sm text-slate-600 leading-relaxed', data: { disclosure_target: 'panel' }) { faq[:answer] }
+        p(class: class_names('px-4 pb-4 -mt-1 text-sm text-slate-600 leading-relaxed', ('hidden' unless open)), data: { disclosure_target: 'panel' }) { faq[:answer] }
       end
     end
 
