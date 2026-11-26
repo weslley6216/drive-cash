@@ -214,6 +214,14 @@ RSpec.describe 'Notifications', type: :system, js: true do
     expect(page).to have_text(I18n.t('notifications.index.title'))
   end
 
+  it 'shows the empty state with nothing to mark or clear on a phone' do
+    visit notifications_path
+
+    expect(page).to have_text(I18n.t('notifications.index.empty.title'))
+    expect(page).to have_text(I18n.t('notifications.index.empty.description'))
+    expect(page).to fit_the_phone_width
+  end
+
   it 'marks all as read and then clears the center on a phone' do
     create(:notification, user: current_user, kind: 'log_reminder', data: { 'date' => '2026-11-11' })
 
