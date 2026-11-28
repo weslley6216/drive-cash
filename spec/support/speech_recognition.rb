@@ -1,6 +1,7 @@
 module SpeechRecognitionFake
   FAKE = <<~JS.freeze
     class FakeSpeechRecognition {
+      constructor() { window.__speechInstances = (window.__speechInstances || 0) + 1 }
       start() {
         const sheet = document.querySelector('[data-speech-target="sheet"]')
         this.panelOpenAtStart = !!sheet && !sheet.classList.contains('invisible')

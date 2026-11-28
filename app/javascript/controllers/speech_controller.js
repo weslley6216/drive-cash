@@ -19,21 +19,22 @@ export default class extends Controller {
     this.reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     this.wave = new VoiceWave(Array.from(this.waveTarget.querySelectorAll("span")), { reducedMotion: this.reducedMotion })
 
-    const SpeechRecognitionClass = window.SpeechRecognition || window.webkitSpeechRecognition
-    if (!SpeechRecognitionClass) {
-      this.micTarget.classList.add("hidden")
-      return
-    }
+    this.SpeechRecognitionClass = window.SpeechRecognition || window.webkitSpeechRecognition
+    if (!this.SpeechRecognitionClass) this.micTarget.classList.add("hidden")
+  }
 
-    this.recognition = new SpeechRecognitionClass()
-    this.recognition.lang = "pt-BR"
-    this.recognition.continuous = false
-    this.recognition.interimResults = true
-    this.recognition.onspeechstart = () => this.wave.voice(true)
-    this.recognition.onspeechend = () => this.wave.voice(false)
-    this.recognition.onresult = (event) => this.onresult(event)
-    this.recognition.onerror = (event) => this.onerror(event)
-    this.recognition.onend = () => this.onend()
+  buildRecognition() {
+    const recognition = new this.SpeechRecognitionClass()
+    const current = (handler) => (event) => { if (this.recognition === recognition) handler(event) }
+    recognition.lang = "pt-BR"
+    recognition.continuous = false
+    recognition.interimResults = true
+    recognition.onspeechstart = current(() => this.wave.voice(true))
+    recognition.onspeechend = current(() => this.wave.voice(false))
+    recognition.onresult = current((event) => this.onresult(event))
+    recognition.onerror = current((event) => this.onerror(event))
+    recognition.onend = current(() => this.onend())
+    return recognition
   }
 
   disconnect() {
@@ -44,7 +45,7 @@ export default class extends Controller {
   }
 
   open() {
-    if (!this.recognition || this.inputTarget.readOnly) return
+    if (!this.SpeechRecognitionClass || this.inputTarget.readOnly) return
 
     this.state = "listening"
     this.sawError = false
@@ -54,6 +55,8 @@ export default class extends Controller {
     this.wave.start()
     this.startTimer()
     this.panelTarget.focus()
+    if (this.recognition) this.stopRecognition()
+    this.recognition = this.buildRecognition()
     this.recognition.start()
   }
 

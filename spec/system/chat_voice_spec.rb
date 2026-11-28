@@ -87,6 +87,25 @@ RSpec.describe 'Chat voice panel', type: :system, js: true do
     expect(page).to have_css('#chat_messages .bg-blue-600', text: 'lavei o carro 30')
   end
 
+  it 'records a second message on a fresh recognition that ignores the late end of the previous one on a phone' do
+    visit chat_root_path
+    find('button[aria-label="Falar"]').click
+    hear('abasteci 80', final: true)
+    expect(page).to have_text('Anotado, chefe!')
+    page.execute_script('window.__previousSpeech = window.__speech')
+
+    find('button[aria-label="Falar"]').click
+    page.execute_script('window.__previousSpeech.onend()')
+
+    expect(page.evaluate_script('window.__speechInstances')).to eq(2)
+    expect(page).to have_css('[role="dialog"][aria-label="Caju ouvindo"]', visible: true)
+
+    hear('lavei o carro 30', final: true)
+
+    expect(received_messages.pop(timeout: 5)).to eq('abasteci 80')
+    expect(received_messages.pop(timeout: 5)).to eq('lavei o carro 30')
+  end
+
   it 'discards what was heard with the trash button on a phone' do
     visit chat_root_path
     find('button[aria-label="Falar"]').click
