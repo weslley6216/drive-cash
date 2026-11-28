@@ -98,6 +98,7 @@ RSpec.describe 'Chat voice panel', type: :system, js: true do
     page.execute_script('window.__previousSpeech.onend()')
 
     expect(page.evaluate_script('window.__speechInstances')).to eq(2)
+    expect(page.evaluate_script('window.__previousSpeech.stopped')).to be(true)
     expect(page).to have_css('[role="dialog"][aria-label="Caju ouvindo"]', visible: true)
 
     hear('lavei o carro 30', final: true)

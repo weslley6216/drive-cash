@@ -39,7 +39,8 @@ export default class extends Controller {
       TRACED_EVENTS.forEach((type) => recognition.addEventListener(type, (event) => {
         const prefix = this.recognition === recognition ? "" : "old:"
         const detail = type === "error" ? `(${event.error})` : type === "result" ? `(${event.results.length})` : ""
-        this.trace.push(`${prefix}${type}${detail}`)
+        if (type === "end") this.lastEndAt = Date.now()
+        this.trace.push(`${prefix}${type}${detail}+${Date.now() - this.openedAt}`)
       }))
     }
     return recognition
@@ -64,7 +65,8 @@ export default class extends Controller {
     this.startTimer()
     this.panelTarget.focus()
     if (this.recognition) this.stopRecognition()
-    this.trace = []
+    this.openedAt = Date.now()
+    this.trace = [`gap${this.lastEndAt ? this.openedAt - this.lastEndAt : "-"}`]
     this.recognition = this.buildRecognition()
     this.recognition.start()
   }
@@ -84,7 +86,10 @@ export default class extends Controller {
     this.setCaretVisible(true)
     this.wave.voice(true)
 
-    if (isFinal) this.understand(text)
+    if (isFinal) {
+      this.finishRecognition()
+      this.understand(text)
+    }
   }
 
   send() {
@@ -150,7 +155,8 @@ export default class extends Controller {
   fail(kind) {
     this.state = "failed"
     this.closePanel()
-    this.noticeTextTarget.textContent = `${this.noticeTarget.dataset[kind]} [${(this.trace || []).join(" ")}]`
+    this.noticeTextTarget.textContent = this.noticeTarget.dataset[kind]
+    setTimeout(() => { this.noticeTextTarget.textContent = `${this.noticeTarget.dataset[kind]} [${(this.trace || []).join(" ")}]` }, 0)
     this.noticeTarget.classList.remove("hidden")
     clearTimeout(this.noticeTimeout)
     this.noticeTimeout = setTimeout(() => this.noticeTarget.classList.add("hidden"), NOTICE_MS)
@@ -214,6 +220,12 @@ export default class extends Controller {
 
   stopTimer() {
     clearInterval(this.timerInterval)
+  }
+
+  finishRecognition() {
+    try {
+      this.recognition.stop()
+    } catch (_) {}
   }
 
   stopRecognition() {

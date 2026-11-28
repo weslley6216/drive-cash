@@ -8,7 +8,10 @@ module SpeechRecognitionFake
         this.started = true
         window.__speech = this
       }
-      stop() { this.onend && this.onend() }
+      stop() {
+        this.stopped = true
+        this.onend && this.onend()
+      }
       abort() {
         this.aborted = true
         this.onerror && this.onerror({ error: 'aborted' })
