@@ -5,7 +5,6 @@ const ERROR_NOTICES = { "not-allowed": "denied", "service-not-allowed": "denied"
 const DEFAULT_NOTICE = "silence"
 const UNDERSTOOD_DELAY_MS = 700
 const NOTICE_MS = 4000
-const TRACED_EVENTS = ["start", "audiostart", "soundstart", "speechstart", "speechend", "soundend", "audioend", "result", "nomatch", "error", "end"]
 
 export default class extends Controller {
   static targets = [
@@ -35,14 +34,6 @@ export default class extends Controller {
     recognition.onresult = current((event) => this.onresult(event))
     recognition.onerror = current((event) => this.onerror(event))
     recognition.onend = current(() => this.onend())
-    if (recognition.addEventListener) {
-      TRACED_EVENTS.forEach((type) => recognition.addEventListener(type, (event) => {
-        const prefix = this.recognition === recognition ? "" : "old:"
-        const detail = type === "error" ? `(${event.error})` : type === "result" ? `(${event.results.length})` : ""
-        if (type === "end") this.lastEndAt = Date.now()
-        this.trace.push(`${prefix}${type}${detail}+${Date.now() - this.openedAt}`)
-      }))
-    }
     return recognition
   }
 
@@ -65,8 +56,6 @@ export default class extends Controller {
     this.startTimer()
     this.panelTarget.focus()
     if (this.recognition) this.stopRecognition()
-    this.openedAt = Date.now()
-    this.trace = [`gap${this.lastEndAt ? this.openedAt - this.lastEndAt : "-"}`]
     this.recognition = this.buildRecognition()
     this.recognition.start()
   }
@@ -156,7 +145,6 @@ export default class extends Controller {
     this.state = "failed"
     this.closePanel()
     this.noticeTextTarget.textContent = this.noticeTarget.dataset[kind]
-    setTimeout(() => { this.noticeTextTarget.textContent = `${this.noticeTarget.dataset[kind]} [${(this.trace || []).join(" ")}]` }, 0)
     this.noticeTarget.classList.remove("hidden")
     clearTimeout(this.noticeTimeout)
     this.noticeTimeout = setTimeout(() => this.noticeTarget.classList.add("hidden"), NOTICE_MS)
