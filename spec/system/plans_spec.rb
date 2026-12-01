@@ -76,6 +76,7 @@ RSpec.describe 'Plans', type: :system, js: true do
     expect(page).to have_text(I18n.t('plans.features.caju'))
     expect(page).to have_link(I18n.t('plans.subscription_view.payment_history'))
     expect(page).to have_link(I18n.t('plans.subscription_view.manage'))
+    expect(find('ul', text: I18n.t('plans.features.caju')).find(:xpath, '..').evaluate_script('getComputedStyle(this).paddingLeft')).to eq('16px')
     expect(page).to fit_the_phone_width
   end
 

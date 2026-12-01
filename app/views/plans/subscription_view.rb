@@ -73,7 +73,7 @@ module Plans
     def benefits_section
       div do
         p(class: 'text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 px-1') { t('.benefits_title') }
-        div(class: 'bg-white rounded-2xl border border-slate-100 shadow-sm p-5') do
+        div(class: "#{CardStyles::CARD} p-4") do
           render BenefitListComponent.new(features: @subscription.features)
         end
       end
