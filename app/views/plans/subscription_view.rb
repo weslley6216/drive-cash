@@ -81,7 +81,7 @@ module Plans
 
     def management_section
       div(class: 'bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden') do
-        management_link(PhlexIcons::Lucide::Receipt, t('.payment_history'))
+        management_link(PhlexIcons::Lucide::ReceiptText, t('.payment_history'))
         management_link(PhlexIcons::Lucide::Settings, t('.manage'), last: true)
       end
     end
