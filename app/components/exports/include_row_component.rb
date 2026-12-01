@@ -21,8 +21,8 @@ module Exports
           p(class: 'text-sm font-medium text-slate-800') { @label }
           p(class: 'text-xs text-slate-500') { @sub }
         end
-        div(class: 'relative w-11 h-6 rounded-full bg-slate-300 peer-checked:bg-blue-600 transition') do
-          span(class: 'absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow peer-checked:translate-x-5 transition')
+        div(class: 'relative w-11 h-6 rounded-full bg-slate-300 peer-checked:bg-blue-600 peer-checked:[&>span]:translate-x-5 transition') do
+          span(class: 'absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition')
         end
       end
     end
