@@ -260,7 +260,7 @@ pt-BR:
       long: "%d de %B de %Y, %H:%M"
       short: "%d de %B, %H:%M"
       notification_time: "%H:%M"
-      notification_weekday: "%a · %H:%M"
+      notification_weekday: "%a"
       notification_date: "%d/%b"
     pm: pm
   common:
@@ -514,7 +514,10 @@ pt-BR:
     subtitle: "Relatórios e backup"
     desktop_title: "Exportar dados"
     desktop_subtitle: "Relatórios pra IR, contabilidade e comprovação de renda"
-    why: "Gere um relatório pra imposto de renda, contabilidade ou pra comprovar renda em financiamento."
+    why:
+      lead: "Gere um relatório pra "
+      highlight: "imposto de renda"
+      tail: ", contabilidade ou pra comprovar renda em financiamento."
     period:
       label: "Período"
       this_month: "Este mês"

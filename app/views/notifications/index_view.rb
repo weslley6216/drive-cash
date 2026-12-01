@@ -108,7 +108,7 @@ module Notifications
     end
 
     def empty_state
-      div(class: 'flex flex-col items-center justify-center text-center px-8 py-16') do
+      div(class: 'min-h-full -mx-5 sm:-mx-6 lg:mx-0 flex flex-col items-center justify-center text-center px-8 py-16') do
         div(class: 'w-20 h-20 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center mb-5') do
           render PhlexIcons::Lucide::Bell.new(class: 'w-8 h-8 text-slate-400')
         end

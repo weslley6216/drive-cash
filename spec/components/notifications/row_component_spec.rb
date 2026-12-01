@@ -113,12 +113,13 @@ RSpec.describe Notifications::RowComponent, type: :component do
     expect(html).to include('09:12')
   end
 
-  it 'formats the timestamp as weekday and time in the week bucket' do
+  it 'formats the timestamp as the weekday alone in the week bucket' do
     notification = create(:notification, user: user, created_at: Time.zone.local(2026, 7, 8, 18, 5))
 
     html = view_context.render(described_class.new(row: Notifications::Presenters.present(notification), bucket: :week))
 
-    expect(html).to include('qua · 18:05')
+    expect(html).to include('qua')
+    expect(html).not_to include('18:05')
   end
 
   it 'formats the timestamp as day and short month in the earlier bucket' do

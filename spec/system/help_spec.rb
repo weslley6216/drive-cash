@@ -17,6 +17,18 @@ RSpec.describe 'Help', type: :system, js: true do
     expect(page).to fit_the_phone_width
   end
 
+  it 'opens the first answer on load and another one on tap on a phone' do
+    visit help_path
+
+    first_answer = find('p', text: I18n.t('help.show_view.faqs').first[:answer])
+
+    click_button I18n.t('help.show_view.faqs').second[:question]
+
+    expect(first_answer).to be_visible
+    expect(page).to have_text(I18n.t('help.show_view.faqs').second[:answer])
+    expect(page).to fit_the_phone_width
+  end
+
   it 'heads the desktop screen with the help center topbar ending in the bell without actions' do
     create(:notification, user: current_user)
     emulate_desktop_screen

@@ -6,7 +6,7 @@ module Exports
     }.freeze
 
     DEFAULT_INTERPOLATION = lambda do |export|
-      { month: I18n.t('date.month_names')[export.period_start.month], year: export.period_start.year }
+      { month: I18n.t('date.month_names')[export.period_start.month].capitalize, year: export.period_start.year }
     end
 
     def initialize(export)

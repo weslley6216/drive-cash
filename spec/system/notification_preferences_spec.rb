@@ -19,6 +19,19 @@ RSpec.describe 'Notification preferences', type: :system, js: true do
     expect(user.reload.notification_preferences).to eq('log_reminder' => false)
   end
 
+  it 'dims a muted kind and leaves its toggle unchecked on a phone' do
+    user.update!(notification_preferences: { 'log_reminder' => false })
+
+    visit edit_notification_preferences_path
+
+    title = find('p', text: I18n.t('notifications.preferences.kinds.log_reminder.title'))
+
+    expect(title[:class]).to include('text-slate-500')
+    expect(page).to have_css('.opacity-50', count: 1)
+    expect(page).to have_no_checked_field(I18n.t('notifications.preferences.kinds.log_reminder.title'), visible: :all)
+    expect(page).to fit_the_phone_width
+  end
+
   it 'keeps the Avisos header still while the preferences scroll on a phone' do
     emulate_short_phone
 

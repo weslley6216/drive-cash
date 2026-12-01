@@ -99,7 +99,7 @@ module Exports
     end
 
     def meta
-      [@export.format.upcase, size_or_status, I18n.l(@export.created_at, format: :short)].compact.join(' · ')
+      [@export.format.upcase, size_or_status, I18n.l(@export.created_at.to_date, format: :day_abbr_spaced)].compact.join(' · ')
     end
 
     def size_or_status

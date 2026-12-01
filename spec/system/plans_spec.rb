@@ -14,6 +14,16 @@ RSpec.describe 'Plans', type: :system, js: true do
     expect(page).to fit_the_phone_width
   end
 
+  it 'switches the free plan price from the mobile toggle and fits the phone width' do
+    login_as(create(:user))
+
+    visit plan_path
+    click_button(I18n.t('plans.toggle.monthly'))
+
+    expect(page).to have_text(I18n.t('plans.pro_card.charged_monthly'))
+    expect(page).to fit_the_phone_width
+  end
+
   it 'switches the prices from the toggle on the desktop topbar, which ends with the bell after a divider' do
     user = create(:user)
     create(:notification, user: user)
@@ -53,6 +63,20 @@ RSpec.describe 'Plans', type: :system, js: true do
 
     expect(box(title)['x'].round).to eq(54)
     expect(title).to stay_pinned_while_the_content_scrolls
+    expect(page).to fit_the_phone_width
+  end
+
+  it 'shows the active subscription, benefits and management links on a phone' do
+    login_as(create(:user, :pro))
+
+    visit plan_path
+
+    expect(page).to have_text(I18n.t('plans.subscription_view.brand'))
+    expect(page).to have_text(/#{I18n.t('plans.subscription_view.active_badge')}/i)
+    expect(page).to have_text(I18n.t('plans.features.caju'))
+    expect(page).to have_link(I18n.t('plans.subscription_view.payment_history'))
+    expect(page).to have_link(I18n.t('plans.subscription_view.manage'))
+    expect(find('ul', text: I18n.t('plans.features.caju')).find(:xpath, '..').evaluate_script('getComputedStyle(this).paddingLeft')).to eq('16px')
     expect(page).to fit_the_phone_width
   end
 
