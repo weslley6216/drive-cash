@@ -50,4 +50,15 @@ RSpec.describe 'Exports', type: :system, js: true do
     expect(topbar.find(:link, 'Notificações, 1 não lida')).to have_css('span.bg-red-500', text: '1')
     expect(topbar).to have_no_css('span.w-px')
   end
+
+  it 'pins the report summary beside the options with the net profit in bold on a desktop screen' do
+    emulate_desktop_screen
+
+    visit exports_path
+
+    profit_value = find('span', exact_text: I18n.t('exports.summary.profit')).sibling('span')
+
+    expect(computed('turbo-frame#export-summary', 'position')).to eq('sticky')
+    expect(profit_value.evaluate_script('getComputedStyle(this).fontWeight')).to eq('700')
+  end
 end
