@@ -260,7 +260,7 @@ pt-BR:
       long: "%d de %B de %Y, %H:%M"
       short: "%d de %B, %H:%M"
       notification_time: "%H:%M"
-      notification_weekday: "%a · %H:%M"
+      notification_weekday: "%a"
       notification_date: "%d/%b"
     pm: pm
   common:
