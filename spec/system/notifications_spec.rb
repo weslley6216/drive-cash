@@ -219,6 +219,8 @@ RSpec.describe 'Notifications', type: :system, js: true do
 
     expect(page).to have_text(I18n.t('notifications.index.empty.title'))
     expect(page).to have_text(I18n.t('notifications.index.empty.description'))
+    expect(page).to have_no_button(I18n.t('notifications.index.read_all'))
+    expect(page).to have_no_button(I18n.t('notifications.index.clear_all'))
     expect(page).to fit_the_phone_width
   end
 

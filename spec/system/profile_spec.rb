@@ -24,7 +24,7 @@ RSpec.describe 'Profile', type: :system, js: true do
     click_button I18n.t('profiles.edit_view.save')
 
     expect(page).to have_css('input[name="user[name]"].border-red-300')
-    expect(page).to have_css('p.text-red-600', text: /\S/)
+    expect(page).to have_css('p.text-red-600', text: I18n.t('errors.messages.blank'))
     expect(page).to fit_the_phone_width
   end
 
