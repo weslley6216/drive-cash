@@ -61,7 +61,7 @@ pt-BR:
       maintenance_due:
         title_overdue: "Manutenção vencida: %{item}"
         title_soon: "%{item} em breve"
-        body_overdue: "Passou %{km} km do intervalo. Agende pra evitar dano ao motor."
+        body_overdue: "Passou %{km} km do intervalo."
         body_soon: "Faltam ~%{km} km pro intervalo de %{interval} km."
       goal_reached:
         title:
@@ -82,10 +82,10 @@ pt-BR:
         body: "Você chegou a %{percent}%% (%{current} de %{target})."
       tank_low:
         title: "Tanque no vermelho"
-        body: "Você rodou além do último tanque. Registre um abastecimento."
+        body: "Você rodou além do último tanque."
       weekly_summary:
         title: "Seu resumo semanal chegou"
         body: "Líquido de %{value} · %{trips}."
       log_reminder:
         title: "Registre o seu dia"
-        body: "Ontem você não lançou nada. Leva 10 segundos."
+        body: "Ontem você não lançou nada."

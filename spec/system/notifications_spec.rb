@@ -214,10 +214,13 @@ RSpec.describe 'Notifications', type: :system, js: true do
     expect(page).to have_text(I18n.t('notifications.index.title'))
   end
 
-  it 'shows the empty state with nothing to mark or clear on a phone' do
+  it 'shows the empty state centered with nothing to mark or clear on a phone' do
     visit notifications_path
 
-    expect(page).to have_text(I18n.t('notifications.index.empty.title'))
+    title = find('h2', text: I18n.t('notifications.index.empty.title'))
+
+    expect(box(title)['height']).to be < 30
+    expect(box(title)['top']).to be > 380
     expect(page).to have_text(I18n.t('notifications.index.empty.description'))
     expect(page).to have_no_button(I18n.t('notifications.index.read_all'))
     expect(page).to have_no_button(I18n.t('notifications.index.clear_all'))

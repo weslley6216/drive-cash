@@ -20,7 +20,7 @@ RSpec.describe Notifications::Presenters do
 
       row = described_class.present(notification)
 
-      expect(row.body).to eq('Passou 412 km do intervalo. Agende pra evitar dano ao motor.')
+      expect(row.body).to eq('Passou 412 km do intervalo.')
     end
 
     it 'renders the soon title and body with a delimited interval' do
@@ -165,7 +165,7 @@ RSpec.describe Notifications::Presenters do
       row = described_class.present(notification)
 
       expect(row.title).to eq('Tanque no vermelho')
-      expect(row.body).to eq('Você rodou além do último tanque. Registre um abastecimento.')
+      expect(row.body).to eq('Você rodou além do último tanque.')
       expect(row.palette_key).to eq(:danger)
       expect(row.icon).to eq(PhlexIcons::Lucide::Fuel)
     end
