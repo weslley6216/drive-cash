@@ -34,6 +34,16 @@ RSpec.describe 'Account', type: :system, js: true do
     expect(page).to fit_the_phone_width
   end
 
+  it 'tags the plan row with the neutral plan badge on a phone' do
+    visit account_path
+
+    plan_row = find(:link, href: plan_path, text: I18n.t('account.items.plan.label'))
+    badge = plan_row.find('span', text: /#{I18n.t('plans.names.free')}/i)
+
+    expect(badge.evaluate_script('getComputedStyle(this).color')).to eq('rgb(71, 85, 105)')
+    expect(page).to fit_the_phone_width
+  end
+
   it 'heads the desktop screen with the shared topbar ending in the bell without actions' do
     create(:notification, user: current_user)
     emulate_desktop_screen

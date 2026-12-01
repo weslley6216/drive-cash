@@ -160,7 +160,7 @@ class Account::ShowView < ApplicationView
         p(class: 'text-xs text-slate-500 truncate') { item_sub(item) }
       end
       if item[:badge]
-        span(class: 'text-[10px] font-bold uppercase tracking-wide text-blue-700 bg-blue-50 border border-blue-200 rounded-full px-2 py-0.5') do
+        span(class: 'text-[10px] font-bold uppercase tracking-wide text-slate-600 bg-slate-100 border border-slate-200 rounded-full px-2 py-0.5') do
           plan_name
         end
       end
