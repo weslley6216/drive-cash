@@ -2,16 +2,16 @@ require 'rails_helper'
 
 RSpec.describe Exports::RecentsName do
   describe '#call' do
-    it 'names this_month with month and year' do
+    it 'names this_month with the capitalized month and year' do
       export = build(:export, period_kind: 'this_month', period_start: Date.new(2026, 5, 1), period_end: Date.new(2026, 5, 31))
 
-      expect(described_class.new(export).call).to eq(I18n.t('exports.recents_name.this_month', month: 'maio', year: 2026))
+      expect(described_class.new(export).call).to eq(I18n.t('exports.recents_name.this_month', month: 'Maio', year: 2026))
     end
 
     it 'names last_month with previous month and year' do
       export = build(:export, period_kind: 'last_month', period_start: Date.new(2026, 4, 1), period_end: Date.new(2026, 4, 30))
 
-      expect(described_class.new(export).call).to eq(I18n.t('exports.recents_name.last_month', month: 'abril', year: 2026))
+      expect(described_class.new(export).call).to eq(I18n.t('exports.recents_name.last_month', month: 'Abril', year: 2026))
     end
 
     it 'names year with the year only' do

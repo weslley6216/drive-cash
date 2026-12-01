@@ -5,7 +5,7 @@ module Exports
     PERIOD_KINDS = %w[this_month last_month year custom].freeze
     INCLUDE_ROWS = [
       { key: 'earnings', icon: PhlexIcons::Lucide::DollarSign },
-      { key: 'expenses', icon: PhlexIcons::Lucide::Receipt },
+      { key: 'expenses', icon: PhlexIcons::Lucide::ReceiptText },
       { key: 'refuelings', icon: PhlexIcons::Lucide::Fuel },
       { key: 'maintenances', icon: PhlexIcons::Lucide::Wrench }
     ].freeze
@@ -81,7 +81,11 @@ module Exports
     def why_block
       div(class: 'rounded-2xl bg-blue-50 border border-blue-200 p-3.5 flex items-start gap-2.5') do
         render PhlexIcons::Lucide::FileText.new(class: 'w-[17px] h-[17px] text-blue-600 flex-shrink-0 mt-0.5')
-        p(class: 'text-xs text-blue-800 leading-snug') { t('exports.why') }
+        p(class: 'text-xs text-blue-800 leading-snug') do
+          plain t('exports.why.lead')
+          strong { t('exports.why.highlight') }
+          plain t('exports.why.tail')
+        end
       end
     end
 
