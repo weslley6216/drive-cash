@@ -443,6 +443,22 @@ pt-BR:
       created: "Veículo cadastrado com sucesso."
       updated: "Veículo atualizado."
   maintenances:
+    suggestions:
+      oil_change: "Troca de óleo"
+      air_filter: "Filtro de ar"
+      oil_filter: "Filtro de óleo"
+      tire_rotation: "Rodízio de pneus"
+      tire_change: "Troca de pneus"
+      brake_pads: "Pastilhas de freio"
+      spark_plugs: "Velas"
+      timing_belt: "Correia dentada"
+    kinds:
+      engine: "Motor"
+      filters: "Filtros"
+      tires: "Pneus"
+      brakes: "Freios"
+      electrical: "Elétrica"
+      other: "Outros"
     form:
       title_new: "Nova manutenção"
       title_edit: "Editar manutenção"
