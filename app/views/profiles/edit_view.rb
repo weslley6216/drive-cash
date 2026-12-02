@@ -2,10 +2,13 @@ module Profiles
   class EditView < ApplicationView
     include TopbarStyles
 
-    def initialize(user:, reauthenticated:, unread_count:)
+    SAVE_STATE_CLASSES = { idle: 'bg-blue-600 hover:bg-blue-700', saving: 'bg-blue-600/80', saved: 'bg-emerald-500' }.freeze
+
+    def initialize(user:, reauthenticated:, unread_count:, saved: false)
       @user = user
       @reauthenticated = reauthenticated
       @unread_count = unread_count
+      @saved = saved
     end
 
     def view_template
@@ -17,7 +20,7 @@ module Profiles
           end
           screen.with_content do
             avatar_form
-            form_with(model: @user, url: helpers.profile_path, method: :patch, id: 'profile-form', class: 'contents') do |form|
+            form_with(model: @user, url: helpers.profile_path, method: :patch, id: 'profile-form', class: 'contents', data: { loading_skip: '' }) do |form|
               fields_card(form)
               mobile_cta
             end
@@ -176,9 +179,24 @@ module Profiles
     end
 
     def save_button
-      button(type: 'submit', form: 'profile-form', class: 'w-full rounded-xl py-3.5 text-sm font-bold text-white flex items-center justify-center gap-2 shadow-sm bg-blue-600 hover:bg-blue-700 cursor-pointer') do
-        plain t('.save')
+      state = @saved ? :saved : :idle
+      div(class: 'contents', data: { controller: 'save-state', action: 'submit@document->save-state#start', save_state_state_value: state }) do
+        save_state_button(:idle, state) { plain t('.save') }
+        save_state_button(:saving, state) do
+          span(class: 'w-4 h-4 border-2 border-white/40 border-t-white rounded-full inline-block animate-spin')
+          plain t('.saving')
+        end
+        save_state_button(:saved, state) do
+          render PhlexIcons::Lucide::Check.new(class: 'w-[17px] h-[17px]', 'stroke-width': '2.6')
+          plain t('.saved')
+        end
       end
+    end
+
+    def save_state_button(target, state, &block)
+      button(type: 'submit', form: 'profile-form', hidden: state != target,
+             class: "w-full rounded-xl py-3.5 text-sm font-bold text-white flex items-center justify-center gap-2 shadow-sm cursor-pointer #{SAVE_STATE_CLASSES[target]}",
+             data:  { save_state_target: target.to_s }, &block)
     end
   end
 end

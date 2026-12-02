@@ -84,7 +84,30 @@ RSpec.describe 'Profile', type: :system, js: true do
 
     find('header', text: I18n.t('profiles.edit_view.heading')).click_button(I18n.t('profiles.edit_view.save'))
 
-    expect(page).to have_text(I18n.t('profiles.flash.saved'))
+    expect(find('header', text: I18n.t('profiles.edit_view.heading'))).to have_css('button.bg-emerald-500', text: I18n.t('profiles.edit_view.saved'))
     expect(current_user.reload.name).to eq('Joana Motorista')
+  end
+
+  it 'turns the save button into the spinner while the profile is being submitted on a phone' do
+    visit edit_profile_path
+    page.execute_script("document.getElementById('profile-form').addEventListener('submit', (event) => event.preventDefault())")
+
+    click_button I18n.t('profiles.edit_view.save')
+
+    expect(page).to have_css('#profile-form button.bg-blue-600\/80', text: I18n.t('profiles.edit_view.saving'))
+    expect(page).to have_css('#profile-form button .animate-spin')
+    expect(page).to fit_the_phone_width
+  end
+
+  it 'shows Salvo! in emerald after saving and returns to the idle button on a phone' do
+    visit edit_profile_path
+    fill_in I18n.t('profiles.edit_view.name'), with: 'Joana Motorista'
+
+    click_button I18n.t('profiles.edit_view.save')
+
+    expect(page).to have_css('#profile-form button.bg-emerald-500', text: I18n.t('profiles.edit_view.saved'))
+    expect(page).to have_css('#profile-form button.bg-blue-600', text: I18n.t('profiles.edit_view.save'))
+    expect(current_user.reload.name).to eq('Joana Motorista')
+    expect(page).to fit_the_phone_width
   end
 end
