@@ -500,6 +500,7 @@ pt-BR:
         full_tank: "Tanque cheio"
       placeholders:
         vendor: "Posto Orense"
+        liters: "0,00 L"
       odometer_preview:
         title_advance: "Atualiza o odômetro do veículo"
         delta_line: "%{current} → %{reading} km · +%{delta} km"

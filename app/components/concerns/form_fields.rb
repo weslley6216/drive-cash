@@ -46,7 +46,7 @@ module FormFields
     end
   end
 
-  def money_field(form, attribute, label:, theme: :blue, required: false, help: nil)
+  def money_field(form, attribute, label:, theme: :blue, required: false, help: nil, placeholder: nil)
     raw_value = form.object.public_send(attribute)
     field_wrapper(label, theme: theme, help: help) do
       div(data: { controller: 'money-field' }) do
@@ -54,7 +54,7 @@ module FormFields
           type:         'text',
           inputmode:    'numeric',
           autocomplete: 'off',
-          placeholder:  t('.placeholders.money', default: I18n.t('form_fields.placeholders.money')),
+          placeholder:  placeholder || t('.placeholders.money', default: I18n.t('form_fields.placeholders.money')),
           required:     required,
           class:        input_classes(theme: theme),
           data:         { money_field_target: 'display', action: 'input->money-field#format' }

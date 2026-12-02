@@ -46,7 +46,8 @@ module Refuelings
       form_with(model: @refueling, url: form_url, method: form_method, class: 'p-6 space-y-4') do |form|
         date_field(form, :date, label: t('refuelings.form.labels.date'), theme: @theme)
         vendor_field_with_chips(form)
-        money_field(form, :liters, label: t('refuelings.form.labels.liters'), theme: @theme, required: true)
+        money_field(form, :liters, label: t('refuelings.form.labels.liters'), theme: @theme, required: true,
+                                     placeholder: t('refuelings.form.placeholders.liters'))
         money_field(form, :total_amount, label: t('refuelings.form.labels.total_amount'), theme: @theme, required: true)
         odometer_field_with_preview(form)
         toggle_field(form, :full_tank, label: t('refuelings.form.labels.full_tank'), theme: @theme)

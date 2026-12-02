@@ -73,6 +73,14 @@ RSpec.describe 'Refuelings', type: :request do
       expect(response.body).to include('value="160928"')
     end
 
+    it 'shows a liters placeholder on the liters field and a money placeholder on the total field' do
+      get new_refueling_path
+
+      page = Nokogiri::HTML(response.body)
+      expect(page.at_css('input[name="refueling[liters]"]').previous_element['placeholder']).to eq('0,00 L')
+      expect(page.at_css('input[name="refueling[total_amount]"]').previous_element['placeholder']).to eq('R$ 0,00')
+    end
+
     it 'shows vendor chips for the recent vendors used on this vehicle' do
       create(:refueling, vehicle: vehicle, vendor: 'Geladão', date: Date.current)
 
