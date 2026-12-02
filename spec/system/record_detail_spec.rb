@@ -64,6 +64,23 @@ RSpec.describe 'Record detail', type: :system, js: true do
     expect(page).to fit_the_phone_width
   end
 
+  it 'opens the month earning from the home drill-down and comes back to it on a phone' do
+    create(:earning, user: current_user, date: Date.new(2026, 7, 1), amount: 175, platform: 'uber', notes: 'Turno da tarde')
+    visit root_path
+    find('#stats_grid a', text: /\A#{I18n.t('dashboard.index_view.stats.earnings.title')}/i).click
+    find('turbo-frame#modal a', text: 'Julho').click
+
+    find("turbo-frame#modal a[href^='/earnings/']").click
+
+    expect(page).to have_text('Turno da tarde')
+    expect(page).to have_text(I18n.t('records.show_view.status.received').upcase)
+    expect(page).to fit_the_phone_width
+
+    find("a[aria-label='#{I18n.t('records.show_view.back')}']").click
+
+    expect(page).to have_css('h2', text: I18n.t('dashboard.earnings_detail_view.title_month'))
+  end
+
   it 'opens the history table row as the centered receipt modal on a desktop screen' do
     emulate_desktop_screen
     create(:expense, user: current_user, category: 'maintenance', amount: 80, date: Date.new(2026, 7, 1), vendor: 'Tenda Atacado')
