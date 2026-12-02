@@ -14,9 +14,10 @@ module Help
             desktop_topbar
           end
           screen.with_content do
-            div(class: 'pt-1 pb-10 lg:pt-0') do
-              div(class: 'lg:max-w-4xl lg:grid lg:grid-cols-[1.4fr_1fr] lg:gap-6 lg:items-start') do
-                div(class: 'mb-5 lg:mb-0') { faq_section }
+            div(class: 'pt-1 pb-10 lg:pt-0 max-w-4xl space-y-5 lg:space-y-6', data: { controller: 'faq-search', faq_search_empty_message_value: t('.search_empty', term: '%{term}') }) do
+              div(class: 'lg:max-w-lg') { faq_search }
+              div(class: 'space-y-5 lg:space-y-0 lg:grid lg:grid-cols-[1.4fr_1fr] lg:gap-6 lg:items-start') do
+                faq_section
                 div(class: 'space-y-5 lg:space-y-6') do
                   contact_section
                   about_section
@@ -31,6 +32,19 @@ module Help
     private
 
     def faqs = t('.faqs')
+
+    def faq_search
+      div(class: 'relative') do
+        render PhlexIcons::Lucide::Search.new(class: 'absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4 pointer-events-none')
+        input(
+          type:         'search',
+          placeholder:  t('.search_placeholder'),
+          autocomplete: 'off',
+          class:        'w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 py-3 text-sm text-slate-800 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400 shadow-sm [&::-webkit-search-cancel-button]:hidden',
+          data:         { action: 'input->faq-search#filter' }
+        )
+      end
+    end
 
     def mobile_header
       header(class: "#{PHONE_BAR} lg:hidden") do
@@ -53,20 +67,28 @@ module Help
     def faq_section
       div(class: 'max-w-2xl') do
         p(class: 'text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 px-1') { t('.faq_title') }
-        div(class: 'bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden') do
-          faqs.each_with_index { |faq, index| faq_item(faq, open: index.zero?, last: index == faqs.size - 1) }
+        div(class: 'bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden [&>:not(.hidden)~:not(.hidden)]:border-t [&>*]:border-slate-100') do
+          faqs.each_with_index { |faq, index| faq_item(faq, open: index.zero?) }
+          faq_empty
         end
       end
     end
 
-    def faq_item(faq, open:, last:)
-      div(class: (last ? '' : 'border-b border-slate-100'), data: { controller: 'disclosure' }) do
+    def faq_item(faq, open:)
+      div(data: { controller: 'disclosure', faq_search_target: 'item' }) do
         button(type: 'button', data: { action: 'disclosure#toggle' }, class: 'w-full flex items-center gap-3 px-4 py-3.5 text-left') do
           p(class: 'text-sm font-semibold text-slate-800 flex-1') { faq[:question] }
           span(class: ('hidden' if open), data: { disclosure_target: 'iconClosed' }) { render PhlexIcons::Lucide::ChevronDown.new(class: 'w-4 h-4 text-slate-400 flex-shrink-0') }
           span(class: ('hidden' unless open), data: { disclosure_target: 'iconOpen' }) { render PhlexIcons::Lucide::ChevronUp.new(class: 'w-4 h-4 text-slate-400 flex-shrink-0') }
         end
         p(class: class_names('px-4 pb-4 -mt-1 text-sm text-slate-600 leading-relaxed', ('hidden' unless open)), data: { disclosure_target: 'panel' }) { faq[:answer] }
+      end
+    end
+
+    def faq_empty
+      div(class: 'hidden px-4 py-6 text-center', data: { faq_search_target: 'empty' }) do
+        p(class: 'text-sm font-semibold text-slate-800', data: { faq_search_target: 'message' })
+        p(class: 'text-xs text-slate-500 mt-1') { t('.search_empty_hint') }
       end
     end
 
