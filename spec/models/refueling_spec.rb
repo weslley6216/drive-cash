@@ -36,6 +36,24 @@ RSpec.describe Refueling, type: :model do
     end
   end
 
+  describe 'destroy' do
+    it 'takes the linked fuel expense with it' do
+      expense = create(:expense, category: 'fuel')
+      refueling = create(:refueling, expense: expense)
+
+      refueling.destroy
+
+      expect(Expense.exists?(expense.id)).to be(false)
+    end
+
+    it 'keeps the expenses when the refueling has none linked' do
+      refueling = create(:refueling)
+      create(:expense, category: 'fuel')
+
+      expect { refueling.destroy }.not_to change(Expense, :count)
+    end
+  end
+
   describe 'associations' do
     it 'belongs to a vehicle' do
       vehicle = create(:vehicle)
