@@ -6,6 +6,29 @@ RSpec.describe Ai::ParserService do
   let(:service) { described_class.new(messages: messages, today: Date.new(2026, 4, 21), client: client) }
 
   describe '#call' do
+    context 'with the system prompt' do
+      let(:user) { create(:user) }
+      let(:service) { described_class.new(messages: messages, today: Date.new(2026, 4, 21), client: client, user: user) }
+
+      before { allow(client).to receive(:chat).and_return({ type: :text, content: 'Ok' }) }
+
+      it 'lists the maintenance names registered on the vehicle' do
+        vehicle = create(:vehicle, user: user)
+        create(:maintenance, vehicle: vehicle, name: 'Troca de óleo')
+        create(:maintenance, vehicle: vehicle, name: 'Filtro de ar', kind: 'filters')
+
+        service.call
+
+        expect(client).to have_received(:chat).with(hash_including(system: a_string_including('Filtro de ar, Troca de óleo')))
+      end
+
+      it 'says there is no maintenance when the user has no vehicle' do
+        service.call
+
+        expect(client).to have_received(:chat).with(hash_including(system: a_string_including(described_class::NO_MAINTENANCES)))
+      end
+    end
+
     context 'when the LLM returns plain text' do
       before do
         allow(client).to receive(:chat).and_return({ type: :text, content: 'All good!' })

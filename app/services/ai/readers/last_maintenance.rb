@@ -10,9 +10,9 @@ module Ai
         vehicle = @user.vehicle
         return nil unless vehicle
 
-        category = @params['category'].presence
+        name = @params['name'].presence
         scope = vehicle.maintenances
-        scope = scope.where(category: category) if category
+        scope = scope.named(name) if name
         scope.order(:last_done_km).last
       end
     end

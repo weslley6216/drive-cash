@@ -43,7 +43,8 @@ pt-BR:
       missing_amount: "Ops! Ainda não sei o valor. Quanto foi a despesa/receita em reais?"
       unknown_action: "Ação desconhecida. Por favor, tente novamente."
       no_vehicle: "Nenhum veículo cadastrado."
-      maintenance_not_found: "Manutenção não encontrada para essa categoria."
+      maintenance_not_found: "Não achei essa manutenção no seu veículo. Itens cadastrados: %{items}."
+      no_maintenances: "Você ainda não cadastrou manutenções no veículo."
     answer:
       no_data: "Ainda não tenho dados suficientes para responder isso."
       per_km_value: "%{value} por km"
@@ -116,4 +117,4 @@ pt-BR:
       expense: "Despesa de %{amount} (%{category}%{vendor}) em %{date}"
       expense_installments: "%{base} • %{installments}x (%{period})"
       goal: "Meta de %{metric}: %{target} (%{kind})"
-      maintenance: "Manutenção: %{category}%{km}"
+      maintenance: "Manutenção: %{name}%{km}"

@@ -31,18 +31,17 @@ module Ai
                   'best_month=melhor mês de lucro · ' \
                   'unpaid_expenses=despesas em aberto · ' \
                   'maintenance_status=status das manutenções · ' \
-                  'last_maintenance=última manutenção (opcional category) · ' \
+                  'last_maintenance=última manutenção (opcional name) · ' \
                   'history_search=busca no histórico (exige term) · ' \
                   'category_total=total gasto numa categoria de despesa (exige category)'
               },
               year:     { type: 'INTEGER', description: 'Ano (padrão: atual)' },
               month:    { type: 'INTEGER', description: 'Mês 1–12 (omitir para o ano todo)' },
               term:     { type: 'STRING', description: 'Termo de busca (usado por history_search)' },
+              name:     { type: 'STRING', description: 'Nome da manutenção (last_maintenance), um dos cadastrados no veículo' },
               category: {
                 type:        'STRING',
-                description: 'Categoria de manutenção (last_maintenance): oil_change, oil_filter, air_filter, ' \
-                  'fuel_filter, tire_rotation, brake_pads, spark_plugs, timing_belt · ' \
-                  'categoria de despesa (category_total): fuel, maintenance, car_wash, toll, parking, ' \
+                description: 'Categoria de despesa (category_total): fuel, maintenance, car_wash, toll, parking, ' \
                   'documentation, insurance, fine, meals, phone, other'
               }
             },

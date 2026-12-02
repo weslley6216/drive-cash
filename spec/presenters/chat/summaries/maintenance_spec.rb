@@ -2,17 +2,16 @@ require 'rails_helper'
 
 RSpec.describe Chat::Summaries::Maintenance do
   describe '#call' do
-    it 'builds a maintenance summary with the localized category' do
-      params = { 'category' => 'oil_change', 'done_km' => 50_000 }
+    it 'builds a maintenance summary with the name' do
+      params = { 'name' => 'Troca de pneus', 'done_km' => 158_310 }
 
       result = described_class.new(params).call
 
-      expect(result).to include(I18n.t('vehicle.maintenances.catalog.oil_change'))
-      expect(result).to include('50000')
+      expect(result).to eq('Manutenção: Troca de pneus aos 158310 km')
     end
 
     it 'omits km part when done_km is absent' do
-      params = { 'category' => 'oil_change' }
+      params = { 'name' => 'Troca de pneus' }
 
       result = described_class.new(params).call
 
