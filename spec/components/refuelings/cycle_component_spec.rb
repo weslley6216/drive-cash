@@ -2,13 +2,13 @@ require 'rails_helper'
 
 RSpec.describe Refuelings::CycleComponent, type: :component do
   let(:opener) do
-    { kind: :credit, date: Date.new(2026, 5, 28), amount: BigDecimal('250'), full_tank: true, odometer_km: 10_483,
+    { kind: :credit, record: build_stubbed(:refueling), date: Date.new(2026, 5, 28), amount: BigDecimal('250'), full_tank: true, odometer_km: 10_483,
       liters: BigDecimal('42'), vendor: 'Posto Geladão', price_per_liter: BigDecimal('5.95'), balance_after: BigDecimal('399') }
   end
   let(:cycle) do
     Refuelings::TankCycles::Cycle.new(
       opener:          opener,
-      moves:           [{ kind: :debit, date: Date.new(2026, 6, 4), amount: BigDecimal('-400'), description: 'Rota Mercado Livre',
+      moves:           [{ kind: :debit, record: build_stubbed(:expense), date: Date.new(2026, 6, 4), amount: BigDecimal('-400'), description: 'Rota Mercado Livre',
                           balance_after: BigDecimal('-1') }, opener],
       closing_balance: BigDecimal('-1'),
       current:         false,

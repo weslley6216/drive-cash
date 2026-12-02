@@ -45,6 +45,15 @@ RSpec.describe Refuelings::Moves do
       expect(debit[:description]).to eq('Rota IFood')
     end
 
+    it 'carries the record each move opens: the refueling for a credit, the expense for a debit' do
+      refueling = create(:refueling, vehicle: vehicle, date: Date.new(2026, 6, 1))
+      expense = create(:expense, user: user, category: 'fuel', amount: 45, date: Date.new(2026, 6, 5))
+
+      result = described_class.call(user: user)
+
+      expect(result.to_h { |move| [move[:kind], move[:record]] }).to eq(credit: refueling, debit: expense)
+    end
+
     it 'ignores fuel expenses dated before the first refueling (anchor)' do
       create(:refueling, vehicle: vehicle, date: Date.new(2026, 6, 10))
       create(:expense, user: user, category: 'fuel', amount: 40, date: Date.new(2026, 6, 9))

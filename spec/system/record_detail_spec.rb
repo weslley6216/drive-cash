@@ -81,6 +81,50 @@ RSpec.describe 'Record detail', type: :system, js: true do
     expect(page).to have_css('h2', text: I18n.t('dashboard.earnings_detail_view.title_month'))
   end
 
+  it 'opens a refueling and a route debit from the tank moves on a phone' do
+    vehicle = create(:vehicle, user: current_user, odometer_km: 160_928)
+    create(:refueling, vehicle: vehicle, vendor: 'Posto Orense', odometer_km: 160_928, liters: 44.1, total_amount: 260, date: Date.new(2026, 6, 7))
+    create(:expense, user: current_user, category: 'fuel', amount: 45, date: Date.new(2026, 6, 9), description: 'Rota Shopee')
+    visit refuelings_path
+
+    find('a', text: I18n.t('vehicle.moves.full_tank'), match: :first).click
+
+    expect(page).to have_text(I18n.t('records.show_view.refueling'))
+    expect(page).to have_text('160.928 km')
+    expect(page).to fit_the_phone_width
+
+    page.driver.browser.mouse.click(x: 5, y: 5)
+    find('a', text: 'Rota Shopee', match: :first).click
+
+    expect(page).to have_text(I18n.t('records.show_view.status.paid').upcase)
+    expect(page).to have_text('Rota Shopee')
+    expect(page).to have_no_text('Km do odômetro')
+  end
+
+  it 'opens the refueling from the vehicle tank preview on a phone' do
+    vehicle = create(:vehicle, user: current_user, odometer_km: 160_928)
+    create(:refueling, vehicle: vehicle, vendor: 'Posto Orense', odometer_km: 160_928, date: Date.new(2026, 6, 7))
+    visit vehicle_path
+
+    find('a', text: I18n.t('vehicle.moves.full_tank'), match: :first).click
+
+    expect(page).to have_text('160.928 km')
+    expect(page).to fit_the_phone_width
+  end
+
+  it 'opens the tank table row as the receipt modal on a desktop screen' do
+    emulate_desktop_screen
+    vehicle = create(:vehicle, user: current_user, odometer_km: 160_928)
+    create(:refueling, vehicle: vehicle, vendor: 'Posto Orense', odometer_km: 160_928, date: Date.new(2026, 6, 7))
+    visit refuelings_path
+
+    find('a', text: 'Posto Orense', match: :first).click
+
+    card = box(find('turbo-frame#modal [data-controller="modal"] > div'))
+    expect(page).to have_css('h2', text: I18n.t('records.show_view.title'))
+    expect(card['width'].round).to eq(440)
+  end
+
   it 'opens the history table row as the centered receipt modal on a desktop screen' do
     emulate_desktop_screen
     create(:expense, user: current_user, category: 'maintenance', amount: 80, date: Date.new(2026, 7, 1), vendor: 'Tenda Atacado')
