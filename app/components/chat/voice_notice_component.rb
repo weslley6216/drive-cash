@@ -7,7 +7,8 @@ module Chat
         data:  {
           speech_target: 'notice',
           silence:       t('chat.voice.notice.silence'),
-          denied:        t('chat.voice.notice.denied')
+          denied:        t('chat.voice.notice.denied'),
+          failed:        t('chat.voice.notice.failed')
         }
       ) do
         div(class: 'flex items-center gap-2 bg-slate-900 text-white text-xs font-medium leading-snug px-3.5 py-2 rounded-2xl shadow-lg max-w-full') do

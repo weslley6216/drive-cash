@@ -32,6 +32,13 @@ RSpec.describe 'Chats', type: :request do
         expect(response.body).to include('data-chat-question-param="Gastei com combustível?"')
         expect(response.body).to include('data-chat-question-param="Melhor dia"')
       end
+
+      it 'points the voice recorder to the transcription endpoint with the one-minute cap' do
+        get chat_root_path
+
+        expect(response.body).to include('data-speech-transcription-url-value="/chat/transcription"')
+        expect(response.body).to include('data-speech-max-seconds-value="60"')
+      end
     end
 
     context 'when a message was spoken' do

@@ -54,7 +54,11 @@ module Chat
         p(
           class: 'text-xs font-semibold uppercase tracking-wider text-violet-600',
           aria:  { live: 'polite' },
-          data:  { speech_target: 'phaseLabel', understood_label: t('chat.voice.understood') }
+          data:  {
+            speech_target:      'phaseLabel',
+            understood_label:   t('chat.voice.understood'),
+            transcribing_label: t('chat.voice.transcribing')
+          }
         ) { t('chat.voice.listening') }
       end
     end
