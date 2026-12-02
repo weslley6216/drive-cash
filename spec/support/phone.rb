@@ -9,8 +9,9 @@ module Phone
   end
 
   def emulate_desktop_screen(width: 1280, height: 800)
-    page.driver.resize(width, height)
-    page.driver.browser.page.command('Emulation.setTouchEmulationEnabled', enabled: false)
+    browser_page = page.driver.browser.page
+    browser_page.set_viewport(width: width, height: height, scale_factor: 1, mobile: false)
+    browser_page.command('Emulation.setTouchEmulationEnabled', enabled: false)
   end
 end
 
