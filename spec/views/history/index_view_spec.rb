@@ -1,6 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe History::IndexView, type: :component do
+  before { allow(Current).to receive(:user).and_return(build(:user)) }
+
   let(:summary) { { earnings: 200.0, expenses: 80.0, net: 120.0 } }
   let(:facets) { { earnings_count: 0, expenses_count: 0, platforms: {}, categories: {}, vendors: {}, rows: [] } }
   let(:feed) { { groups: [], summary: summary, total_count: 0, next_page: nil, facets: facets } }

@@ -1,6 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe Analysis::ShowView, type: :component do
+  before { allow(Current).to receive(:user).and_return(build(:user)) }
+
   let(:empty_series) { { points: [], best: nil } }
   let(:base_insights) do
     {
