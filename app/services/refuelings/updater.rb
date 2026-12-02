@@ -16,12 +16,19 @@ module Refuelings
 
       Refueling.transaction do
         if @refueling.update(@params)
+          sync_expense
           sync_odometer(@refueling)
           Result.new(success?: true, refueling: @refueling, odometer_advanced: odometer_advanced?(@refueling, previous_km))
         else
           Result.new(success?: false, refueling: @refueling, odometer_advanced: false)
         end
       end
+    end
+
+    private
+
+    def sync_expense
+      @refueling.expense&.update!(amount: @refueling.total_amount, date: @refueling.date, vendor: @refueling.vendor)
     end
   end
 end
