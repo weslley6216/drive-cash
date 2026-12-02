@@ -1,0 +1,16 @@
+pt-BR:
+  activerecord:
+    errors:
+      models:
+        maintenance:
+          attributes:
+            name_key:
+              taken: "Já existe uma manutenção com esse nome neste veículo."
+    attributes:
+      maintenance:
+        name: "Nome"
+        name_key: "Nome"
+        kind: "Tipo"
+        interval_km: "Intervalo"
+        last_done_km: "Última vez feita aos"
+        estimated_cost: "Custo estimado"

@@ -5,7 +5,7 @@ RSpec.describe Maintenances::MarkDone do
     it 'stores the informed done_km, not the odometer' do
       user = create(:user)
       vehicle = create(:vehicle, user: user, odometer_km: 160_928)
-      maintenance = create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 155_600)
+      maintenance = create(:maintenance, vehicle: vehicle, last_done_km: 155_600)
       request = Maintenances::MarkDoneRequest.new(maintenance: maintenance, done_km: 159_000, companion_ids: [])
 
       described_class.call(request: request)
@@ -17,9 +17,9 @@ RSpec.describe Maintenances::MarkDone do
     it 'updates selected companions and leaves unselected ones' do
       user = create(:user)
       vehicle = create(:vehicle, user: user, odometer_km: 160_928)
-      oil_change = create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 155_600)
-      oil_filter = create(:maintenance, vehicle: vehicle, category: 'oil_filter', last_done_km: 150_800)
-      air_filter = create(:maintenance, vehicle: vehicle, category: 'air_filter', last_done_km: 148_000)
+      oil_change = create(:maintenance, vehicle: vehicle, last_done_km: 155_600)
+      oil_filter = create(:maintenance, vehicle: vehicle, last_done_km: 150_800)
+      air_filter = create(:maintenance, vehicle: vehicle, last_done_km: 148_000)
       request = Maintenances::MarkDoneRequest.new(maintenance: oil_change, done_km: 160_928, companion_ids: [oil_filter.id])
 
       described_class.call(request: request)
@@ -31,7 +31,7 @@ RSpec.describe Maintenances::MarkDone do
     it 'syncs the odometer when done_km is ahead' do
       user = create(:user)
       vehicle = create(:vehicle, user: user, odometer_km: 160_928)
-      maintenance = create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 155_600)
+      maintenance = create(:maintenance, vehicle: vehicle, last_done_km: 155_600)
       request = Maintenances::MarkDoneRequest.new(maintenance: maintenance, done_km: 161_150, done_on: Date.new(2026, 11, 9), companion_ids: [])
 
       described_class.call(request: request)
@@ -43,7 +43,7 @@ RSpec.describe Maintenances::MarkDone do
     it 'marks unread maintenance_due notifications of updated items as read' do
       user = create(:user)
       vehicle = create(:vehicle, user: user, odometer_km: 160_928)
-      maintenance = create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 155_600)
+      maintenance = create(:maintenance, vehicle: vehicle, last_done_km: 155_600)
       notification = create(:notification, user: user, kind: 'maintenance_due', data: { 'maintenance_id' => maintenance.id.to_s })
       request = Maintenances::MarkDoneRequest.new(maintenance: maintenance, done_km: 160_928, companion_ids: [])
 
@@ -55,8 +55,8 @@ RSpec.describe Maintenances::MarkDone do
     it 'keeps notifications of other maintenances unread' do
       user = create(:user)
       vehicle = create(:vehicle, user: user, odometer_km: 160_928)
-      maintenance = create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 155_600)
-      other = create(:maintenance, vehicle: vehicle, category: 'tire_rotation', last_done_km: 150_000)
+      maintenance = create(:maintenance, vehicle: vehicle, last_done_km: 155_600)
+      other = create(:maintenance, vehicle: vehicle, last_done_km: 150_000)
       other_notification = create(:notification, user: user, kind: 'maintenance_due', data: { 'maintenance_id' => other.id.to_s })
       request = Maintenances::MarkDoneRequest.new(maintenance: maintenance, done_km: 160_928, companion_ids: [])
 
@@ -68,8 +68,8 @@ RSpec.describe Maintenances::MarkDone do
     it 'returns previous km per target' do
       user = create(:user)
       vehicle = create(:vehicle, user: user, odometer_km: 160_928)
-      oil = create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 155_600)
-      filter = create(:maintenance, vehicle: vehicle, category: 'oil_filter', last_done_km: 150_800)
+      oil = create(:maintenance, vehicle: vehicle, last_done_km: 155_600)
+      filter = create(:maintenance, vehicle: vehicle, last_done_km: 150_800)
       request = Maintenances::MarkDoneRequest.new(maintenance: oil, done_km: 160_928, companion_ids: [filter.id])
 
       result = described_class.call(request: request)
@@ -79,7 +79,7 @@ RSpec.describe Maintenances::MarkDone do
 
     it 'returns failure and persists nothing when the request is invalid' do
       vehicle = create(:vehicle, odometer_km: 160_928)
-      maintenance = create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 155_600)
+      maintenance = create(:maintenance, vehicle: vehicle, last_done_km: 155_600)
       request = Maintenances::MarkDoneRequest.new(maintenance: maintenance, done_km: 100_000, companion_ids: [])
 
       result = described_class.call(request: request)

@@ -48,7 +48,7 @@ RSpec.describe 'Vehicle flow', type: :request do
 
   it 'zeroes maintenance progress when marked done' do
     vehicle = create(:vehicle, user: current_user, odometer_km: 160_928)
-    maintenance = create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 150_000, interval_km: 5_000)
+    maintenance = create(:maintenance, vehicle: vehicle, last_done_km: 150_000, interval_km: 5_000)
 
     patch maintenance_mark_done_path(maintenance), params: { mark_done: { done_km: 160_928 } }, as: :turbo_stream
 

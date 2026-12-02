@@ -27,92 +27,37 @@ RSpec.describe Maintenance, type: :model do
     end
   end
 
-  describe '.catalog_defaults' do
-    it 'returns interval and cost for a known kind' do
-      defaults = described_class.catalog_defaults('timing_belt')
-
-      expect(defaults[:interval_km]).to eq(60_000)
-      expect(defaults[:estimated_cost]).to eq(900)
+  describe 'kinds' do
+    it 'defines the six prototype kinds' do
+      expect(described_class.kinds.keys).to eq(%w[engine filters tires brakes electrical other])
     end
   end
 
-  describe '#apply_catalog_defaults' do
-    it 'fills interval and cost from the catalog when blank' do
-      vehicle = create(:vehicle)
-      maintenance = vehicle.maintenances.new(category: 'timing_belt', last_done_km: 110_000)
-
-      maintenance.apply_catalog_defaults
-
-      expect(maintenance.interval_km).to eq(60_000)
-      expect(maintenance.estimated_cost).to eq(900)
-    end
-
-    it 'keeps provided values over the catalog defaults' do
-      vehicle = create(:vehicle)
-      maintenance = vehicle.maintenances.new(category: 'timing_belt', last_done_km: 110_000, interval_km: 5_000, estimated_cost: 100)
-
-      maintenance.apply_catalog_defaults
-
-      expect(maintenance.interval_km).to eq(5_000)
-      expect(maintenance.estimated_cost).to eq(100)
-    end
-
-    it 'returns self so it can be chained after new' do
-      maintenance = build(:maintenance)
-
-      expect(maintenance.apply_catalog_defaults).to be(maintenance)
+  describe '.name_key_for' do
+    it 'drops case, accents and extra spaces' do
+      expect(described_class.name_key_for('  Troca  de ÓLEO ')).to eq('troca de oleo')
     end
   end
 
-  describe '#selectable_categories' do
-    it 'excludes categories already used on the vehicle for a new record' do
+  describe '.named' do
+    it 'finds the maintenance by name ignoring case and accents' do
       vehicle = create(:vehicle)
-      create(:maintenance, vehicle: vehicle, category: 'oil_change')
-      new_maintenance = vehicle.maintenances.new
+      oil_change = create(:maintenance, vehicle: vehicle, name: 'Troca de óleo')
+      create(:maintenance, vehicle: vehicle, name: 'Filtro de óleo')
 
-      expect(new_maintenance.selectable_categories).not_to include('oil_change')
-      expect(new_maintenance.selectable_categories).to include('air_filter')
-    end
-
-    it 'keeps its own category available for a persisted record' do
-      vehicle = create(:vehicle)
-      maintenance = create(:maintenance, vehicle: vehicle, category: 'oil_change')
-
-      expect(maintenance.selectable_categories).to include('oil_change')
-    end
-  end
-
-  describe 'enums' do
-    it 'defines the eight catalog categories' do
-      expect(described_class.categories.keys).to eq(described_class::CATALOG.keys)
+      expect(vehicle.maintenances.named('TROCA DE OLEO')).to eq([oil_change])
     end
   end
 
   describe '#companions' do
-    it 'lists existing companions for an oil change' do
+    it 'lists the other maintenances of the vehicle ordered by name' do
       vehicle = create(:vehicle)
-      oil_change = create(:maintenance, vehicle: vehicle, category: 'oil_change')
-      oil_filter = create(:maintenance, vehicle: vehicle, category: 'oil_filter')
-      create(:maintenance, vehicle: vehicle, category: 'tire_rotation')
+      oil_change = create(:maintenance, vehicle: vehicle, name: 'Troca de óleo')
+      tires = create(:maintenance, vehicle: vehicle, name: 'Troca de pneus', kind: 'tires')
+      air_filter = create(:maintenance, vehicle: vehicle, name: 'Filtro de ar', kind: 'filters')
+      create(:maintenance, name: 'Velas', kind: 'electrical')
 
-      expect(oil_change.companions).to eq([oil_filter])
-    end
-
-    it 'orders companions as declared in the registry, not by creation' do
-      vehicle = create(:vehicle)
-      oil_change = create(:maintenance, vehicle: vehicle, category: 'oil_change')
-      air_filter = create(:maintenance, vehicle: vehicle, category: 'air_filter')
-      oil_filter = create(:maintenance, vehicle: vehicle, category: 'oil_filter')
-
-      expect(oil_change.companions).to eq([oil_filter, air_filter])
-    end
-
-    it 'has no companions outside the registry' do
-      vehicle = create(:vehicle)
-      tire_rotation = create(:maintenance, vehicle: vehicle, category: 'tire_rotation')
-      create(:maintenance, vehicle: vehicle, category: 'oil_filter')
-
-      expect(tire_rotation.companions).to be_empty
+      expect(oil_change.companions).to eq([air_filter, tires])
     end
   end
 
@@ -153,18 +98,48 @@ RSpec.describe Maintenance, type: :model do
       expect(maintenance.errors[:estimated_cost]).to be_present
     end
 
-    it 'enforces one maintenance per category and vehicle' do
-      vehicle = create(:vehicle)
-      create(:maintenance, vehicle: vehicle, category: 'oil_change')
-      duplicate = build(:maintenance, vehicle: vehicle, category: 'oil_change')
+    it 'requires name and kind' do
+      maintenance = described_class.new
 
-      expect(duplicate).not_to be_valid
-      expect(duplicate.errors[:category]).to be_present
+      expect(maintenance).not_to be_valid
+      expect(maintenance.errors.attribute_names).to include(:name, :kind)
     end
 
-    it 'allows the same category on different vehicles' do
-      create(:maintenance, vehicle: create(:vehicle), category: 'oil_change')
-      other = build(:maintenance, vehicle: create(:vehicle), category: 'oil_change')
+    it 'rejects a kind outside the list' do
+      maintenance = build(:maintenance, kind: 'gearbox')
+
+      expect(maintenance).not_to be_valid
+      expect(maintenance.errors[:kind]).to be_present
+    end
+
+    it 'rejects a name longer than the limit' do
+      maintenance = build(:maintenance, name: 'a' * (described_class::MAX_NAME_LENGTH + 1))
+
+      expect(maintenance).not_to be_valid
+      expect(maintenance.errors[:name]).to be_present
+    end
+
+    it 'squishes the name and derives the name key before validation' do
+      maintenance = build(:maintenance, name: '  Troca  de ÓLEO ')
+
+      maintenance.valid?
+
+      expect(maintenance.name).to eq('Troca de ÓLEO')
+      expect(maintenance.name_key).to eq('troca de oleo')
+    end
+
+    it 'rejects the same name on the vehicle ignoring case and accents' do
+      vehicle = create(:vehicle)
+      create(:maintenance, vehicle: vehicle, name: 'Troca de óleo')
+      duplicate = build(:maintenance, vehicle: vehicle, name: 'TROCA DE OLEO')
+
+      expect(duplicate).not_to be_valid
+      expect(duplicate.errors[:name_key]).to include(I18n.t('activerecord.errors.models.maintenance.attributes.name_key.taken'))
+    end
+
+    it 'allows the same name on different vehicles' do
+      create(:maintenance, vehicle: create(:vehicle), name: 'Troca de óleo')
+      other = build(:maintenance, vehicle: create(:vehicle), name: 'Troca de óleo')
 
       expect(other).to be_valid
     end
