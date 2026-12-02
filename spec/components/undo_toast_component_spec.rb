@@ -4,11 +4,11 @@ RSpec.describe UndoToastComponent, type: :component do
   describe '#view_template' do
     it 'renders the message and an undo form' do
       payload = {
-        'category' => 'oil_change',
-        'km'       => 160_928,
-        'count'    => 3,
-        'path'     => '/maintenances/5/mark_done',
-        'restore'  => { '12' => 155_600 }
+        'name'    => 'Troca de óleo',
+        'km'      => 160_928,
+        'count'   => 3,
+        'path'    => '/maintenances/5/mark_done',
+        'restore' => { '12' => 155_600 }
       }
 
       html = view_context.render(described_class.new(payload: payload))

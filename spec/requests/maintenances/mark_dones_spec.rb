@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe 'Maintenances::MarkDones', type: :request do
   let(:current_user) { create(:user) }
   let(:vehicle) { create(:vehicle, user: current_user, odometer_km: 160_928) }
-  let(:oil) { create(:maintenance, vehicle: vehicle, last_done_km: 155_600) }
+  let(:oil) { create(:maintenance, vehicle: vehicle, name: 'Troca de óleo', last_done_km: 155_600) }
   let(:filter) { create(:maintenance, vehicle: vehicle, last_done_km: 150_800) }
 
   before do

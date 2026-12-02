@@ -36,7 +36,7 @@ module Maintenances
         mark_done_km_odometer_value:                maintenance.vehicle.odometer_km,
         mark_done_km_max_value:                     maintenance.max_done_km,
         mark_done_km_last_km_value:                 maintenance.last_done_km,
-        mark_done_km_item_value:                    t("vehicle.maintenances.catalog.#{maintenance.category}"),
+        mark_done_km_item_value:                    maintenance.name,
         mark_done_km_below_message_value:           t('maintenances.mark_done.errors.below_last', km: '__KM__'),
         mark_done_km_below_companion_message_value: t('maintenances.mark_done.errors.below_last_companion', item: '__ITEM__', km: '__KM__'),
         mark_done_km_above_message_value:           t('maintenances.mark_done.errors.above_max', km: '__KM__'),
@@ -59,7 +59,7 @@ module Maintenances
     def status_icon
       div(class: 'w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 lg:hidden',
           style: "background: #{status_style[:color]}20; color: #{status_style[:color]};") do
-        render maintenance_icon(maintenance.category).new(class: 'w-[18px] h-[18px]')
+        render maintenance_icon(maintenance.kind).new(class: 'w-[18px] h-[18px]')
       end
     end
 
@@ -71,7 +71,7 @@ module Maintenances
     end
 
     def title
-      t('maintenances.mark_done.title', item: t("vehicle.maintenances.catalog.#{maintenance.category}"))
+      t('maintenances.mark_done.title', item: maintenance.name)
     end
 
     def subtitle
@@ -175,9 +175,10 @@ module Maintenances
         input(type: 'checkbox', name: 'mark_done[companion_ids][]', value: companion.id,
               checked: @request.companion_ids.include?(companion.id),
               class:   'w-5 h-5 rounded-md accent-blue-600',
-              data:    { last_km: companion.last_done_km, item: t("vehicle.maintenances.catalog.#{companion.category}"),
+              data:    { last_km: companion.last_done_km, item: companion.name,
                          mark_done_km_target: 'companion', action: 'change->mark-done-km#refresh' })
-        span(class: 'flex-1 text-sm text-slate-700') { t("vehicle.maintenances.catalog.#{companion.category}") }
+        render maintenance_icon(companion.kind).new(class: 'w-[15px] h-[15px] text-slate-400')
+        span(class: 'flex-1 text-sm text-slate-700') { companion.name }
         span(class: "text-[10px] font-bold uppercase tracking-wide rounded-full px-2 py-0.5 border #{style[:badge_class]}") do
           t("vehicle.maintenances.status.#{companion_status_key}")
         end

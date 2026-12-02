@@ -6,19 +6,17 @@ module MaintenancePalette
   }.freeze
 
   MAINTENANCE_ICONS = {
-    'oil_change'    => PhlexIcons::Lucide::Wrench,
-    'oil_filter'    => PhlexIcons::Lucide::Wrench,
-    'air_filter'    => PhlexIcons::Lucide::Wind,
-    'fuel_filter'   => PhlexIcons::Lucide::Wind,
-    'tire_rotation' => PhlexIcons::Lucide::Disc,
-    'brake_pads'    => PhlexIcons::Lucide::Shield,
-    'spark_plugs'   => PhlexIcons::Lucide::Zap,
-    'timing_belt'   => PhlexIcons::Lucide::Settings
+    'engine'     => PhlexIcons::Lucide::Wrench,
+    'filters'    => PhlexIcons::Lucide::Wind,
+    'tires'      => PhlexIcons::Lucide::Disc,
+    'brakes'     => PhlexIcons::Lucide::Shield,
+    'electrical' => PhlexIcons::Lucide::Zap,
+    'other'      => PhlexIcons::Lucide::Settings
   }.freeze
 
-  DEFAULT_ICON = PhlexIcons::Lucide::Wrench
+  DEFAULT_ICON = PhlexIcons::Lucide::Settings
 
-  def maintenance_icon(category)
-    MAINTENANCE_ICONS.fetch(category, DEFAULT_ICON)
+  def maintenance_icon(kind)
+    MAINTENANCE_ICONS.fetch(kind, DEFAULT_ICON)
   end
 end
