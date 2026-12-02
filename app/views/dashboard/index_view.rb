@@ -3,10 +3,10 @@ module Dashboard
     include CardStyles
     include TopbarStyles
 
-    def initialize(totals:, first_name:, unread_count:, filters: {}, recent_activity: [], categories: [], today: nil,
+    def initialize(totals:, user:, unread_count:, filters: {}, recent_activity: [], categories: [], today: nil,
                    monthly_goal: nil)
       @totals = totals
-      @first_name = first_name
+      @user = user
       @unread_count = unread_count
       @filters = filters
       @recent_activity = recent_activity
@@ -34,7 +34,7 @@ module Dashboard
     def topbar_section
       phone_header
       render DesktopTopbarComponent.new(
-        title:        t('.greeting', name: @first_name),
+        title:        t('.greeting', name: @user.first_name),
         subtitle:     t('.subtitle_period', year: @filters[:year]),
         unread_count: @unread_count
       ) do |topbar|
@@ -50,7 +50,7 @@ module Dashboard
         div(class: 'flex items-center justify-between') do
           div do
             p(class: 'text-xs font-medium text-slate-500 uppercase tracking-wider') { t('.eyebrow') }
-            h1(class: 'text-2xl font-bold text-slate-800 mt-0.5') { t('.greeting', name: @first_name) }
+            h1(class: 'text-2xl font-bold text-slate-800 mt-0.5') { t('.greeting', name: @user.first_name) }
           end
           div(class: 'flex items-center gap-2') do
             bell_button
@@ -87,10 +87,8 @@ module Dashboard
     end
 
     def avatar_link
-      a(href:  account_path,
-        data:  { turbo_frame: '_top' },
-        class: 'w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center font-semibold text-sm') do
-        plain @first_name.to_s.first&.upcase || '?'
+      a(href: account_path, data: { turbo_frame: '_top' }, class: 'rounded-full') do
+        render AvatarComponent.new(user: @user, size_classes: 'w-9 h-9 text-sm font-semibold')
       end
     end
 

@@ -11,12 +11,24 @@ RSpec.describe Dashboard::IndexView, type: :component do
   end
   let(:filters) { { year: 2026, month: nil, available_years: [2026] } }
 
+  before { allow(Current).to receive(:user).and_return(user) }
+
   it 'wraps page content in turbo_frame page so filter updates do not reload nav' do
     html = view_context.render(
-      described_class.new(totals: totals, first_name: user.first_name, unread_count: 0, filters: filters,
+      described_class.new(totals: totals, user: user, unread_count: 0, filters: filters,
                           recent_activity: [], categories: [])
     )
 
     expect(html).to include('<turbo-frame class="flex-1 flex flex-col min-h-0 safe-top sm:pt-0" id="page">')
+  end
+
+  it 'shows the account photo in the header avatar link' do
+    user.avatar.attach(io: file_fixture('avatar.png').open, filename: 'avatar.png', content_type: 'image/png')
+
+    html = view_context.render(
+      described_class.new(totals: totals, user: user, unread_count: 0, filters: filters, recent_activity: [], categories: [])
+    )
+
+    expect(html).to match(%r{<a href="/account"[^>]*>\s*<img[^>]+w-9 h-9 text-sm font-semibold rounded-full object-cover})
   end
 end

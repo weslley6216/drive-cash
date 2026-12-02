@@ -52,7 +52,7 @@ module Profiles
 
     def avatar
       div(class: 'w-fit mx-auto') do
-        render AvatarComponent.new(name: @user.name, size_classes: 'w-[84px] h-[84px] text-3xl')
+        render AvatarComponent.new(user: @user, size_classes: 'w-[84px] h-[84px] text-3xl font-bold')
       end
     end
 

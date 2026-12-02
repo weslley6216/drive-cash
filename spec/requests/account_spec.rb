@@ -26,6 +26,14 @@ RSpec.describe 'Account', type: :request do
         expect(response.body).to match(/<div[^>]+rounded-full[^>]+bg-blue-600[^>]*>\s*W\s*</)
       end
 
+      it 'renders the account photo in the profile cards' do
+        user.avatar.attach(io: file_fixture('avatar.png').open, filename: 'avatar.png', content_type: 'image/png')
+
+        get account_path
+
+        expect(response.body.scan(/<img[^>]+rounded-full object-cover/).size).to eq(3)
+      end
+
       it 'renders the user name and email in the profile card' do
         get account_path
 

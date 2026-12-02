@@ -2,6 +2,9 @@ require 'rails_helper'
 
 RSpec.describe SidebarNavComponent, type: :component do
   let(:html) { view_context.render(described_class.new(active: active)) }
+  let(:user) { build(:user, name: 'Weslley Campos') }
+
+  before { allow(Current).to receive(:user).and_return(user) }
 
   context 'when active: :home' do
     let(:active) { :home }
@@ -42,8 +45,6 @@ RSpec.describe SidebarNavComponent, type: :component do
     end
 
     it 'renders the account footer with the first name and the account hint' do
-      allow(Current).to receive(:user).and_return(build(:user, name: 'Weslley Campos'))
-
       expect(html).to include('Weslley')
       expect(html).to include(I18n.t('sidebar_nav_component.account_hint'))
       expect(html).to include('href="/account"')
@@ -97,5 +98,17 @@ RSpec.describe SidebarNavComponent, type: :component do
     html = view_context.render(described_class.new(active: :analysis))
 
     expect(html.scan('bg-blue-50').size).to eq(7)
+  end
+
+  context 'when the account has a photo' do
+    let(:user) { create(:user, name: 'Weslley Campos') }
+
+    it 'shows the account photo in the footer' do
+      user.avatar.attach(io: file_fixture('avatar.png').open, filename: 'avatar.png', content_type: 'image/png')
+
+      html = view_context.render(described_class.new(active: :home))
+
+      expect(html).to include('w-8 h-8 text-xs font-semibold rounded-full object-cover')
+    end
   end
 end

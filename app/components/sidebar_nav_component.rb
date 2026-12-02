@@ -74,9 +74,7 @@ class SidebarNavComponent < ApplicationComponent
         class: "w-full flex items-center gap-3 px-3 py-2 rounded-lg #{active ? ACTIVE_FOOTER : INACTIVE_FOOTER}",
         data:  { nav_active_target: 'tab', nav_id: :more, active_classes: ACTIVE_FOOTER, inactive_classes: INACTIVE_FOOTER }
       ) do
-        div(class: 'w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-semibold') do
-          plain first_name.first&.upcase
-        end
+        render AvatarComponent.new(user: Current.user, size_classes: 'w-8 h-8 text-xs font-semibold')
         div(class: 'flex-1 text-left') do
           p(
             class: "text-sm font-medium leading-tight #{active ? ACTIVE_FOOTER_NAME : INACTIVE_FOOTER_NAME}",
@@ -98,6 +96,6 @@ class SidebarNavComponent < ApplicationComponent
   end
 
   def first_name
-    Current.user&.first_name.to_s
+    Current.user.first_name
   end
 end
