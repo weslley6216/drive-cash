@@ -43,6 +43,32 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe 'avatar' do
+    it 'accepts a PNG photo within the size limit' do
+      user = build(:user)
+      user.avatar.attach(io: file_fixture('avatar.png').open, filename: 'avatar.png', content_type: 'image/png')
+
+      expect(user).to be_valid
+    end
+
+    it 'rejects a file that is not a JPEG, PNG or WebP photo' do
+      user = build(:user)
+      user.avatar.attach(io: StringIO.new('plain text'), filename: 'notes.txt', content_type: 'text/plain')
+
+      expect(user).not_to be_valid
+      expect(user.errors.full_messages_for(:avatar)).to eq(['Foto deve ser JPG, PNG ou WebP'])
+    end
+
+    it 'rejects a photo larger than the size limit' do
+      user = build(:user)
+      oversized = file_fixture('avatar.png').binread + ('0' * User::MAX_AVATAR_BYTES)
+      user.avatar.attach(io: StringIO.new(oversized), filename: 'big.png', content_type: 'image/png')
+
+      expect(user).not_to be_valid
+      expect(user.errors.full_messages_for(:avatar)).to eq(['Foto deve ter no máximo 1 MB'])
+    end
+  end
+
   it 'is invalid when password is shorter than 8 characters' do
     user = build(:user, password: 'short', password_confirmation: 'short')
 

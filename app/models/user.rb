@@ -3,6 +3,8 @@ class User < ApplicationRecord
     gmail.com hotmail.com outlook.com yahoo.com icloud.com
     live.com uol.com.br bol.com.br terra.com.br protonmail.com
   ].freeze
+  AVATAR_CONTENT_TYPES = %w[image/jpeg image/png image/webp].freeze
+  MAX_AVATAR_BYTES = 1.megabyte
 
   has_secure_password
 
@@ -16,6 +18,7 @@ class User < ApplicationRecord
   has_many :exports, dependent: :destroy
   has_many :notifications, dependent: :destroy
   has_one :vehicle, dependent: :destroy
+  has_one_attached :avatar
 
   composed_of :notification_settings,
               class_name: 'Notifications::Preferences',
@@ -32,6 +35,7 @@ class User < ApplicationRecord
   validates :password_confirmation, presence: true, if: -> { password.present? }
   validates :plan_billing, :plan_since, presence: true, if: :pro?
   validate :notification_preferences_known
+  validate :avatar_acceptable, if: -> { avatar.attached? }
 
   normalizes :email_address, with: ->(value) { value.strip.downcase }
 
@@ -85,5 +89,10 @@ class User < ApplicationRecord
   def notification_preferences_known
     valid = notification_preferences.all? { |kind, enabled| Notifications::Registry::KINDS.include?(kind) && enabled == false }
     errors.add(:notification_preferences, :invalid) unless valid
+  end
+
+  def avatar_acceptable
+    errors.add(:avatar, :content_type_invalid) unless AVATAR_CONTENT_TYPES.include?(avatar.blob.content_type)
+    errors.add(:avatar, :too_large) if avatar.blob.byte_size > MAX_AVATAR_BYTES
   end
 end
