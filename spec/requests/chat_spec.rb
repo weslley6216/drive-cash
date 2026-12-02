@@ -256,6 +256,62 @@ RSpec.describe 'Chats', type: :request do
     end
   end
 
+  describe 'POST /chat/transcription' do
+    let(:audio) { fixture_file_upload('voice_sample.webm', 'audio/webm') }
+    let(:accept) { { 'Accept' => 'text/vnd.turbo-stream.html, application/json' } }
+
+    before { allow(Llm::Client).to receive(:transcribe).and_return('lavei o carro 30') }
+
+    it 'answers with the transcribed text' do
+      post chat_transcription_path, params: { audio: audio }, headers: accept
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body).to eq('text' => 'lavei o carro 30')
+    end
+
+    it 'leaves the Caju count and the conversation to the message that follows' do
+      post chat_transcription_path, params: { audio: audio }, headers: accept
+
+      get chat_root_path
+
+      expect(current_user.caju_usages.sum(:messages_count)).to eq(0)
+      expect(response.body).not_to include('lavei o carro 30')
+    end
+
+    context 'when no audio arrives' do
+      it 'answers that nothing was heard without calling the LLM' do
+        post chat_transcription_path, headers: accept
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body).to eq('error' => 'silence')
+        expect(Llm::Client).not_to have_received(:transcribe)
+      end
+    end
+
+    context 'when Groq fails' do
+      before { allow(Llm::Client).to receive(:transcribe).and_raise(Llm::RateLimitError, 'audio limit') }
+
+      it 'answers that the transcription failed' do
+        post chat_transcription_path, params: { audio: audio }, headers: accept
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body).to eq('error' => 'failed')
+      end
+    end
+
+    context 'when the free user already used the whole month' do
+      before { create(:caju_usage, user: current_user, messages_count: CajuUsage::MONTHLY_LIMIT) }
+
+      it 'answers with the limit bubble without transcribing' do
+        post chat_transcription_path, params: { audio: audio }, headers: accept
+
+        expect(response.media_type).to eq('text/vnd.turbo-stream.html')
+        expect(response.body).to include(I18n.t('chat.limit.reached', limit: CajuUsage::MONTHLY_LIMIT))
+        expect(Llm::Client).not_to have_received(:transcribe)
+      end
+    end
+  end
+
   describe 'POST /chat/confirm' do
     let(:parser_mock) { instance_double(Ai::ParserService) }
 

@@ -1,9 +1,16 @@
 class ChatController < ApplicationController
   include ChatSession
   include CajuMonthlyLimit
+  include VoiceTranscriptionResponse
 
   def index
     render Chat::IndexView.new(messages: chat_history)
+  end
+
+  def transcribe
+    return respond_with_caju_limit if caju_limit_reached?
+
+    respond_with_transcription(Ai::Transcriber.call(params[:audio]))
   end
 
   def message
