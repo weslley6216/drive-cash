@@ -9,7 +9,7 @@ class MaintenancesController < ApplicationController
   end
 
   def create
-    @maintenance = current_user.vehicle.maintenances.new(maintenance_params).apply_catalog_defaults
+    @maintenance = current_user.vehicle.maintenances.new(maintenance_params)
 
     if @maintenance.save
       flash[:notice] = t('maintenances.flash.created')
@@ -49,6 +49,6 @@ class MaintenancesController < ApplicationController
   end
 
   def maintenance_params
-    params.require(:maintenance).permit(:category, :last_done_km, :interval_km, :estimated_cost)
+    params.require(:maintenance).permit(:name, :kind, :last_done_km, :interval_km, :estimated_cost)
   end
 end

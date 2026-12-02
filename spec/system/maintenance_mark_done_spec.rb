@@ -80,7 +80,7 @@ RSpec.describe 'Maintenance mark done', type: :system, js: true do
     within("##{dom_id(@oil)}") { click_on I18n.t('vehicle.maintenances.edit') }
 
     expect(page).to have_text(I18n.t('maintenances.form.remove'))
-    expect(page).to have_no_select('maintenance[category]')
+    expect(page).to have_field(I18n.t('maintenances.form.labels.name'), with: 'Troca de óleo')
     expect(page).to fit_the_phone_width
   end
 

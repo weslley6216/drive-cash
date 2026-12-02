@@ -345,7 +345,7 @@ pt-BR:
       title: "Próximas manutenções"
       by_km: "por km rodado"
       by_km_desktop: "previsão por km rodado"
-      add_from_catalog: "Adicionar do catálogo"
+      add: "Adicionar manutenção"
       hidden_ok:
         one: "· %{count} em dia oculto"
         other: "· %{count} em dia ocultos"
@@ -462,13 +462,19 @@ pt-BR:
     form:
       title_new: "Nova manutenção"
       title_edit: "Editar manutenção"
+      desktop_subtitle: "%{vehicle} · odômetro %{km} km"
+      suggestions: "Sugestões"
+      kind: "Tipo"
       labels:
-        category: "Item"
-        last_done_km: "Última vez feita aos (km)"
-        interval_km: "Intervalo (km)"
+        name: "Nome"
+        last_done_km: "Última vez feita aos"
+        interval_km: "Intervalo"
         estimated_cost: "Custo estimado"
+      placeholders:
+        name: "Ex.: Troca de pneus, Bateria"
       help:
-        interval_catalog: "Padrão do catálogo: %{km} km."
+        suggested: "Sugerido para este item. Você pode alterar."
+        odometer: "Odômetro atual: %{km} km."
         last_done_km: "Use “Marcar como feita” para registrar uma nova troca."
         estimated_cost: "Usado só para a previsão de gastos."
       remove: "Remover do veículo"
