@@ -155,6 +155,31 @@ RSpec.describe 'Refuelings', type: :request do
     end
   end
 
+  describe 'GET /refuelings/:id' do
+    it 'renders the refueling receipt with the odometer and the edit form link' do
+      refueling = create(:refueling, vehicle: vehicle, vendor: 'Posto Orense', odometer_km: 160_928, liters: 44.1,
+                                     total_amount: 260, full_tank: false)
+
+      get refueling_path(refueling)
+
+      expect(response).to have_http_status(:success)
+      expect(response.body).to include(I18n.t('records.show_view.refueling'))
+      expect(response.body).to include('Posto Orense')
+      expect(response.body).to include('160.928 km')
+      expect(response.body).to include('44,1 L')
+      expect(response.body).to include(I18n.t('records.show_view.tank.partial'))
+      expect(response.body).to include(%(href="#{edit_refueling_path(refueling)}"))
+    end
+
+    it 'returns 404 for other user refueling' do
+      foreign = create(:refueling, vehicle: create(:vehicle))
+
+      get refueling_path(foreign)
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
   describe 'GET /refuelings/:id/edit' do
     let(:refueling) { create(:refueling, vehicle: vehicle) }
 
@@ -200,6 +225,19 @@ RSpec.describe 'Refuelings', type: :request do
       expect { delete refueling_path(refueling) }.to change(Refueling, :count).by(-1)
 
       expect(response).to redirect_to(vehicle_path)
+    end
+
+    it 'deletes the linked fuel expense together with the refueling' do
+      expense = create(:expense, user: current_user, category: 'fuel')
+      linked = create(:refueling, vehicle: vehicle, expense: expense)
+
+      expect { delete refueling_path(linked), as: :turbo_stream }.to change(Expense, :count).by(-1)
+    end
+
+    it 'closes the receipt and refreshes the page behind it' do
+      delete refueling_path(refueling), as: :turbo_stream
+
+      expect(response.body).to include('action="update"').and include('action="refresh"')
     end
 
     it 'returns 404 for other user refueling' do

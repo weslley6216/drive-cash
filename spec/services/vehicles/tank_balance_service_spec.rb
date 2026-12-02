@@ -62,6 +62,17 @@ RSpec.describe Vehicles::TankBalanceService do
     expect(moves.map { |move| move[:amount] }).to contain_exactly(260, -45)
   end
 
+  it 'carries the record each move opens' do
+    user = create(:user)
+    vehicle = create(:vehicle, user: user)
+    refueling = create(:refueling, vehicle: vehicle, total_amount: 260, date: Date.current - 2)
+    expense = create(:expense, user: user, category: 'fuel', amount: 45, date: Date.current - 1)
+
+    moves = described_class.new(user: user).call[:moves]
+
+    expect(moves.map { |move| move[:record] }).to contain_exactly(refueling, expense)
+  end
+
   it 'accumulates all credits and debits and uses the last full_tank amount as the ceiling' do
     user = create(:user)
     vehicle = create(:vehicle, user: user)

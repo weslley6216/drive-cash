@@ -67,17 +67,18 @@ module Dashboard
             end
           else
             @earnings.each do |earning|
-              tr(class: 'border-b border-slate-100 group') do
-                td(class: 'py-2.5 text-slate-800') { format_date(earning.date) }
-                td(class: 'py-2.5 text-right w-1 whitespace-nowrap') do
-                  div(class: 'flex items-center gap-3 flex-shrink-0 group justify-end') do
-                    render_record_actions(
-                      edit_path:   edit_earning_path(earning, context: { year: @filters[:year], month: @filters[:month] }),
-                      delete_path: earning_path(earning, context: @filters),
-                      edit_hover:  'hover:text-blue-600',
-                      labels:      { edit: t('.edit'), delete: t('.delete'), confirm: t('.confirm_delete'), description: t('.confirm_delete_description'), cancel: t('.confirm_delete_cancel') }
-                    )
-                    span(class: 'font-medium text-green-700') { format_currency(earning.amount) }
+              tr(class: 'border-b border-slate-100') do
+                td(colspan: 2, class: 'p-0') do
+                  link_to(
+                    earning_path(earning, context: month_context, return_to: dashboard_earnings_detail_path(**month_context)),
+                    data:  { turbo_frame: 'modal' },
+                    class: 'flex justify-between items-center w-full py-2.5 text-left text-slate-800 hover:bg-slate-50 transition-colors'
+                  ) do
+                    span { format_date(earning.date) }
+                    span(class: 'flex items-center gap-2') do
+                      span(class: 'font-medium text-green-700') { format_currency(earning.amount) }
+                      chevron
+                    end
                   end
                 end
               end
@@ -100,5 +101,7 @@ module Dashboard
         }
       )
     end
+
+    def month_context = { year: @filters[:year], month: @filters[:month] }
   end
 end

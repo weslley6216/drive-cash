@@ -33,5 +33,38 @@ RSpec.describe Refuelings::Updater do
       expect(result.refueling.errors[:total_amount]).to be_present
       expect(vehicle.reload.odometer_km).to eq(48_000)
     end
+
+    context 'with a linked fuel expense' do
+      let(:expense) do
+        create(:expense, user: user, category: 'fuel', amount: 180.50, date: Date.new(2026, 6, 10),
+                         vendor: 'Posto Orense', description: 'Abastecimento')
+      end
+      let(:refueling) do
+        create(:refueling, vehicle: vehicle, expense: expense, odometer_km: 48_000,
+                           date: Date.new(2026, 6, 10), total_amount: 180.50, vendor: 'Posto Orense')
+      end
+
+      it 'carries the new amount, date and vendor to the expense' do
+        described_class.call(refueling: refueling, params: { total_amount: '260', date: Date.new(2026, 6, 7), vendor: 'Posto Geladão' })
+
+        expect(expense.reload).to have_attributes(amount: 260, date: Date.new(2026, 6, 7), vendor: 'Posto Geladão', description: 'Abastecimento')
+      end
+
+      it 'leaves the expense untouched when the update is invalid' do
+        described_class.call(refueling: refueling, params: { total_amount: '0' })
+
+        expect(expense.reload.amount).to eq(180.50)
+      end
+
+      it 'fails and rolls back the refueling change when the expense rejects the sync' do
+        allow(expense).to receive(:update).and_return(false)
+        allow(refueling).to receive(:expense).and_return(expense)
+
+        result = described_class.call(refueling: refueling, params: { total_amount: '260' })
+
+        expect(result.success?).to be(false)
+        expect(refueling.reload.total_amount).to eq(180.50)
+      end
+    end
   end
 end

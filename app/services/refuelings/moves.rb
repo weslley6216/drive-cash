@@ -28,14 +28,14 @@ module Refuelings
       vehicle.refuelings.order(:date, :created_at).map do |refueling|
         { kind: :credit, date: refueling.date, amount: refueling.total_amount,
           vendor: refueling.vendor, liters: refueling.liters, price_per_liter: refueling.price_per_liter,
-          full_tank: refueling.full_tank, odometer_km: refueling.odometer_km }
+          full_tank: refueling.full_tank, odometer_km: refueling.odometer_km, record: refueling }
       end
     end
 
     def debits
       user.expenses.where(category: :fuel).where.missing(:refueling)
         .where('expenses.date >= ?', anchor).order(:date, :created_at).map do |expense|
-          { kind: :debit, date: expense.date, amount: -expense.amount, description: expense.description }
+          { kind: :debit, date: expense.date, amount: -expense.amount, description: expense.description, record: expense }
         end
     end
   end

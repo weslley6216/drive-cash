@@ -74,6 +74,7 @@ pt-BR:
       day_month: "%d/%m"
       day_abbr_spaced: "%d %b"
       weekday_day_abbr: "%a, %d/%b"
+      weekday_long: "%A, %-d %b %Y"
     month_names:
     -
     - janeiro
@@ -266,6 +267,8 @@ pt-BR:
       notification_time: "%H:%M"
       notification_weekday: "%a"
       notification_date: "%d/%b"
+      day_abbr_year: "%-d %b %Y"
+      hour_minute: "%H:%M"
     pm: pm
   common:
     today: "Hoje"

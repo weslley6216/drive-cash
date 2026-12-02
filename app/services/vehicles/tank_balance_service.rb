@@ -50,10 +50,10 @@ module Vehicles
       credits = refuelings.map do |refueling|
         { kind: :credit, date: refueling.date, amount: refueling.total_amount,
           vendor: refueling.vendor, liters: refueling.liters, price_per_liter: refueling.price_per_liter,
-          full_tank: refueling.full_tank }
+          full_tank: refueling.full_tank, record: refueling }
       end
       debits = debit_expenses.map do |expense|
-        { kind: :debit, date: expense.date, amount: -expense.amount, description: expense.description }
+        { kind: :debit, date: expense.date, amount: -expense.amount, description: expense.description, record: expense }
       end
 
       (credits + debits).sort_by { |move| move[:date] }.reverse.first(MOVES_LIMIT)

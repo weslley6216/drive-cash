@@ -1,11 +1,8 @@
 module History
   class TableComponent < ApplicationComponent
+    include StatusTonePalette
+
     COLUMNS = %i[date type description status].freeze
-    STATUS_TONES = {
-      earning: 'text-emerald-700 bg-emerald-50 border-emerald-200',
-      paid:    'text-emerald-700 bg-emerald-50 border-emerald-200',
-      pending: 'text-amber-700 bg-amber-100 border-amber-200'
-    }.freeze
     HIGHLIGHT_OUTLINE = 'outline outline-2 -outline-offset-2 outline-amber-400'.freeze
 
     def initialize(groups:, context:)
@@ -44,7 +41,7 @@ module History
 
     def row(date, record)
       entry = EntryRows.for(record)
-      tr(class: 'border-b border-slate-100 last:border-b-0 hover:bg-slate-50') do
+      tr(class: 'relative cursor-pointer border-b border-slate-100 last:border-b-0 hover:bg-slate-50') do
         td(class: 'px-5 py-3 text-slate-500 whitespace-nowrap') { date_label(date) }
         td(class: 'px-5 py-3') do
           div(class: 'flex items-center gap-2') do
@@ -57,7 +54,7 @@ module History
         td(class: "px-5 py-3 text-right font-semibold tabular-nums whitespace-nowrap #{entry.amount_color}") do
           "#{entry.sign}#{format_currency(record.amount)}"
         end
-        td(class: 'px-5 py-3 text-right') { edit_link(entry, record) }
+        td(class: 'px-5 py-3 text-right') { detail_link(entry, record) }
       end
     end
 
@@ -82,17 +79,17 @@ module History
     end
 
     def status_pill(entry)
-      span(class: "inline-flex items-center text-[10px] leading-5 font-bold uppercase tracking-wide border rounded-full px-2 py-0.5 #{STATUS_TONES.fetch(entry.status_key)}") do
+      span(class: "inline-flex items-center text-[10px] leading-5 font-bold uppercase tracking-wide border rounded-full px-2 py-0.5 #{status_tone(entry.status_key)}") do
         t("history.index.status.#{entry.status_key}")
       end
     end
 
-    def edit_link(entry, record)
-      link_to(public_send(entry.edit_route, record, context: @context),
+    def detail_link(entry, record)
+      link_to(public_send(entry.detail_route, record, context: @context),
               data:  { turbo_frame: 'modal' },
-              aria:  { label: entry.edit_label },
-              class: 'inline-flex text-slate-400 hover:text-slate-700') do
-        render PhlexIcons::Lucide::Pencil.new(class: 'w-3.5 h-3.5')
+              aria:  { label: entry.detail_label },
+              class: 'inline-flex text-slate-300 after:absolute after:inset-0') do
+        render PhlexIcons::Lucide::ChevronRight.new(class: 'w-4 h-4')
       end
     end
 

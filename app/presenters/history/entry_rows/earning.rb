@@ -4,8 +4,8 @@ module History
       def amount_color = 'text-emerald-700'
       def sign = '+'
       def status_key = :earning
-      def edit_route = :edit_earning_path
-      def edit_label = I18n.t('history.index.edit.earning')
+      def detail_route = :earning_path
+      def detail_label = I18n.t('history.index.open.earning')
       def platform = @record.platform
 
       def label_text

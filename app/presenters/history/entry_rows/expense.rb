@@ -3,8 +3,8 @@ module History
     class Expense < Base
       def amount_color = 'text-red-700'
       def sign = '−'
-      def edit_route = :edit_expense_path
-      def edit_label = I18n.t('history.index.edit.expense')
+      def detail_route = :expense_path
+      def detail_label = I18n.t('history.index.open.expense')
       def category = @record.category
 
       def label_text

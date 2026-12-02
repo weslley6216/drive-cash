@@ -21,8 +21,9 @@ RSpec.describe History::EntryRowComponent, type: :component do
       expect(html).to include('>Uber</div>')
     end
 
-    it 'links to the earning edit path inside the modal turbo frame' do
-      expect(html).to include(%(href="/earnings/#{earning.id}/edit))
+    it 'links to the earning detail inside the modal turbo frame' do
+      expect(html).to include(%(href="/earnings/#{earning.id}?))
+      expect(html).to include(%(aria-label="#{I18n.t('history.index.open.earning')}"))
       expect(html).to include('data-turbo-frame="modal"')
     end
 
@@ -56,8 +57,9 @@ RSpec.describe History::EntryRowComponent, type: :component do
       expect(html).to include(view_context.render(PhlexIcons::Lucide::Fuel.new(class: 'w-[18px] h-[18px]')))
     end
 
-    it 'links to the expense edit path inside the modal turbo frame' do
-      expect(html).to include(%(href="/expenses/#{expense.id}/edit))
+    it 'links to the expense detail inside the modal turbo frame' do
+      expect(html).to include(%(href="/expenses/#{expense.id}?))
+      expect(html).to include(%(aria-label="#{I18n.t('history.index.open.expense')}"))
       expect(html).to include('data-turbo-frame="modal"')
     end
 

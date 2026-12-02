@@ -68,7 +68,9 @@ module Dashboard
             div(class: 'space-y-1') do
               p(class: 'text-xs font-medium text-slate-500 uppercase tracking-wide') { I18n.l(date, format: :day_abbr_spaced) }
               list.each do |expense|
-                div(class: 'flex justify-between items-start gap-3 py-2 pl-3 border-l-2 border-slate-200') do
+                link_to(expense_path(expense, context: month_context, return_to: dashboard_expenses_detail_path(**month_context)),
+                        data:  { turbo_frame: 'modal' },
+                        class: 'flex justify-between items-start gap-3 py-2 pl-3 border-l-2 border-slate-200 hover:bg-slate-50 transition-colors') do
                   div(class: 'min-w-0 flex-1') do
                     p(class: 'text-slate-800 font-medium break-words') { expense.description || '—' }
                     if expense.installment?
@@ -76,14 +78,9 @@ module Dashboard
                     end
                     p(class: 'text-sm text-slate-500') { expense.vendor.presence || '—' }
                   end
-                  div(class: 'flex items-center gap-3 flex-shrink-0 group') do
-                    render_record_actions(
-                      edit_path:   edit_expense_path(expense, context: { year: @filters[:year], month: @filters[:month] }),
-                      delete_path: expense_path(expense, context: @filters),
-                      edit_hover:  'hover:text-red-600',
-                      labels:      { edit: t('.edit'), delete: t('.delete'), confirm: t('.confirm_delete'), description: t('.confirm_delete_description'), cancel: t('.confirm_delete_cancel') }
-                    )
+                  div(class: 'flex items-center gap-2 flex-shrink-0') do
                     span(class: 'font-medium text-red-700') { format_currency(expense.amount) }
+                    chevron
                   end
                 end
               end
@@ -92,6 +89,8 @@ module Dashboard
         end
       end
     end
+
+    def month_context = { year: @filters[:year], month: @filters[:month] }
 
     def expenses_grouped_by_date
       @expenses_grouped_by_date ||= @expenses.to_a.group_by(&:date)

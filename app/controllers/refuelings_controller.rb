@@ -2,7 +2,7 @@ class RefuelingsController < ApplicationController
   include RequiresVehicle
   include RefuelingSaveResponse
 
-  before_action :find_refueling, only: %i[edit update destroy]
+  before_action :find_refueling, only: %i[show edit update destroy]
 
   def index
     render Refuelings::IndexView.new(cycles: Refuelings::TankCycles.call(moves: Refuelings::Moves.call(user: current_user)),
@@ -19,6 +19,10 @@ class RefuelingsController < ApplicationController
     respond_to_refueling_save(result, notice_key: 'refuelings.flash.created')
   end
 
+  def show
+    render Records::ShowView.new(detail: Records::Details.for(@refueling), context: params[:context], back_path: return_path(fallback: nil))
+  end
+
   def edit
     render Refuelings::FormView.new(refueling: @refueling)
   end
@@ -31,7 +35,7 @@ class RefuelingsController < ApplicationController
   def destroy
     @refueling.destroy
     flash[:notice] = t('refuelings.flash.destroyed')
-    respond_with_refresh(html_redirect: vehicle_path)
+    respond_with_modal_refresh(html_redirect: vehicle_path)
   end
 
   private

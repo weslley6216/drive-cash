@@ -366,7 +366,7 @@ RSpec.describe 'Dashboard', type: :request do
       expect(response.body).to include('250,00')
       expect(response.body).to include('350,50')
       expect(response.body).to include(I18n.t('dashboard.earnings_detail_view.total'))
-      expect(response.body).to include(edit_earning_path(earning1))
+      expect(response.body).to include(%(href="#{earning_path(earning1)}?))
     end
 
     it 'shows empty state when no earnings in period' do
@@ -409,15 +409,15 @@ RSpec.describe 'Dashboard', type: :request do
       expect(response.body).to include('px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium')
     end
 
-    it 'lists the month earnings as day/month with the actions before the amount' do
+    it 'lists the month earnings as day/month linking to the detail with the amount before the chevron' do
       create(:earning, user: current_user, date: Date.new(2025, 1, 15), amount: 100)
 
       get dashboard_earnings_detail_path(year: 2025, month: 1)
 
-      expect(response.body).to include('>15/01</td>')
+      expect(response.body).to include('>15/01</span>')
       expect(response.body).to include('<p class="text-sm text-slate-500 mt-0.5">Janeiro · 2025</p>')
       expect(response.body).to include('overflow-y-auto px-5 py-3 max-h-[360px]')
-      expect(response.body).to match(/aria-label="#{I18n.t('dashboard.earnings_detail_view.edit')}".*R\$\u00A0100,00/m)
+      expect(response.body).to match(/R\$\u00A0100,00<\/span><svg[^>]*w-\[15px\] h-\[15px\] text-slate-300/m)
     end
 
     it 'groups the month expenses under a short day label in the red theme' do
@@ -430,13 +430,17 @@ RSpec.describe 'Dashboard', type: :request do
       expect(response.body).to include("class=\"text-red-700\">R$\u00A080,00</span>")
     end
 
-    it 'renders the row actions as 32px-wide buttons in a gap-0.5 wrapper' do
-      create(:expense, user: current_user, date: Date.new(2025, 1, 15), amount: 80, category: 'fuel', vendor: 'Posto Shell')
+    it 'links each month expense row to its detail with a chevron and the way back' do
+      expense = create(:expense, user: current_user, date: Date.new(2025, 1, 15), amount: 80, category: 'fuel', vendor: 'Posto Shell')
 
       get dashboard_expenses_detail_path(year: 2025, month: 1)
 
-      expect(response.body).to include('<div class="flex items-center gap-0.5 flex-shrink-0">')
-      expect(response.body.scan('h-11 w-8 -my-[14.5px] flex items-center justify-center').size).to eq(2)
+      row = Nokogiri::HTML5(response.body).at_css("a[href^='#{expense_path(expense)}?']")
+      expect(row['data-turbo-frame']).to eq('modal')
+      expect(CGI.parse(URI(row['href']).query)['return_to']).to eq([dashboard_expenses_detail_path(year: 2025, month: 1)])
+      expect(row.text).to include('Posto Shell')
+      expect(row.at_css('svg.text-slate-300')).to be_present
+      expect(response.body).not_to include('h-11 w-8 -my-[14.5px]')
     end
   end
 
@@ -459,7 +463,7 @@ RSpec.describe 'Dashboard', type: :request do
       expect(response.body).to include('150,00')
       expect(response.body).to include('255,00')
       expect(response.body).to include(I18n.t('dashboard.expenses_detail_view.total'))
-      expect(response.body).to include(edit_expense_path(expense1))
+      expect(response.body).to include(%(href="#{expense_path(expense1)}?))
     end
 
     it 'shows installment subtitle for paid parcels' do

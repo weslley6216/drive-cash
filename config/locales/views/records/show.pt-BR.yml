@@ -1,0 +1,33 @@
+pt-BR:
+  records:
+    show_view:
+      title: "Detalhe do lançamento"
+      close: "Fechar"
+      back: "Voltar"
+      edit: "Editar"
+      delete: "Excluir"
+      refueling: "Abastecimento"
+      created_at: "Registrado em %{date} às %{time}"
+      installment: "%{number} de %{count}"
+      odometer: "%{km} km"
+      liters: "%{liters} L"
+      tank:
+        full: "Cheio"
+        partial: "Parcial"
+      status:
+        paid: "Pago"
+        pending: "Pendente"
+        received: "Recebido"
+      fields:
+        date: "Data"
+        vendor: "Estabelecimento"
+        description: "Descrição"
+        installment: "Parcela"
+        station: "Posto"
+        odometer: "Km do odômetro"
+        liters: "Litros"
+        price_per_liter: "Preço/L"
+        tank: "Tanque"
+        platform: "Plataforma"
+        trips: "Corridas"
+        notes: "Observação"

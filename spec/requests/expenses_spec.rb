@@ -20,6 +20,53 @@ RSpec.describe 'Expenses', type: :request do
     end
   end
 
+  describe 'GET /expenses/:id' do
+    it 'renders the read-only receipt in the modal frame with edit and delete inside' do
+      expense = create(:expense, user: current_user, category: 'maintenance', amount: 1240, date: Date.new(2026, 7, 1),
+                                 vendor: 'Tenda Atacado', description: 'Pneus', created_at: Time.zone.local(2026, 7, 1, 12, 54))
+
+      get expense_path(expense), params: { context: { year: 2026, month: 7 } }
+
+      expect(response).to have_http_status(:success)
+      expect(response.body).to include('turbo-frame id="modal"')
+      expect(response.body).to include(I18n.t('records.show_view.title'))
+      expect(response.body).to include("−R$ 1.240,00")
+      expect(response.body).to include('Quarta-feira, 1 jul 2026')
+      expect(response.body).to include('Registrado em 1 jul 2026 às 12:54')
+      expect(response.body).to include(%(href="#{CGI.escapeHTML(edit_expense_path(expense, context: { year: '2026', month: '7' }))}"))
+      expect(response.body).to include(%(action="#{expense_path(expense, context: { year: '2026', month: '7' })}"))
+      expect(response.body).to include('name="_method" value="delete"')
+    end
+
+    it 'offers the way back to the drill-down it was opened from' do
+      expense = create(:expense, user: current_user)
+
+      get expense_path(expense), params: { return_to: dashboard_expenses_detail_path(year: 2026) }
+
+      expect(response.body).to include(%(href="#{dashboard_expenses_detail_path(year: 2026)}"))
+      expect(response.body).to include(%(aria-label="#{I18n.t('records.show_view.back')}"))
+    end
+
+    it 'has no way back when opened from the lists' do
+      get expense_path(create(:expense, user: current_user))
+
+      expect(response.body).not_to include(%(aria-label="#{I18n.t('records.show_view.back')}"))
+    end
+
+    it 'opens a fuel expense with a linked refueling as the refueling receipt editing through its form' do
+      vehicle = create(:vehicle, user: current_user)
+      expense = create(:expense, user: current_user, category: 'fuel', amount: 260)
+      refueling = create(:refueling, vehicle: vehicle, expense: expense, total_amount: 260, odometer_km: 160_928)
+
+      get expense_path(expense)
+
+      expect(response.body).to include(I18n.t('records.show_view.refueling'))
+      expect(response.body).to include('160.928 km')
+      expect(response.body).to include(%(href="#{edit_refueling_path(refueling)}"))
+      expect(response.body).to include(%(action="#{refueling_path(refueling)}"))
+    end
+  end
+
   describe 'GET /expenses/:id/edit' do
     it 'renders the new record form prefilled with the expense theme, the paid state and no recurrence' do
       expense = create(:expense, user: current_user, date: Date.new(2026, 1, 10), amount: 80, category: 'maintenance', vendor: 'Oficina Azul', paid: false)
@@ -127,6 +174,12 @@ RSpec.describe 'Expenses', type: :request do
   end
 
   describe 'scoping by current user' do
+    it 'returns 404 when opening another user expense' do
+      get expense_path(create(:expense, user: create(:user)))
+
+      expect(response).to have_http_status(:not_found)
+    end
+
     it 'returns 404 when editing another user expense' do
       other_user = create(:user)
       other_expense = create(:expense, user: other_user)

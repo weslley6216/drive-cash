@@ -7,7 +7,7 @@ module Refuelings
     end
 
     def view_template
-      div(class: row_classes, data: { tank_filter_target: 'row', tank_filter_kind: filter_kind }) do
+      link_to(polymorphic_path(@move[:record]), class: row_classes, data: { turbo_frame: 'modal', tank_filter_target: 'row', tank_filter_kind: filter_kind }) do
         span(class: 'text-slate-500 tabular-nums') { date_label }
         move_cell
         amount_cell

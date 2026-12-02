@@ -4,7 +4,7 @@ class Refueling < ApplicationRecord
   monetize :total_amount, :liters
 
   belongs_to :vehicle
-  belongs_to :expense, optional: true
+  belongs_to :expense, optional: true, dependent: :destroy
 
   validates :date, :total_amount, presence: true
   validates :liters, numericality: { greater_than: 0, allow_blank: true }
