@@ -13,9 +13,9 @@ RSpec.describe 'Vehicle', type: :system, js: true do
   context 'with a vehicle' do
     before do
       @vehicle = create(:vehicle, user: current_user, odometer_km: 160_928)
-      @oil = create(:maintenance, vehicle: @vehicle, category: 'oil_change', last_done_km: 155_600, interval_km: 5_000)
-      @others = %w[air_filter fuel_filter tire_rotation brake_pads].map do |category|
-        create(:maintenance, vehicle: @vehicle, category: category, last_done_km: 158_000, interval_km: 10_000)
+      @oil = create(:maintenance, vehicle: @vehicle, name: 'Troca de óleo', last_done_km: 155_600, interval_km: 5_000)
+      @others = [%w[Filtro\ de\ ar filters], %w[Filtro\ de\ combustível filters], %w[Rodízio\ de\ pneus tires], %w[Pastilhas\ de\ freio brakes]].map do |name, kind|
+        create(:maintenance, vehicle: @vehicle, name: name, kind: kind, last_done_km: 158_000, interval_km: 10_000)
       end
     end
 
@@ -64,7 +64,7 @@ RSpec.describe 'Vehicle', type: :system, js: true do
 
       expect(topbar).to have_link(I18n.t('vehicle.edit'), href: edit_vehicle_path)
       expect(topbar).to have_link(I18n.t('vehicle.odometer.update'), href: edit_vehicle_path)
-      expect(topbar).to have_no_link(I18n.t('vehicle.maintenances.add_from_catalog'))
+      expect(topbar).to have_no_link(I18n.t('vehicle.maintenances.add'))
       expect(bell).to have_css('span.bg-red-500', text: '1')
       expect(bell.evaluate_script('this.previousElementSibling.className')).to eq('w-px h-6 bg-slate-200')
     end
@@ -122,7 +122,7 @@ RSpec.describe 'Vehicle', type: :system, js: true do
       visit vehicle_path
 
       maintenances = find('h2', text: I18n.t('vehicle.maintenances.title'))
-      catalog = find(:link, I18n.t('vehicle.maintenances.add_from_catalog'))
+      catalog = find(:link, I18n.t('vehicle.maintenances.add'))
 
       expect(maintenances[:class]).to include('text-base', 'text-slate-800')
       expect(page).to have_text(I18n.t('vehicle.maintenances.by_km_desktop'))

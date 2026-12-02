@@ -76,7 +76,7 @@ RSpec.describe 'Vehicles', type: :request do
 
       before do
         vehicle
-        create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 158_318, interval_km: 5_000)
+        create(:maintenance, vehicle: vehicle, name: 'Troca de óleo', last_done_km: 158_318, interval_km: 5_000)
         liters_by_vendor = { 'PosA' => 40, 'PosB' => 38, 'PosC' => 30 }
         liters_by_vendor.each_with_index do |(vendor, liters), vendor_index|
           2.times do |refueling_index|
@@ -93,7 +93,7 @@ RSpec.describe 'Vehicles', type: :request do
         get vehicle_path
 
         expect(response).to have_http_status(:success)
-        expect(response.body).to include(I18n.t('vehicle.maintenances.catalog.oil_change'))
+        expect(response.body).to include('Troca de óleo')
       end
 
       it 'renders the insight card when insights exist' do
@@ -121,9 +121,7 @@ RSpec.describe 'Vehicles', type: :request do
 
       before do
         vehicle
-        Maintenance::CATALOG.keys.first(6).each do |kind|
-          create(:maintenance, vehicle: vehicle, category: kind, last_done_km: 159_000, interval_km: 5_000)
-        end
+        6.times { create(:maintenance, vehicle: vehicle, last_done_km: 159_000, interval_km: 5_000) }
       end
 
       it 'shows the hidden on-track counter on the catalog button' do

@@ -62,14 +62,14 @@ module Vehicles
       icon_size = desktop? ? 'w-5 h-5' : 'w-[18px] h-[18px]'
       div(class: "#{size} rounded-xl flex items-center justify-center flex-shrink-0",
           style: "background: #{@style[:color]}20; color: #{@style[:color]};") do
-        render maintenance_icon(@maintenance.category).new(class: icon_size)
+        render maintenance_icon(@maintenance.kind).new(class: icon_size)
       end
     end
 
     def info_block
       div(class: 'flex-1 min-w-0') do
         div(class: 'flex items-center gap-2') do
-          p(class: name_classes) { t("vehicle.maintenances.catalog.#{@maintenance.category}") }
+          p(class: name_classes) { @maintenance.name }
           span(class: "text-[10px] font-bold uppercase tracking-wide rounded-full px-2 py-0.5 border flex-shrink-0 #{@style[:badge_class]}") do
             t("vehicle.maintenances.status.#{@status_key}")
           end
