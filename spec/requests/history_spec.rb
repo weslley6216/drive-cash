@@ -122,15 +122,15 @@ RSpec.describe 'History', type: :request do
       expect(response.body).to include('bg-amber-100')
     end
 
-    it 'links each entry to its edit form inside the modal turbo frame' do
+    it 'links each entry to its receipt detail inside the modal turbo frame' do
       earning = create(:earning, user: current_user, date: Date.new(2025, 6, 10), amount: 200, platform: 'uber')
       expense = create(:expense, user: current_user, date: Date.new(2025, 6, 11), amount: 80, category: 'fuel', paid: true)
 
       get history_path(year: 2025)
 
       expect(response.body).to include('turbo-frame id="modal"')
-      expect(response.body).to include("/earnings/#{earning.id}/edit")
-      expect(response.body).to include("/expenses/#{expense.id}/edit")
+      expect(response.body).to include(%(href="/earnings/#{earning.id}?))
+      expect(response.body).to include(%(href="/expenses/#{expense.id}?))
       expect(response.body).to include('data-turbo-frame="modal"')
     end
 
