@@ -16,6 +16,7 @@ module Profiles
             desktop_topbar
           end
           screen.with_content do
+            avatar_form
             form_with(model: @user, url: helpers.profile_path, method: :patch, id: 'profile-form', class: 'contents') do |form|
               fields_card(form)
               mobile_cta
@@ -50,9 +51,23 @@ module Profiles
       end
     end
 
+    def avatar_form
+      form(id: 'avatar-form', action: helpers.profile_avatar_path, method: 'post', enctype: 'multipart/form-data', data: { turbo: 'false' }) do
+        input(type: 'hidden', name: 'authenticity_token', value: helpers.form_authenticity_token, autocomplete: 'off')
+        input(type: 'hidden', name: '_method', value: 'patch', autocomplete: 'off')
+      end
+    end
+
     def avatar
-      div(class: 'w-fit mx-auto') do
+      div(class: 'relative w-fit mx-auto', data: { controller: 'avatar-upload' }) do
         render AvatarComponent.new(user: @user, size_classes: 'w-[84px] h-[84px] text-3xl font-bold')
+        label(for:   'avatar-input',
+              class: 'absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-white border border-slate-200 shadow-sm flex items-center justify-center text-slate-600 cursor-pointer') do
+          render PhlexIcons::Lucide::Camera.new(class: 'w-[15px] h-[15px]')
+        end
+        input(type: 'file', id: 'avatar-input', name: 'user[avatar]', form: 'avatar-form',
+              accept: User::AVATAR_CONTENT_TYPES.join(','), class: 'sr-only', aria_label: t('.change_photo'),
+              data: { action: 'change->avatar-upload#upload' })
       end
     end
 

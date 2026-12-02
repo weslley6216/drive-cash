@@ -17,6 +17,40 @@ RSpec.describe 'Profile', type: :system, js: true do
     expect(page).to fit_the_phone_width
   end
 
+  it 'puts the 32px camera button on the bottom-right corner of the 84px avatar on a phone' do
+    visit edit_profile_path
+
+    camera = find("label[for='avatar-input']")
+    avatar = box(camera.find(:xpath, '..'))
+    button = box(camera)
+
+    expect(button['width'].round).to eq(32)
+    expect(avatar['width'].round).to eq(84)
+    expect((button['x'] + button['width'] - avatar['x'] - avatar['width']).round).to eq(4)
+    expect((button['y'] + button['height'] - avatar['y'] - avatar['height']).round).to eq(4)
+    expect(page).to fit_the_phone_width
+  end
+
+  it 'uploads the chosen photo resized to a JPEG right after it is picked and shows it in the avatar' do
+    visit edit_profile_path
+
+    attach_file I18n.t('profiles.edit_view.change_photo'), Rails.root.join('spec/fixtures/files/avatar.png'), make_visible: true
+
+    expect(page).to have_css("img.object-cover[src*='/rails/active_storage/blobs/redirect/']")
+    expect(current_user.reload.avatar.blob.content_type).to eq('image/jpeg')
+    expect(page).to fit_the_phone_width
+  end
+
+  it 'refuses a file that is not a photo with the Portuguese message and keeps the initial' do
+    visit edit_profile_path
+
+    attach_file I18n.t('profiles.edit_view.change_photo'), Rails.root.join('Gemfile'), make_visible: true
+
+    expect(page).to have_text('Foto deve ser JPG, PNG ou WebP')
+    expect(page).to have_no_css('img.object-cover')
+    expect(current_user.reload.avatar).not_to be_attached
+  end
+
   it 'shows the inline error on the name field without leaving the phone form' do
     visit edit_profile_path
     fill_in I18n.t('profiles.edit_view.name'), with: ''
