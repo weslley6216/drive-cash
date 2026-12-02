@@ -79,7 +79,7 @@ RSpec.describe 'Help', type: :system, js: true do
     fill_in placeholder: I18n.t('help.show_view.search_placeholder'), with: 'pix'
 
     expect(page).to have_text('Nenhuma dúvida encontrada para “pix”.')
-    expect(page).to have_text(I18n.t('help.show_view.search_empty_hint'))
+    expect(page).to have_text('Fale com a gente pelo WhatsApp ou e-mail em Fale conosco.')
     expect(page).to have_no_button(faqs.first[:question])
     expect(page).to fit_the_phone_width
 

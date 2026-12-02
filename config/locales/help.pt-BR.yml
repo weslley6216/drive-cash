@@ -8,7 +8,7 @@ pt-BR:
       faq_title: "Perguntas frequentes"
       search_placeholder: "Buscar dúvida… ex.: exportar, tanque"
       search_empty: "Nenhuma dúvida encontrada para “%{term}”."
-      search_empty_hint: "Fale com a gente pelo WhatsApp ou e-mail logo abaixo."
+      search_empty_hint: "Fale com a gente pelo WhatsApp ou e-mail em Fale conosco."
       contact_title: "Fale conosco"
       whatsapp: "WhatsApp"
       whatsapp_sub: "Resposta em até 1 dia útil"
