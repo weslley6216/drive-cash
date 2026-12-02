@@ -112,6 +112,19 @@ RSpec.describe 'Record detail', type: :system, js: true do
     expect(page).to fit_the_phone_width
   end
 
+  it 'opens the refueling from the vehicle tank preview on a desktop screen' do
+    emulate_desktop_screen
+    vehicle = create(:vehicle, user: current_user, odometer_km: 160_928)
+    create(:refueling, vehicle: vehicle, vendor: 'Posto Orense', odometer_km: 160_928, date: Date.new(2026, 6, 7))
+    visit vehicle_path
+
+    find('a', text: I18n.t('vehicle.moves.full_tank'), match: :first).click
+
+    card = box(find('turbo-frame#modal [data-controller="modal"] > div'))
+    expect(page).to have_text('160.928 km')
+    expect(card['width'].round).to eq(440)
+  end
+
   it 'opens the tank table row as the receipt modal on a desktop screen' do
     emulate_desktop_screen
     vehicle = create(:vehicle, user: current_user, odometer_km: 160_928)
