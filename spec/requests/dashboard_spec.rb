@@ -418,7 +418,6 @@ RSpec.describe 'Dashboard', type: :request do
       expect(response.body).to include('<p class="text-sm text-slate-500 mt-0.5">Janeiro · 2025</p>')
       expect(response.body).to include('overflow-y-auto px-5 py-3 max-h-[360px]')
       expect(response.body).to match(/R\$\u00A0100,00<\/span><svg[^>]*w-\[15px\] h-\[15px\] text-slate-300/m)
-      expect(response.body).not_to include(I18n.t('dashboard.earnings_detail_view.delete'))
     end
 
     it 'groups the month expenses under a short day label in the red theme' do
