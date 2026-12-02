@@ -12,7 +12,7 @@ module History
       end
 
       def description_text
-        @record.vendor.presence || @record.description.to_s
+        [@record.vendor, @record.description].filter_map(&:presence).join(' · ')
       end
 
       def unpaid? = !@record.paid?

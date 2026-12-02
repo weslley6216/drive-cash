@@ -89,6 +89,16 @@ RSpec.describe 'History', type: :system, js: true do
     expect(page).to fit_the_phone_width
   end
 
+  it 'shows vendor and description of a matched expense on a phone' do
+    create(:expense, user: current_user, date: Date.new(2026, 5, 20), amount: 640, category: 'maintenance',
+                     vendor: 'Tenda Atacado', description: 'Pneus', paid: true)
+
+    visit history_path(year: 2026, month: 5, q: 'pneus')
+
+    expect(page).to have_text('Tenda Atacado · Pneus')
+    expect(page).to fit_the_phone_width
+  end
+
   it 'shows the records as a table with the design column order and no FAB on a desktop screen' do
     emulate_desktop_screen
 
@@ -99,6 +109,16 @@ RSpec.describe 'History', type: :system, js: true do
     expect(headers).to eq(%w[date type description status amount].map { |column| I18n.t("history.index.table.#{column}").upcase })
     expect(page).to have_css('tbody tr', count: 2)
     expect(page).to have_no_css('[data-controller="fab"]', visible: true)
+  end
+
+  it 'shows vendor and description of a matched expense in a truncated cell on a desktop screen' do
+    emulate_desktop_screen
+    create(:expense, user: current_user, date: Date.new(2026, 5, 20), amount: 640, category: 'maintenance',
+                     vendor: 'Tenda Atacado', description: 'Pneus', paid: true)
+
+    visit history_path(year: 2026, month: 5, q: 'pneus')
+
+    expect(page).to have_css('td.max-w-\[260px\].truncate', text: 'Tenda Atacado · Pneus')
   end
 
   it 'counts the records of the period in the subtitle and loads more rows below the table on a desktop screen' do

@@ -52,7 +52,7 @@ module History
             span(class: 'text-slate-900 font-medium') { entry.label_text }
           end
         end
-        td(class: 'px-5 py-3 text-slate-600') { entry.description_text }
+        td(class: 'px-5 py-3 text-slate-600 max-w-[260px] truncate') { entry.description_text }
         td(class: 'px-5 py-3') { status_pill(entry) }
         td(class: "px-5 py-3 text-right font-semibold tabular-nums whitespace-nowrap #{entry.amount_color}") do
           "#{entry.sign}#{format_currency(record.amount)}"

@@ -68,6 +68,13 @@ RSpec.describe History::EntryRowComponent, type: :component do
       expect(bare_html).to include('Lanche')
     end
 
+    it 'joins vendor and description with a middle dot' do
+      tires = create(:expense, date: Date.new(2025, 6, 11), amount: 640, category: 'maintenance', vendor: 'Tenda Atacado', description: 'Pneus', paid: true)
+      tires_html = view_context.render(described_class.new(record: tires, context: context))
+
+      expect(tires_html).to include('Tenda Atacado · Pneus')
+    end
+
     it 'does not render the pending badge for paid expenses' do
       expect(html).not_to include(I18n.t('history.index.day_group.unpaid_badge'))
     end
