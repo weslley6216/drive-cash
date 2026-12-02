@@ -55,6 +55,16 @@ RSpec.describe Refuelings::Updater do
 
         expect(expense.reload.amount).to eq(180.50)
       end
+
+      it 'fails and rolls back the refueling change when the expense rejects the sync' do
+        allow(expense).to receive(:update).and_return(false)
+        allow(refueling).to receive(:expense).and_return(expense)
+
+        result = described_class.call(refueling: refueling, params: { total_amount: '260' })
+
+        expect(result.success?).to be(false)
+        expect(refueling.reload.total_amount).to eq(180.50)
+      end
     end
   end
 end

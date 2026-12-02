@@ -14,21 +14,27 @@ module Refuelings
     def call
       previous_km = @refueling.vehicle.odometer_km
 
+      result = nil
+
       Refueling.transaction do
-        if @refueling.update(@params)
-          sync_expense
+        if @refueling.update(@params) && sync_expense
           sync_odometer(@refueling)
-          Result.new(success?: true, refueling: @refueling, odometer_advanced: odometer_advanced?(@refueling, previous_km))
+          result = Result.new(success?: true, refueling: @refueling, odometer_advanced: odometer_advanced?(@refueling, previous_km))
         else
-          Result.new(success?: false, refueling: @refueling, odometer_advanced: false)
+          result = Result.new(success?: false, refueling: @refueling, odometer_advanced: false)
+          raise ActiveRecord::Rollback
         end
       end
+
+      result
     end
 
     private
 
     def sync_expense
-      @refueling.expense&.update!(amount: @refueling.total_amount, date: @refueling.date, vendor: @refueling.vendor)
+      return true unless @refueling.expense
+
+      @refueling.expense.update(amount: @refueling.total_amount, date: @refueling.date, vendor: @refueling.vendor)
     end
   end
 end
