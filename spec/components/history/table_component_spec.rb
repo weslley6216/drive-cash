@@ -42,6 +42,14 @@ RSpec.describe History::TableComponent, type: :component do
     expect(html).to include(%(aria-label="#{I18n.t('history.index.edit.expense')}"))
   end
 
+  it 'truncates the vendor and description cell at the design width' do
+    tires = create(:expense, date: Date.current, amount: 640, category: 'maintenance', vendor: 'Tenda Atacado', description: 'Pneus', paid: true)
+
+    html = view_context.render(described_class.new(groups: [{ date: Date.current, items: [tires] }], context: context))
+
+    expect(html).to include('<td class="px-5 py-3 text-slate-600 max-w-[260px] truncate">Tenda Atacado · Pneus</td>')
+  end
+
   context 'with an empty focused day' do
     it 'renders an anchored amber row with the marker copy' do
       html = view_context.render(described_class.new(groups: [{ date: Date.current - 1, items: [], gap: true }], context: context))

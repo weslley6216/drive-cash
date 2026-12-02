@@ -111,6 +111,16 @@ RSpec.describe 'History', type: :system, js: true do
     expect(page).to have_no_css('[data-controller="fab"]', visible: true)
   end
 
+  it 'shows vendor and description of a matched expense in a truncated cell on a desktop screen' do
+    emulate_desktop_screen
+    create(:expense, user: current_user, date: Date.new(2026, 5, 20), amount: 640, category: 'maintenance',
+                     vendor: 'Tenda Atacado', description: 'Pneus', paid: true)
+
+    visit history_path(year: 2026, month: 5, q: 'pneus')
+
+    expect(page).to have_css('td.max-w-\[260px\].truncate', text: 'Tenda Atacado · Pneus')
+  end
+
   it 'counts the records of the period in the subtitle and loads more rows below the table on a desktop screen' do
     stub_const('History::FeedService::PER_PAGE', 1)
     emulate_desktop_screen
