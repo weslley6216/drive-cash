@@ -2,8 +2,9 @@ module Plans
   class ShowView < ApplicationView
     include TopbarStyles
 
-    def initialize(comparison:, unread_count:)
+    def initialize(comparison:, caju_usage:, unread_count:)
       @comparison = comparison
+      @caju_usage = caju_usage
       @unread_count = unread_count
     end
 
@@ -57,10 +58,17 @@ module Plans
           end
           div(class: 'flex-1 min-w-0') do
             p(class: 'text-sm font-bold text-slate-800') { t('.current_plan') }
-            p(class: 'text-xs text-slate-500') { t('.current_hint') }
+            p(class: 'text-xs text-slate-500') { t('.caju_usage', used: @caju_usage.used, limit: @caju_usage.limit) }
           end
         end
+        div(class: 'mt-3 h-1.5 bg-slate-100 rounded-full overflow-hidden') do
+          div(class: 'h-full bg-amber-500 rounded-full', style: "width: #{caju_percent}%")
+        end
       end
+    end
+
+    def caju_percent
+      [@caju_usage.used * 100 / @caju_usage.limit, 100].min
     end
 
     def desktop_layout

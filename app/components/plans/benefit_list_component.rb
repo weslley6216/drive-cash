@@ -16,7 +16,7 @@ module Plans
     def benefit_item(feature)
       li(class: 'flex items-start gap-2.5') do
         render PhlexIcons::Lucide::Check.new(class: "w-[15px] h-[15px] mt-0.5 flex-shrink-0 #{icon_classes}")
-        span(class: "text-sm leading-snug #{text_classes}") { t("plans.features.#{feature}") }
+        span(class: "text-sm leading-snug #{text_classes}") { t("plans.features.#{feature}", limit: CajuUsage::MONTHLY_LIMIT) }
       end
     end
 

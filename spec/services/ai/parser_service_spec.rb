@@ -16,6 +16,7 @@ RSpec.describe Ai::ParserService do
 
         expect(result[:type]).to eq(:text)
         expect(result[:content]).to eq('All good!')
+        expect(result[:failed]).to be_nil
       end
     end
 
@@ -178,19 +179,19 @@ RSpec.describe Ai::ParserService do
 
     it 'maps each LLM error to its message' do
       allow(client).to receive(:chat).and_raise(Llm::QuotaExhaustedError.new('daily quota'))
-      expect(service.call).to eq(type: :text, content: I18n.t('chat.errors.quota_exhausted'))
+      expect(service.call).to eq(type: :text, content: I18n.t('chat.errors.quota_exhausted'), failed: true)
 
       allow(client).to receive(:chat).and_raise(Llm::RateLimitError.new('busy'))
-      expect(service.call).to eq(type: :text, content: I18n.t('chat.errors.rate_limit'))
+      expect(service.call).to eq(type: :text, content: I18n.t('chat.errors.rate_limit'), failed: true)
 
       allow(client).to receive(:chat).and_raise(Llm::ConfigurationError.new('no key'))
-      expect(service.call).to eq(type: :text, content: I18n.t('chat.errors.misconfig'))
+      expect(service.call).to eq(type: :text, content: I18n.t('chat.errors.misconfig'), failed: true)
 
       allow(client).to receive(:chat).and_raise(Llm::Error.new('bad gateway'))
-      expect(service.call).to eq(type: :text, content: I18n.t('chat.errors.api_error'))
+      expect(service.call).to eq(type: :text, content: I18n.t('chat.errors.api_error'), failed: true)
 
       allow(client).to receive(:chat).and_raise(StandardError.new('disk full'))
-      expect(service.call).to eq(type: :text, content: I18n.t('chat.errors.unexpected'))
+      expect(service.call).to eq(type: :text, content: I18n.t('chat.errors.unexpected'), failed: true)
     end
 
     context 'when LLM returns the consolidated query tool' do
@@ -251,6 +252,7 @@ RSpec.describe Ai::ParserService do
 
           expect(result[:type]).to eq(:text)
           expect(result[:content]).to eq(I18n.t('chat.errors.api_error'))
+          expect(result[:failed]).to be(true)
         end
       end
     end

@@ -23,20 +23,20 @@ module Ai
       process_response(response)
     rescue Llm::QuotaExhaustedError => e
       Rails.logger.warn "[ParserService] Daily quota exhausted: #{e.message}"
-      { type: :text, content: I18n.t('chat.errors.quota_exhausted') }
+      { type: :text, content: I18n.t('chat.errors.quota_exhausted'), failed: true }
     rescue Llm::RateLimitError => e
       Rails.logger.warn "[ParserService] Rate Limit Hit: #{e.message}"
-      { type: :text, content: I18n.t('chat.errors.rate_limit') }
+      { type: :text, content: I18n.t('chat.errors.rate_limit'), failed: true }
     rescue Llm::ConfigurationError => e
       Rails.logger.error "[ParserService] Misconfiguration: #{e.message}"
-      { type: :text, content: I18n.t('chat.errors.misconfig') }
+      { type: :text, content: I18n.t('chat.errors.misconfig'), failed: true }
     rescue Llm::Error => e
       Rails.logger.error "[ParserService] API Error: #{e.message}"
-      { type: :text, content: I18n.t('chat.errors.api_error') }
+      { type: :text, content: I18n.t('chat.errors.api_error'), failed: true }
     rescue StandardError => e
       Rails.logger.error "[ParserService] UNEXPECTED SYSTEM ERROR: #{e.class} - #{e.message}"
       Rails.logger.error e.backtrace.first(5).join("\n")
-      { type: :text, content: I18n.t('chat.errors.unexpected') }
+      { type: :text, content: I18n.t('chat.errors.unexpected'), failed: true }
     end
 
     private
@@ -90,7 +90,7 @@ module Ai
       { type: :answer, content: card_content(answer), card: answer.to_h.merge(kind: params['type']) }
     rescue StandardError => e
       Rails.logger.error "[ParserService] Reader error: #{e.message}"
-      { type: :text, content: I18n.t('chat.errors.api_error') }
+      { type: :text, content: I18n.t('chat.errors.api_error'), failed: true }
     end
 
     def card_content(answer)
