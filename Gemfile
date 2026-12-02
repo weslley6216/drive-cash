@@ -51,6 +51,7 @@ group :test do
   gem 'capybara'
   gem 'cuprite'
   gem 'database_cleaner-active_record'
+  gem 'pdf-reader'
   gem 'shoulda-matchers'
   gem 'simplecov'
   gem 'vcr'

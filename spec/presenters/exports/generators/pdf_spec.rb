@@ -33,7 +33,34 @@ RSpec.describe Exports::Generators::Pdf do
     it 'joins the currency symbol and the total with a non-breaking space' do
       result = described_class.call(payload: payload)
 
-      expect(result.io.string).to include('<5224a03230302c3030>')
+      expect(PDF::Reader.new(result.io).pages.map(&:text).join("\n")).to include("R$ 200,00")
+    end
+
+    it 'writes a unicode vendor as readable text' do
+      unicode_payload = payload.with(
+        expenses: [{ date: Date.new(2026, 3, 2), amount: BigDecimal('50.00'), category: 'fuel', vendor: 'Café → rua', description: 'Tanque cheio', paid: true }]
+      )
+
+      result = described_class.call(payload: unicode_payload)
+
+      expect(PDF::Reader.new(result.io).pages.map(&:text).join("\n")).to include('Café → rua')
+    end
+
+    it 'renders a vendor outside the Windows-1252 range' do
+      emoji_payload = payload.with(
+        expenses: [{ date: Date.new(2026, 3, 2), amount: BigDecimal('50.00'), category: 'fuel', vendor: 'Posto ⛽ Ipiranga', description: 'Tanque cheio', paid: true }]
+      )
+
+      result = described_class.call(payload: emoji_payload)
+
+      expect(result.io.string).to start_with('%PDF-')
+    end
+
+    it 'embeds the DejaVu Sans font' do
+      result = described_class.call(payload: payload)
+
+      expect(result.io.string).to include('DejaVuSans')
+      expect(result.io.string).to include('DejaVuSans-Bold')
     end
 
     it 'includes refuelings and maintenances in the pdf' do
