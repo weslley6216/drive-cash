@@ -14,9 +14,10 @@ module Help
             desktop_topbar
           end
           screen.with_content do
-            div(class: 'pt-1 pb-10 lg:pt-0') do
-              div(class: 'lg:max-w-4xl lg:grid lg:grid-cols-[1.4fr_1fr] lg:gap-6 lg:items-start') do
-                div(class: 'mb-5 lg:mb-0') { faq_section }
+            div(class: 'pt-1 pb-10 lg:pt-0 max-w-4xl space-y-5 lg:space-y-6') do
+              div(class: 'lg:max-w-lg') { faq_search }
+              div(class: 'space-y-5 lg:space-y-0 lg:grid lg:grid-cols-[1.4fr_1fr] lg:gap-6 lg:items-start') do
+                faq_section
                 div(class: 'space-y-5 lg:space-y-6') do
                   contact_section
                   about_section
@@ -31,6 +32,18 @@ module Help
     private
 
     def faqs = t('.faqs')
+
+    def faq_search
+      div(class: 'relative') do
+        render PhlexIcons::Lucide::Search.new(class: 'absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4 pointer-events-none')
+        input(
+          type:         'search',
+          placeholder:  t('.search_placeholder'),
+          autocomplete: 'off',
+          class:        'w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 py-3 text-sm text-slate-800 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-400 shadow-sm [&::-webkit-search-cancel-button]:hidden'
+        )
+      end
+    end
 
     def mobile_header
       header(class: "#{PHONE_BAR} lg:hidden") do

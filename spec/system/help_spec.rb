@@ -29,6 +29,18 @@ RSpec.describe 'Help', type: :system, js: true do
     expect(page).to fit_the_phone_width
   end
 
+  it 'opens the help center with the FAQ search as the first block on a phone' do
+    visit help_path
+
+    field = find_field(placeholder: I18n.t('help.show_view.search_placeholder'))
+    faq_title = find('p', text: /perguntas frequentes/i)
+
+    expect(box(field)['bottom']).to be < box(faq_title)['top']
+    expect(field.evaluate_script('getComputedStyle(this).paddingLeft')).to eq('40px')
+    expect(field.evaluate_script('getComputedStyle(this).borderTopLeftRadius')).to eq('12px')
+    expect(page).to fit_the_phone_width
+  end
+
   it 'heads the desktop screen with the help center topbar ending in the bell without actions' do
     create(:notification, user: current_user)
     emulate_desktop_screen
@@ -41,5 +53,19 @@ RSpec.describe 'Help', type: :system, js: true do
     expect(topbar).to have_no_text(I18n.t('help.show_view.subtitle'))
     expect(topbar.find(:link, 'Notificações, 1 não lida')).to have_css('span.bg-red-500', text: '1')
     expect(topbar).to have_no_css('span.w-px')
+  end
+
+  it 'puts the FAQ search in a narrow column above the two desktop columns' do
+    emulate_desktop_screen
+
+    visit help_path
+
+    field = find_field(placeholder: I18n.t('help.show_view.search_placeholder'))
+    faq_title = find('p', text: /perguntas frequentes/i)
+    contact_title = find('p', text: /fale conosco/i)
+
+    expect(box(field)['width']).to be <= 512
+    expect(box(field)['bottom']).to be < box(faq_title)['top']
+    expect(box(faq_title)['top']).to eq(box(contact_title)['top'])
   end
 end
