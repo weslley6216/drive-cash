@@ -456,6 +456,17 @@ RSpec.describe Llm::Adapters::Groq do
       end
     end
 
+    context 'when the daily audio quota is used up' do
+      before do
+        allow(response_mock).to receive(:status).and_return(429)
+        allow(response_mock).to receive(:body).and_return({ 'error' => { 'message' => 'Rate limit reached on audio seconds per day (ASD)' } })
+      end
+
+      it 'raises Llm::QuotaExhaustedError' do
+        expect { adapter.transcribe(audio: audio) }.to raise_error(Llm::QuotaExhaustedError, /audio seconds per day \(ASD\)/)
+      end
+    end
+
     context 'when Groq rejects the audio' do
       before do
         allow(response_mock).to receive(:status).and_return(400)

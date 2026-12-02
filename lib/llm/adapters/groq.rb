@@ -2,7 +2,7 @@ module Llm
   module Adapters
     class Groq < BaseAdapter
       BASE_URL = 'https://api.groq.com/openai/v1'.freeze
-      DAILY_QUOTA_PATTERN = /per day \((?:TPD|RPD)\)/
+      DAILY_QUOTA_PATTERN = /per day \((?:TPD|RPD|ASD)\)/
       TRANSCRIPTION_LANGUAGE = 'pt'.freeze
 
       def chat(messages:, tools: [], system: nil)
