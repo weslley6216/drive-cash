@@ -3,6 +3,8 @@ require 'rails_helper'
 RSpec.describe 'Chat voice panel', type: :system, js: true do
   let(:current_user) { create(:user) }
   let(:received_messages) { Queue.new }
+  let(:received_uploads) { Queue.new }
+  let(:transcriptions) { Queue.new }
   let(:parser) { instance_double(Ai::ParserService, call: { type: :text, content: 'Anotado, chefe!' }) }
 
   before do
@@ -10,22 +12,27 @@ RSpec.describe 'Chat voice panel', type: :system, js: true do
       received_messages << messages.last[:content]
       parser
     end
-    install_fake_speech_recognition
+    allow(Llm::Client).to receive(:transcribe) do |audio:|
+      received_uploads << [audio.original_filename, audio.read]
+      transcriptions.pop(timeout: 10)
+    end
+    install_fake_microphone
     login_as(current_user)
   end
 
-  it 'opens the voice panel before the recognition starts and waits with the hint on a phone' do
+  it 'opens the voice panel before the microphone starts recording and waits with the hint on a phone' do
     visit chat_root_path
 
     find('button[aria-label="Falar"]').click
+    wait_until { page.evaluate_script('window.__recorders') == 1 }
 
     expect(page).to have_css('[role="dialog"][aria-label="Caju ouvindo"]', visible: true)
-    expect(page.evaluate_script('window.__speech.panelOpenAtStart')).to be(true)
-    expect(page).to have_text('OUVINDO')
+    expect(page.evaluate_script('window.__recorder.panelOpenAtStart')).to be(true)
+    expect(page).to have_css('[data-speech-target="phaseLabel"]', text: 'OUVINDO')
     expect(page).to have_text('Fale agora, ex.: “abasteci 80 no Orense”')
     expect(page).to have_css('[data-speech-target="timer"]', text: '0:00')
     expect(page).to have_css('[data-speech-target="wave"] span', count: 40)
-    expect(page).to have_no_css('[data-speech-target="caret"]', visible: true)
+    expect(page).to have_no_css('[data-speech-target="wave"] .bg-violet-600')
     expect(page).to fit_the_phone_width
   end
 
@@ -52,21 +59,24 @@ RSpec.describe 'Chat voice panel', type: :system, js: true do
     expect(page).to have_css('[role="dialog"]', visible: true)
   end
 
-  it 'shows the partial transcript live and sends the final one with a microphone bubble on a phone' do
+  it 'transcribes the recording after send and sends the text with a microphone bubble on a phone' do
     visit chat_root_path
     find('button[aria-label="Falar"]').click
+    speak_loudly
 
-    start_speaking
-    hear('abasteci 80')
-
-    expect(page).to have_css('[data-speech-target="transcript"]', text: 'abasteci 80')
-    expect(page).to have_css('[data-speech-target="caret"]', visible: true)
-    expect(page).to have_no_text('Fale agora')
     expect(page).to have_css('[data-speech-target="wave"] .bg-violet-600')
 
-    hear('abasteci 80 no Orense', final: true)
+    click_button 'Enviar'
+
+    expect(page).to have_css('[data-speech-target="phaseLabel"]', text: 'TRANSCREVENDO')
+    expect(page).to have_no_text('Fale agora')
+    expect(page).to have_no_css('[data-speech-target="wave"] .bg-violet-600')
+    expect(received_uploads.pop(timeout: 5)).to eq(['voice.webm', 'fake-audio'])
+
+    transcriptions << 'abasteci 80 no Orense'
 
     expect(page).to have_css('[data-speech-target="phaseLabel"].text-emerald-600', text: 'ENTENDI')
+    expect(page).to have_css('[data-speech-target="transcript"]', text: 'abasteci 80 no Orense')
     expect(page).to have_css('[data-speech-target="checkIcon"]', visible: true)
     expect(page).to have_no_css('[role="dialog"]')
     expect(page).to have_css('#chat_messages .bg-blue-600 .text-white\/80')
@@ -76,59 +86,76 @@ RSpec.describe 'Chat voice panel', type: :system, js: true do
     expect(page).to fit_the_phone_width
   end
 
-  it 'sends the partial transcript with the send button on a phone' do
+  it 'records a fresh take on every tap and releases the microphone after each one on a phone' do
     visit chat_root_path
-    find('button[aria-label="Falar"]').click
-    hear('lavei o carro 30')
 
-    click_button 'Enviar'
+    ['abasteci 80', 'lavei o carro 30', 'paguei 12 de pedágio'].each do |spoken_text|
+      transcriptions << spoken_text
+      find('button[aria-label="Falar"]').click
+      click_button 'Enviar'
+      expect(page).to have_css('#chat_messages .bg-blue-600', text: spoken_text)
+      expect(page).to have_no_css('#chat_typing')
+    end
 
-    expect(received_messages.pop(timeout: 5)).to eq('lavei o carro 30')
-    expect(page).to have_css('#chat_messages .bg-blue-600', text: 'lavei o carro 30')
+    expect(page).to have_css('#chat_messages .bg-blue-600 .text-white\/80', count: 3)
+    expect(page.evaluate_script('window.__recorders')).to eq(3)
+    expect(page.evaluate_script('window.__stoppedTracks')).to eq(3)
   end
 
-  it 'records a second message on a fresh recognition that ignores the late end of the previous one on a phone' do
+  it 'stops at the time cap and transcribes on its own on a phone' do
     visit chat_root_path
-    find('button[aria-label="Falar"]').click
-    hear('abasteci 80', final: true)
-    expect(page).to have_text('Anotado, chefe!')
-    page.execute_script('window.__previousSpeech = window.__speech')
+    cap_recording_at(1)
+    transcriptions << 'abasteci 80'
 
     find('button[aria-label="Falar"]').click
-    page.execute_script('window.__previousSpeech.onend()')
-
-    expect(page.evaluate_script('window.__speechInstances')).to eq(2)
-    expect(page.evaluate_script('window.__previousSpeech.stopped')).to be(true)
-    expect(page).to have_css('[role="dialog"][aria-label="Caju ouvindo"]', visible: true)
-
-    hear('lavei o carro 30', final: true)
 
     expect(received_messages.pop(timeout: 5)).to eq('abasteci 80')
-    expect(received_messages.pop(timeout: 5)).to eq('lavei o carro 30')
+    expect(page).to have_css('#chat_messages .bg-blue-600', text: 'abasteci 80')
   end
 
-  it 'discards what was heard with the trash button on a phone' do
+  it 'discards the recording with the trash button and releases the microphone on a phone' do
     visit chat_root_path
     find('button[aria-label="Falar"]').click
-    hear('abasteci 80')
+    wait_until { page.evaluate_script('window.__recorders') == 1 }
 
     click_button 'Descartar'
 
     expect(page).to have_no_css('[role="dialog"]')
-    expect(page).to have_no_css('#chat_messages .bg-blue-600')
     expect(page).to have_field('message', with: '')
+    expect(page.evaluate_script('window.__stoppedTracks')).to eq(1)
+    expect(Llm::Client).not_to have_received(:transcribe)
     expect(Ai::ParserService).not_to have_received(:new)
   end
 
   it 'cancels when the dimmed background is tapped on a phone' do
     visit chat_root_path
     find('button[aria-label="Falar"]').click
-    hear('abasteci 80')
 
     find('[data-speech-target="backdrop"]').click(x: 20, y: 20)
 
     expect(page).to have_no_css('[role="dialog"]')
     expect(page).to have_no_css('#chat_messages .bg-blue-600')
+    expect(Llm::Client).not_to have_received(:transcribe)
+  end
+
+  it 'drops the transcription when discarded while it is still running on a phone' do
+    visit chat_root_path
+    find('button[aria-label="Falar"]').click
+    click_button 'Enviar'
+    expect(page).to have_css('[data-speech-target="phaseLabel"]', text: 'TRANSCREVENDO')
+    received_uploads.pop(timeout: 5)
+
+    click_button 'Descartar'
+    transcriptions << 'abasteci 80'
+
+    expect(page).to have_no_css('[role="dialog"]')
+
+    transcriptions << 'lavei o carro 30'
+    find('button[aria-label="Falar"]').click
+    click_button 'Enviar'
+
+    expect(received_messages.pop(timeout: 5)).to eq('lavei o carro 30')
+    expect(page).to have_css('#chat_messages .bg-blue-600', count: 1)
   end
 
   it 'stays open and listening when the mic is tapped again before a cancel finishes closing it' do
@@ -146,36 +173,74 @@ RSpec.describe 'Chat voice panel', type: :system, js: true do
 
   it 'closes the panel and warns that nothing was heard for four seconds on a phone' do
     visit chat_root_path
+    transcriptions << ''
     find('button[aria-label="Falar"]').click
 
-    stop_speaking
+    click_button 'Enviar'
 
     expect(page).to have_no_css('[role="dialog"]')
     expect(page).to have_css('[role="status"]', text: 'Não ouvi nada. Toque no microfone e fale de novo.')
     expect(page).to have_no_css('#chat_messages .bg-blue-600')
+    expect(Ai::ParserService).not_to have_received(:new)
     expect(page).to fit_the_phone_width
     expect(page).to have_no_css('[role="status"]', wait: 6)
   end
 
-  it 'treats sending with nothing heard as silence on a phone' do
+  it 'treats an empty recording as silence without uploading it on a phone' do
     visit chat_root_path
+    record_nothing
     find('button[aria-label="Falar"]').click
 
     click_button 'Enviar'
 
     expect(page).to have_css('[role="status"]', text: 'Não ouvi nada.')
-    expect(Ai::ParserService).not_to have_received(:new)
-    expect(page.evaluate_script('window.__speech.aborted')).to be(true)
+    expect(Llm::Client).not_to have_received(:transcribe)
+  end
+
+  it 'warns that the transcription failed when Groq is out of quota on a phone' do
+    allow(Llm::Client).to receive(:transcribe).and_raise(Llm::QuotaExhaustedError, 'audio seconds per day (ASD)')
+    visit chat_root_path
+    find('button[aria-label="Falar"]').click
+
+    click_button 'Enviar'
+
+    expect(page).to have_no_css('[role="dialog"]')
+    expect(page).to have_css('[role="status"]', text: 'Não consegui transcrever agora. Tente de novo ou digite.')
+    expect(page).to have_no_css('#chat_messages .bg-blue-600')
+    expect(page).to fit_the_phone_width
   end
 
   it 'warns that the microphone is blocked when permission is denied on a phone' do
     visit chat_root_path
-    find('button[aria-label="Falar"]').click
+    deny_microphone
 
-    fail_hearing('not-allowed')
+    find('button[aria-label="Falar"]').click
 
     expect(page).to have_no_css('[role="dialog"]')
     expect(page).to have_css('[role="status"]', text: 'Microfone bloqueado. Libere nas configurações do navegador.')
+    expect(page.evaluate_script('window.__recorders')).to eq(0)
+  end
+
+  it 'shows the monthly limit instead of transcribing when the Caju is used up on a phone' do
+    create(:caju_usage, user: current_user, messages_count: CajuUsage::MONTHLY_LIMIT)
+    visit chat_root_path
+    find('button[aria-label="Falar"]').click
+
+    click_button 'Enviar'
+
+    expect(page).to have_no_css('[role="dialog"]')
+    expect(page).to have_text(I18n.t('chat.limit.reached', limit: CajuUsage::MONTHLY_LIMIT))
+    expect(Llm::Client).not_to have_received(:transcribe)
+    expect(page).to fit_the_phone_width
+  end
+
+  it 'hides the mic when the browser cannot record audio on a phone' do
+    remove_media_recorder
+
+    visit chat_root_path
+
+    expect(page).to have_css('textarea[name="message"]')
+    expect(page).to have_no_css('button[aria-label="Falar"]')
   end
 
   it 'keeps the panel still when the phone asks for reduced motion' do
@@ -183,7 +248,7 @@ RSpec.describe 'Chat voice panel', type: :system, js: true do
     visit chat_root_path
     find('button[aria-label="Falar"]').click
 
-    start_speaking
+    speak_loudly
 
     expect(computed('[data-speech-target="sheet"]', 'transitionDuration')).to eq('0s')
     expect(computed('[data-speech-target="phaseDot"]', 'animationName')).to eq('none')
@@ -194,7 +259,6 @@ RSpec.describe 'Chat voice panel', type: :system, js: true do
     emulate_desktop_screen
     visit chat_root_path
     find('button[aria-label="Falar"]').click
-    hear('abasteci 80')
 
     panel = find('[role="dialog"]')
     wait_for_sheet_transition
@@ -207,13 +271,15 @@ RSpec.describe 'Chat voice panel', type: :system, js: true do
 
     expect(page).to have_no_css('[role="dialog"]')
     expect(page).to have_no_css('#chat_messages .bg-blue-600')
+    expect(Llm::Client).not_to have_received(:transcribe)
   end
 
-  it 'sends what was heard with Enter on a desktop' do
+  it 'sends the recording with Enter on a desktop' do
     emulate_desktop_screen
     visit chat_root_path
+    transcriptions << 'abasteci 80 no Orense'
     find('button[aria-label="Falar"]').click
-    hear('abasteci 80 no Orense')
+    wait_until { page.evaluate_script('window.__recorders') == 1 }
 
     page.send_keys(:enter)
 
@@ -222,14 +288,14 @@ RSpec.describe 'Chat voice panel', type: :system, js: true do
     expect(page).to have_css('#chat_messages .bg-blue-600', count: 1)
   end
 
-  it 'stops the microphone when the page navigates away while the panel is still listening' do
+  it 'releases the microphone when the page navigates away while the panel is still recording' do
     visit chat_root_path
     find('button[aria-label="Falar"]').click
-    start_speaking
+    wait_until { page.evaluate_script('window.__recorders') == 1 }
 
     page.execute_script("document.querySelector(\"a[href='#{root_path}']\").click()")
 
     expect(page).to have_current_path(root_path)
-    expect(page.evaluate_script('window.__speech.aborted')).to be(true)
+    expect(page.evaluate_script('window.__stoppedTracks')).to eq(1)
   end
 end
