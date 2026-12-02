@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_18_122637) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_112850) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -40,6 +40,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_18_122637) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "caju_usages", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.date "month", null: false
+    t.integer "messages_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "month"], name: "index_caju_usages_on_user_id_and_month", unique: true
+    t.index ["user_id"], name: "index_caju_usages_on_user_id"
   end
 
   create_table "earnings", force: :cascade do |t|
@@ -92,7 +102,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_18_122637) do
   end
 
   create_table "goals", force: :cascade do |t|
-    t.datetime "celebrated_at"
     t.datetime "created_at", null: false
     t.string "kind", null: false
     t.string "metric", default: "profit", null: false
@@ -101,6 +110,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_18_122637) do
     t.decimal "target_amount", precision: 10, scale: 2, null: false
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
+    t.datetime "celebrated_at"
     t.index ["user_id", "kind", "period_start"], name: "index_goals_on_user_id_and_kind_and_period_start", unique: true
     t.index ["user_id"], name: "index_goals_on_user_id"
   end
@@ -120,11 +130,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_18_122637) do
   create_table "notifications", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.jsonb "data", default: {}, null: false
-    t.datetime "dismissed_at"
     t.string "kind", null: false
     t.datetime "read_at"
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
+    t.datetime "dismissed_at"
     t.index ["user_id", "read_at"], name: "index_notifications_on_user_id_and_read_at"
     t.index ["user_id"], name: "index_notifications_on_user_id"
   end
@@ -292,7 +302,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_18_122637) do
     t.datetime "created_at", null: false
     t.string "email_address", null: false
     t.string "name"
-    t.jsonb "notification_preferences", default: {}, null: false
     t.string "password_digest", null: false
     t.string "phone"
     t.integer "plan", default: 0, null: false
@@ -301,6 +310,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_18_122637) do
     t.string "provider"
     t.string "uid"
     t.datetime "updated_at", null: false
+    t.jsonb "notification_preferences", default: {}, null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["provider", "uid"], name: "index_users_on_provider_and_uid", unique: true
   end
@@ -320,6 +330,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_18_122637) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "caju_usages", "users"
   add_foreign_key "earnings", "users"
   add_foreign_key "expenses", "users"
   add_foreign_key "exports", "users"

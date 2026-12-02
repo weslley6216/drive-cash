@@ -222,6 +222,15 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe 'caju usage association' do
+    it 'deletes the monthly Caju usage when the user is destroyed' do
+      user = create(:user)
+      create(:caju_usage, user: user)
+
+      expect { user.destroy }.to change(CajuUsage, :count).by(-1)
+    end
+  end
+
   describe '.find_or_create_from_oauth' do
     let(:auth) do
       OmniAuth::AuthHash.new(

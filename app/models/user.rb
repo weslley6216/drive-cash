@@ -17,6 +17,7 @@ class User < ApplicationRecord
   has_many :goals, dependent: :destroy
   has_many :exports, dependent: :destroy
   has_many :notifications, dependent: :destroy
+  has_many :caju_usages, dependent: :delete_all
   has_one :vehicle, dependent: :destroy
   has_one_attached :avatar
 
