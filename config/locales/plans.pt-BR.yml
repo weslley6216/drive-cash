@@ -34,7 +34,7 @@ pt-BR:
       mobile_subtitle: "Você está no plano Grátis"
       desktop_subtitle: "Conta · Assinatura"
       current_plan: "Plano Grátis"
-      current_hint: "Registre ganhos e gastos sem pagar nada"
+      caju_usage: "Caju: %{used} de %{limit} mensagens usadas este mês"
       desktop_headline: "Trabalhe com o app inteiro do seu lado"
       desktop_subheadline: "Exportações pro IR, insights e Caju sem limite — cancele quando quiser."
     subscription_view:

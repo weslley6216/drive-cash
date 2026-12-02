@@ -24,6 +24,20 @@ RSpec.describe 'Plans', type: :system, js: true do
     expect(page).to fit_the_phone_width
   end
 
+  it 'shows the Caju messages used this month in the free plan card on a phone' do
+    user = create(:user)
+    create(:caju_usage, user: user, messages_count: 7)
+    login_as(user)
+
+    visit plan_path
+
+    bar = find('div.h-1\.5 > div.bg-amber-500')
+
+    expect(page).to have_text('Caju: 7 de 10 mensagens usadas este mês')
+    expect(box(bar)['width'] / box(bar.find(:xpath, '..'))['width']).to be_within(0.01).of(0.7)
+    expect(page).to fit_the_phone_width
+  end
+
   it 'switches the prices from the toggle on the desktop topbar, which ends with the bell after a divider' do
     user = create(:user)
     create(:notification, user: user)

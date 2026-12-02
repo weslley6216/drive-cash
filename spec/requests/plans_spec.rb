@@ -23,6 +23,22 @@ RSpec.describe 'Plans', type: :request do
         expect(response.body).to include(I18n.t('plans.pro_card.recommended'))
       end
 
+      it 'shows how many Caju messages the free user spent this month with a proportional amber bar' do
+        create(:caju_usage, user: user, messages_count: 7)
+
+        get plan_path
+
+        expect(response.body).to include('Caju: 7 de 10 mensagens usadas este mês')
+        expect(response.body).to include('style="width: 70%"')
+      end
+
+      it 'starts the Caju bar empty when the free user sent no message this month' do
+        get plan_path
+
+        expect(response.body).to include('Caju: 0 de 10 mensagens usadas este mês')
+        expect(response.body).to include('style="width: 0%"')
+      end
+
       it 'renders both billing prices so the toggle works client-side' do
         get plan_path
 

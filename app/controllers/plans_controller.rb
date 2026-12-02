@@ -12,6 +12,10 @@ class PlansController < ApplicationController
   def show_view
     return Plans::SubscriptionView.new(subscription: Plans::Subscription.new(current_user), unread_count: current_user.unread_notifications_count) if current_user.pro?
 
-    Plans::ShowView.new(comparison: Plans::Comparison.new, unread_count: current_user.unread_notifications_count)
+    Plans::ShowView.new(
+      comparison:   Plans::Comparison.new,
+      caju_usage:   CajuUsages::Tracker.new(current_user).usage,
+      unread_count: current_user.unread_notifications_count
+    )
   end
 end
