@@ -5,7 +5,7 @@ pt-BR:
       pro: "PRO"
     features:
       records: "Registro de ganhos e gastos"
-      caju_limit: "Caju · 10 mensagens/mês"
+      caju_limit: "Caju · %{limit} mensagens/mês"
       single_goal: "1 meta ativa"
       history_limit: "Histórico dos últimos 6 meses"
       exports: "Exportações ilimitadas (PDF/CSV pra IR)"

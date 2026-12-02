@@ -9,6 +9,14 @@ RSpec.describe Plans::BenefitListComponent, type: :component do
     expect(html.scan('<li').size).to eq(2)
   end
 
+  it 'states the Caju monthly limit from the model constant' do
+    stub_const('CajuUsage::MONTHLY_LIMIT', 15)
+
+    html = view_context.render(described_class.new(features: %i[caju_limit]))
+
+    expect(html).to include('Caju · 15 mensagens/mês')
+  end
+
   it 'paints the benefits in emerald by default' do
     html = view_context.render(described_class.new(features: %i[exports]))
 
