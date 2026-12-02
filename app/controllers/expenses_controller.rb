@@ -1,5 +1,9 @@
 class ExpensesController < ApplicationController
-  before_action :find_expense, only: [:edit, :update, :destroy]
+  before_action :find_expense, only: [:show, :edit, :update, :destroy]
+
+  def show
+    render Records::ShowView.new(detail: Records::Details.for(@expense), context: params[:context], back_path: return_path(fallback: nil))
+  end
 
   def edit
     render Records::EditView.new(expense: @expense, context: params[:context])

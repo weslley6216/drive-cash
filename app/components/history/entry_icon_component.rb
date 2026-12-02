@@ -5,8 +5,9 @@ module History
 
     BADGE_LETTERS = 4
     SIZES = {
-      list:  { tile: 'w-10 h-10 rounded-lg text-[10px]', icon: 'w-[18px] h-[18px]' },
-      table: { tile: 'w-7 h-7 rounded-md text-[9px]', icon: 'w-[13px] h-[13px]' }
+      list:   { tile: 'w-10 h-10 rounded-lg text-[10px]', icon: 'w-[18px] h-[18px]' },
+      table:  { tile: 'w-7 h-7 rounded-md text-[9px]', icon: 'w-[13px] h-[13px]' },
+      detail: { tile: 'w-12 h-12 rounded-xl text-[11px]', icon: 'w-[22px] h-[22px]' }
     }.freeze
 
     def initialize(row:, size: :list)

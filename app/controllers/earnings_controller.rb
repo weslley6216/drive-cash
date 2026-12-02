@@ -1,5 +1,9 @@
 class EarningsController < ApplicationController
-  before_action :find_earning, only: [:edit, :update, :destroy]
+  before_action :find_earning, only: [:show, :edit, :update, :destroy]
+
+  def show
+    render Records::ShowView.new(detail: Records::Details.for(@earning), context: params[:context], back_path: return_path(fallback: nil))
+  end
 
   def edit
     render Records::EditView.new(earning: @earning, context: params[:context])

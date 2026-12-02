@@ -20,6 +20,27 @@ RSpec.describe 'Earnings', type: :request do
     end
   end
 
+  describe 'GET /earnings/:id' do
+    it 'renders the read-only earning receipt with the edit form link' do
+      earning = create(:earning, user: current_user, platform: 'uber', amount: 175, trips_count: 5, notes: 'Turno da tarde')
+
+      get earning_path(earning)
+
+      expect(response).to have_http_status(:success)
+      expect(response.body).to include("+R$ 175,00")
+      expect(response.body).to include(I18n.t('records.show_view.status.received'))
+      expect(response.body).to include('Turno da tarde')
+      expect(response.body).to include(%(href="#{edit_earning_path(earning)}"))
+      expect(response.body).to include(%(action="#{earning_path(earning)}"))
+    end
+
+    it 'returns 404 when opening another user earning' do
+      get earning_path(create(:earning, user: create(:user)))
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
   describe 'GET /earnings/:id/edit' do
     it 'renders the new record form prefilled inside the modal frame with the earning theme and no type toggle' do
       earning = create(:earning, user: current_user, date: Date.new(2026, 1, 10), amount: 120, platform: 'uber', trips_count: 3, notes: 'Bônus de domingo')
