@@ -15,8 +15,10 @@ module Chat
         div(
           class: SCREEN,
           data:  {
-            controller: 'chat speech',
-            action:     'keydown.esc@window->speech#cancel keydown.enter@window->speech#sendWithEnter'
+            controller:                     'chat speech',
+            action:                         'keydown.esc@window->speech#cancel keydown.enter@window->speech#sendWithEnter',
+            speech_transcription_url_value: chat_transcription_path,
+            speech_max_seconds_value:       Ai::Transcriber::MAX_RECORDING_SECONDS
           }
         ) do
           header_section

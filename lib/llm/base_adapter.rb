@@ -18,9 +18,9 @@ module Llm
       text.strip
     end
 
-    def build_connection(url, &block)
+    def build_connection(url, encoding: :json, &block)
       Faraday.new(url: url) do |f|
-        f.request :json
+        f.request encoding
         f.response :json, parser_options: { symbolize_names: false }
         f.adapter Faraday.default_adapter
         instance_exec(f, &block) if block

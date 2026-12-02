@@ -2,10 +2,10 @@ module Llm
   module Adapters
     class Groq < BaseAdapter
       BASE_URL = 'https://api.groq.com/openai/v1'.freeze
-      DAILY_QUOTA_PATTERN = /per day \((?:TPD|RPD)\)/
+      DAILY_QUOTA_PATTERN = /per day \((?:TPD|RPD|ASD)\)/
+      TRANSCRIPTION_LANGUAGE = 'pt'.freeze
 
       def chat(messages:, tools: [], system: nil)
-        api_key = ENV.fetch('GROQ_API_KEY') { raise Llm::ConfigurationError, 'GROQ_API_KEY is not set.' }
         Rails.logger.info "[Groq] Requesting #{model}"
 
         payload = build_payload(messages, tools, system)
@@ -16,14 +16,38 @@ module Llm
         normalize(response.body)
       end
 
+      def transcribe(audio:)
+        Rails.logger.info "[Groq] Transcribing with #{transcription_model}"
+
+        payload = {
+          file:            Faraday::Multipart::FilePart.new(audio.to_io, audio.content_type, audio.original_filename),
+          model:           transcription_model,
+          language:        TRANSCRIPTION_LANGUAGE,
+          response_format: 'json'
+        }
+        response = send_request(connection(api_key, encoding: :multipart), 'audio/transcriptions', payload)
+
+        handle_error!(response) if response.status != 200
+
+        response.body['text'].to_s.strip
+      end
+
       private
+
+      def api_key
+        ENV.fetch('GROQ_API_KEY') { raise Llm::ConfigurationError, 'GROQ_API_KEY is not set.' }
+      end
 
       def model
         ENV.fetch('GROQ_MODEL', 'openai/gpt-oss-120b')
       end
 
-      def connection(api_key)
-        build_connection(BASE_URL) do |conn|
+      def transcription_model
+        ENV.fetch('GROQ_TRANSCRIPTION_MODEL', 'whisper-large-v3-turbo')
+      end
+
+      def connection(api_key, encoding: :json)
+        build_connection(BASE_URL, encoding: encoding) do |conn|
           conn.request :authorization, 'Bearer', api_key
         end
       end

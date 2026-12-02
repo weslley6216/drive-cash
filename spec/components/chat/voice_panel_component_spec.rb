@@ -7,6 +7,7 @@ RSpec.describe Chat::VoicePanelComponent, type: :component do
     expect(html).to include('role="dialog"').and include('aria-label="Caju ouvindo"')
     expect(html).to include('>Ouvindo<')
     expect(html).to include('data-understood-label="Entendi"')
+    expect(html).to include('data-transcribing-label="Transcrevendo"')
     expect(html).to include('Fale agora, ex.: “abasteci 80 no Orense”')
   end
 

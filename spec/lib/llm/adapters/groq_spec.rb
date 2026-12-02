@@ -392,6 +392,109 @@ RSpec.describe Llm::Adapters::Groq do
     end
   end
 
+  describe '#transcribe' do
+    let(:audio) { Rack::Test::UploadedFile.new(file_fixture('voice_sample.webm'), 'audio/webm') }
+    let(:response_mock) { instance_double(Faraday::Response) }
+    let(:connection_mock) { instance_double(Faraday::Connection) }
+    let(:builder_mock) { double('FaradayBuilder', request: true, response: true, adapter: true) }
+
+    before do
+      allow(ENV).to receive(:fetch).and_call_original
+      allow(ENV).to receive(:fetch).with('GROQ_API_KEY').and_return('fake-key')
+      allow(Faraday).to receive(:new).and_yield(builder_mock).and_return(connection_mock)
+      allow(connection_mock).to receive(:post).and_return(response_mock)
+    end
+
+    context 'when Groq transcribes the audio' do
+      before do
+        allow(response_mock).to receive(:status).and_return(200)
+        allow(response_mock).to receive(:body).and_return({ 'text' => ' Abasteci 80 no Orense. ' })
+      end
+
+      it 'returns the stripped text' do
+        expect(adapter.transcribe(audio: audio)).to eq('Abasteci 80 no Orense.')
+      end
+
+      it 'uploads the audio as multipart to the Whisper model in Portuguese' do
+        adapter.transcribe(audio: audio)
+
+        expect(builder_mock).to have_received(:request).with(:multipart)
+        expect(connection_mock).to have_received(:post).with(
+          'audio/transcriptions',
+          hash_including(
+            model:           'whisper-large-v3-turbo',
+            language:        'pt',
+            response_format: 'json',
+            file:            an_instance_of(Faraday::Multipart::FilePart)
+          )
+        )
+      end
+    end
+
+    context 'when GROQ_TRANSCRIPTION_MODEL is set' do
+      before do
+        allow(ENV).to receive(:fetch).with('GROQ_TRANSCRIPTION_MODEL', anything).and_return('whisper-large-v3')
+        allow(response_mock).to receive(:status).and_return(200)
+        allow(response_mock).to receive(:body).and_return({ 'text' => 'ok' })
+      end
+
+      it 'transcribes with the configured model' do
+        adapter.transcribe(audio: audio)
+
+        expect(connection_mock).to have_received(:post).with('audio/transcriptions', hash_including(model: 'whisper-large-v3'))
+      end
+    end
+
+    context 'when the audio rate limit is hit' do
+      before do
+        allow(response_mock).to receive(:status).and_return(429)
+        allow(response_mock).to receive(:body).and_return({ 'error' => { 'message' => 'Rate limit reached on audio seconds per hour (ASH)' } })
+      end
+
+      it 'raises Llm::RateLimitError' do
+        expect { adapter.transcribe(audio: audio) }.to raise_error(Llm::RateLimitError, /audio seconds per hour/)
+      end
+    end
+
+    context 'when the daily audio quota is used up' do
+      before do
+        allow(response_mock).to receive(:status).and_return(429)
+        allow(response_mock).to receive(:body).and_return({ 'error' => { 'message' => 'Rate limit reached on audio seconds per day (ASD)' } })
+      end
+
+      it 'raises Llm::QuotaExhaustedError' do
+        expect { adapter.transcribe(audio: audio) }.to raise_error(Llm::QuotaExhaustedError, /audio seconds per day \(ASD\)/)
+      end
+    end
+
+    context 'when Groq rejects the audio' do
+      before do
+        allow(response_mock).to receive(:status).and_return(400)
+        allow(response_mock).to receive(:body).and_return({ 'error' => { 'message' => 'file must be one of the following types' } })
+      end
+
+      it 'raises Llm::Error' do
+        expect { adapter.transcribe(audio: audio) }.to raise_error(Llm::Error, /file must be one of/)
+      end
+    end
+
+    context 'when the network fails before Groq answers' do
+      it 'wraps the failure in Llm::Error' do
+        allow(connection_mock).to receive(:post).and_raise(Faraday::ConnectionFailed, 'Network is unreachable')
+
+        expect { adapter.transcribe(audio: audio) }.to raise_error(Llm::Error, /Network is unreachable/)
+      end
+    end
+
+    context 'when GROQ_API_KEY is not set' do
+      before { allow(ENV).to receive(:fetch).with('GROQ_API_KEY').and_yield }
+
+      it 'raises Llm::ConfigurationError' do
+        expect { adapter.transcribe(audio: audio) }.to raise_error(Llm::ConfigurationError, /GROQ_API_KEY is not set/)
+      end
+    end
+  end
+
   describe '#chat against the recorded Groq API' do
     context 'when Groq answers in plain text', vcr: { cassette_name: 'llm/groq/text_answer' } do
       it 'returns a normalized text response' do
@@ -412,6 +515,16 @@ RSpec.describe Llm::Adapters::Groq do
 
         expect(result).to include(type: :tool_use, tool_name: 'create_expense')
         expect(result[:tool_input]).to include('amount' => 50, 'category' => 'fuel')
+      end
+    end
+  end
+
+  describe '#transcribe against the recorded Groq API' do
+    context 'when Groq transcribes a spoken sample', vcr: { cassette_name: 'llm/groq/transcription' } do
+      it 'returns the transcribed text' do
+        result = adapter.transcribe(audio: Rack::Test::UploadedFile.new(file_fixture('voice_sample.webm'), 'audio/webm'))
+
+        expect(result).to be_a(String).and be_present
       end
     end
   end

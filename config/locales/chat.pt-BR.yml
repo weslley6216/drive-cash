@@ -103,12 +103,14 @@ pt-BR:
       dialog_label: "Caju ouvindo"
       listening: "Ouvindo"
       understood: "Entendi"
+      transcribing: "Transcrevendo"
       hint: "Fale agora, ex.: “abasteci 80 no Orense”"
       discard: "Descartar"
       send: "Enviar"
       notice:
         silence: "Não ouvi nada. Toque no microfone e fale de novo."
         denied: "Microfone bloqueado. Libere nas configurações do navegador."
+        failed: "Não consegui transcrever agora. Tente de novo ou digite."
     preview:
       earning: "Receita de %{amount} via %{platform} em %{date}"
       expense: "Despesa de %{amount} (%{category}%{vendor}) em %{date}"

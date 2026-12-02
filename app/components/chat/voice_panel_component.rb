@@ -54,7 +54,11 @@ module Chat
         p(
           class: 'text-xs font-semibold uppercase tracking-wider text-violet-600',
           aria:  { live: 'polite' },
-          data:  { speech_target: 'phaseLabel', understood_label: t('chat.voice.understood') }
+          data:  {
+            speech_target:      'phaseLabel',
+            understood_label:   t('chat.voice.understood'),
+            transcribing_label: t('chat.voice.transcribing')
+          }
         ) { t('chat.voice.listening') }
       end
     end
@@ -63,10 +67,6 @@ module Chat
       p(class: 'min-h-[56px] text-center text-lg font-semibold text-slate-800 leading-snug px-2', aria: { live: 'polite' }) do
         span(class: 'text-slate-400 font-normal text-base', data: { speech_target: 'hint' }) { t('chat.voice.hint') }
         span(data: { speech_target: 'transcript' })
-        span(
-          class: 'hidden w-[2px] h-[1em] bg-violet-600 ml-0.5 align-[-2px] animate-pulse motion-reduce:animate-none',
-          data:  { speech_target: 'caret' }
-        )
       end
     end
 

@@ -93,4 +93,23 @@ RSpec.describe Llm::Client do
       end
     end
   end
+
+  describe '.transcribe' do
+    let(:audio) { instance_double(ActionDispatch::Http::UploadedFile) }
+
+    it 'transcribes with Groq even when another provider leads the chat' do
+      stub_const('ENV', ENV.to_h.merge('LLM_PROVIDER' => 'gemini', 'LLM_FALLBACK' => nil))
+      allow(groq_adapter).to receive(:transcribe).with(audio: audio).and_return('abasteci 80')
+
+      result = described_class.transcribe(audio: audio)
+
+      expect(result).to eq('abasteci 80')
+    end
+
+    it 'lets a Groq failure reach the caller without falling back to Gemini' do
+      allow(groq_adapter).to receive(:transcribe).and_raise(Llm::RateLimitError, 'audio limit')
+
+      expect { described_class.transcribe(audio: audio) }.to raise_error(Llm::RateLimitError, 'audio limit')
+    end
+  end
 end

@@ -35,6 +35,7 @@ Rails.application.routes.draw do
   scope '/chat', module: nil, as: :chat do
     root to: 'chat#index'
     post 'message', to: 'chat#message', as: :message
+    post 'transcription', to: 'chat#transcribe', as: :transcription
     post 'confirm', to: 'chat#confirm', as: :confirm
     post 'cancel', to: 'chat#cancel_preview', as: :cancel_preview
     delete 'clear', to: 'chat#clear', as: :clear

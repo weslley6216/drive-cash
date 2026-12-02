@@ -27,27 +27,22 @@ export default class VoiceWave {
   }
 
   reset() {
-    this.speaking = false
-    this.tickCount = 0
+    this.current = LEVEL_SILENT
     this.levels = this.bars.map(() => LEVEL_SILENT)
     this.render()
   }
 
-  voice(on) {
-    this.speaking = on
+  level(value) {
+    this.current = value
 
     if (this.reducedMotion) {
-      this.levels = on ? staticSpeakingPattern(this.bars.length) : this.bars.map(() => LEVEL_SILENT)
+      this.levels = value > LEVEL_VOICE_THRESHOLD ? staticSpeakingPattern(this.bars.length) : this.bars.map(() => LEVEL_SILENT)
       this.render()
     }
   }
 
   tick() {
-    this.tickCount++
-    const level = this.speaking
-      ? 0.18 + (0.8 * Math.abs(Math.sin(this.tickCount * 1.3)) * (0.65 + (0.35 * Math.random())))
-      : LEVEL_SILENT
-    this.levels = [...this.levels.slice(1), level]
+    this.levels = [...this.levels.slice(1), this.current]
     this.render()
   }
 
