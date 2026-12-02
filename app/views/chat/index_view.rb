@@ -103,7 +103,7 @@ module Chat
         div(class: 'bg-blue-600 text-white px-4 py-2.5 rounded-2xl rounded-tr-sm max-w-[80%] text-sm leading-relaxed') do
           if voice
             span(class: 'inline-flex items-center gap-1.5') do
-              render PhlexIcons::Lucide::Mic.new(class: 'w-[13px] h-[13px] text-white/80')
+              render PhlexIcons::Lucide::Mic.new(class: 'w-[13px] h-[13px] shrink-0 text-white/80')
               plain text
             end
           else
@@ -174,10 +174,13 @@ module Chat
       template(data: { chat_target: 'userTemplate' }) do
         div(class: 'flex justify-end') do
           div(class: 'bg-blue-600 text-white px-4 py-2.5 rounded-2xl rounded-tr-sm max-w-[80%] text-sm leading-relaxed') do
-            span(class: 'hidden items-center gap-1.5', data: { message_voice: '' }) do
-              render PhlexIcons::Lucide::Mic.new(class: 'w-[13px] h-[13px] text-white/80')
+            span(class: 'inline-flex items-center gap-1.5') do
+              render PhlexIcons::Lucide::Mic.new(
+                class: 'hidden w-[13px] h-[13px] shrink-0 text-white/80',
+                data:  { message_voice: '' }
+              )
+              span(data: { message_content: '' })
             end
-            span(data: { message_content: '' })
           end
         end
       end

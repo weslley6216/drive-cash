@@ -86,6 +86,32 @@ RSpec.describe 'Chat voice panel', type: :system, js: true do
     expect(page).to fit_the_phone_width
   end
 
+  it 'keeps the microphone icon full size and apart from a wrapped spoken text before and after a reload on a phone' do
+    icon_and_text_script = <<~JS
+      (() => {
+        const bubble = Array.from(document.querySelectorAll('#chat_messages .bg-blue-600')).pop()
+        const icon = bubble.querySelector('svg').getBoundingClientRect()
+        const range = document.createRange()
+        range.selectNodeContents(bubble)
+        const text = Array.from(range.getClientRects()).filter((rect) => rect.left > icon.left + 1)
+        return [Math.round(icon.width), Math.round(Math.min(...text.map((rect) => rect.left)) - icon.right)]
+      })()
+    JS
+    transcriptions << 'Ah, outra coisa, eu fiz uma rota na Shopee hoje de R$245,00.'
+    visit chat_root_path
+    find('button[aria-label="Falar"]').click
+
+    click_button 'Enviar'
+
+    expect(page).to have_text('Anotado, chefe!')
+    expect(page.evaluate_script(icon_and_text_script)).to eq([13, 6])
+
+    visit chat_root_path
+
+    expect(page).to have_css('#chat_messages .bg-blue-600', text: 'rota na Shopee')
+    expect(page.evaluate_script(icon_and_text_script)).to eq([13, 6])
+  end
+
   it 'records a fresh take on every tap and releases the microphone after each one on a phone' do
     visit chat_root_path
 

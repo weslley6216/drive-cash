@@ -90,7 +90,6 @@ export default class extends Controller {
     userNode.querySelector("[data-message-content]").textContent = message
     if (this.voiceTarget.value) {
       userNode.querySelector("[data-message-voice]").classList.remove("hidden")
-      userNode.querySelector("[data-message-voice]").classList.add("inline-flex")
     }
     this.messagesTarget.appendChild(userNode)
 
