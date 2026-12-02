@@ -12,7 +12,8 @@ RSpec.describe 'Edit record', type: :system, js: true do
     create(:earning, user: current_user, date: Date.new(2026, 5, 20), amount: 120, platform: 'uber', trips_count: 3)
     visit history_path
 
-    find("a[aria-label='#{I18n.t('history.index.edit.earning')}']", match: :first).click
+    find("a[aria-label='#{I18n.t('history.index.open.earning')}']", match: :first).click
+    click_on I18n.t('records.show_view.edit')
 
     screen = find('turbo-frame#modal > div')
 
@@ -29,7 +30,8 @@ RSpec.describe 'Edit record', type: :system, js: true do
     create(:earning, user: current_user, date: Date.new(2026, 5, 20), amount: 1245, platform: 'uber', trips_count: 3)
     visit history_path
 
-    find("a[aria-label='#{I18n.t('history.index.edit.earning')}']", match: :first).click
+    find("a[aria-label='#{I18n.t('history.index.open.earning')}']", match: :first).click
+    click_on I18n.t('records.show_view.edit')
 
     amount = find('[data-record-form-target="amountDisplay"]')
     expect(amount.value).to eq('1.245,00')
@@ -40,7 +42,8 @@ RSpec.describe 'Edit record', type: :system, js: true do
   it 'saves the edited earning and lands on the month detail on a phone' do
     earning = create(:earning, user: current_user, date: Date.new(2026, 5, 20), amount: 120, platform: 'uber', trips_count: 3)
     visit history_path
-    find("a[aria-label='#{I18n.t('history.index.edit.earning')}']", match: :first).click
+    find("a[aria-label='#{I18n.t('history.index.open.earning')}']", match: :first).click
+    click_on I18n.t('records.show_view.edit')
 
     click_on '+'
     click_on I18n.t('records.new_view.save_earning')
@@ -52,7 +55,8 @@ RSpec.describe 'Edit record', type: :system, js: true do
   it 'deletes the expense from the edit form after confirming and lands on the month detail on a phone' do
     create(:expense, user: current_user, date: Date.new(2026, 5, 20), amount: 80, category: 'maintenance')
     visit history_path
-    find("a[aria-label='#{I18n.t('history.index.edit.expense')}']", match: :first).click
+    find("a[aria-label='#{I18n.t('history.index.open.expense')}']", match: :first).click
+    click_on I18n.t('records.show_view.edit')
 
     click_on I18n.t('records.edit_view.delete')
     within('[data-confirm-action-target="overlay"]') { click_on I18n.t('records.edit_view.delete_confirm') }
@@ -67,7 +71,8 @@ RSpec.describe 'Edit record', type: :system, js: true do
     create(:expense, user: current_user, date: Date.new(2026, 5, 20), amount: 80, category: 'maintenance', paid: false)
     visit history_path
 
-    find("a[aria-label='#{I18n.t('history.index.edit.expense')}']", match: :first).click
+    find("a[aria-label='#{I18n.t('history.index.open.expense')}']", match: :first).click
+    click_on I18n.t('records.show_view.edit')
 
     card = find('h2', text: I18n.t('records.edit_view.title')).find(:xpath, 'ancestor::div[contains(@class, "group/record")][1]')
     amount_box = find('[data-record-form-target="amountTheme"]')
@@ -84,7 +89,8 @@ RSpec.describe 'Edit record', type: :system, js: true do
     emulate_desktop_screen
     create(:expense, user: current_user, date: Date.new(2026, 5, 20), amount: 80, category: 'maintenance')
     visit history_path
-    find("a[aria-label='#{I18n.t('history.index.edit.expense')}']", match: :first).click
+    find("a[aria-label='#{I18n.t('history.index.open.expense')}']", match: :first).click
+    click_on I18n.t('records.show_view.edit')
 
     click_on I18n.t('records.new_view.cancel')
 

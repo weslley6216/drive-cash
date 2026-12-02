@@ -37,9 +37,15 @@ RSpec.describe History::TableComponent, type: :component do
     expect(html).to include("−R$\u00A060,00")
   end
 
-  it 'links each row to its edit modal' do
-    expect(html).to include(%(href="/earnings/#{earning.id}/edit))
-    expect(html).to include(%(aria-label="#{I18n.t('history.index.edit.expense')}"))
+  it 'opens the whole row on the record detail with a chevron instead of the pencil' do
+    row = Nokogiri::HTML5.fragment(html).css('tbody tr').first
+    link = row.at_css('a')
+
+    expect(row['class']).to include('relative cursor-pointer')
+    expect(link['href']).to start_with("/earnings/#{earning.id}?")
+    expect(link['aria-label']).to eq(I18n.t('history.index.open.earning'))
+    expect(link['class']).to include('text-slate-300 after:absolute after:inset-0')
+    expect(link.at_css('svg')['class']).to eq('w-4 h-4')
   end
 
   it 'truncates the vendor and description cell at the design width' do

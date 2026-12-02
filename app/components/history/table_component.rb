@@ -44,7 +44,7 @@ module History
 
     def row(date, record)
       entry = EntryRows.for(record)
-      tr(class: 'border-b border-slate-100 last:border-b-0 hover:bg-slate-50') do
+      tr(class: 'relative cursor-pointer border-b border-slate-100 last:border-b-0 hover:bg-slate-50') do
         td(class: 'px-5 py-3 text-slate-500 whitespace-nowrap') { date_label(date) }
         td(class: 'px-5 py-3') do
           div(class: 'flex items-center gap-2') do
@@ -57,7 +57,7 @@ module History
         td(class: "px-5 py-3 text-right font-semibold tabular-nums whitespace-nowrap #{entry.amount_color}") do
           "#{entry.sign}#{format_currency(record.amount)}"
         end
-        td(class: 'px-5 py-3 text-right') { edit_link(entry, record) }
+        td(class: 'px-5 py-3 text-right') { detail_link(entry, record) }
       end
     end
 
@@ -87,12 +87,12 @@ module History
       end
     end
 
-    def edit_link(entry, record)
-      link_to(public_send(entry.edit_route, record, context: @context),
+    def detail_link(entry, record)
+      link_to(public_send(entry.detail_route, record, context: @context),
               data:  { turbo_frame: 'modal' },
-              aria:  { label: entry.edit_label },
-              class: 'inline-flex text-slate-400 hover:text-slate-700') do
-        render PhlexIcons::Lucide::Pencil.new(class: 'w-3.5 h-3.5')
+              aria:  { label: entry.detail_label },
+              class: 'inline-flex text-slate-300 after:absolute after:inset-0') do
+        render PhlexIcons::Lucide::ChevronRight.new(class: 'w-4 h-4')
       end
     end
 

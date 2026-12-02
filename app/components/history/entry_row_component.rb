@@ -8,11 +8,11 @@ module History
 
     def view_template
       link_to(
-        public_send(@row.edit_route, @record, context: @context),
+        public_send(@row.detail_route, @record, context: @context),
         data:  { turbo_frame: 'modal' },
         class: 'flex items-center gap-3 px-4 py-3 hover:bg-slate-50 active:bg-slate-50 transition-colors',
-        aria:  { label: @row.edit_label },
-        title: @row.edit_label
+        aria:  { label: @row.detail_label },
+        title: @row.detail_label
       ) do
         render History::EntryIconComponent.new(row: @row)
         body_block
