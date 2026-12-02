@@ -161,6 +161,7 @@ RSpec.describe 'Chat', type: :system, js: true do
 
     expect(page).to have_text(I18n.t('chat.limit.reached', limit: CajuUsage::MONTHLY_LIMIT))
     expect(page).to have_field('message', readonly: false)
+    expect(box(find_link(I18n.t('chat.limit.cta')))['height']).to be >= 44
     expect(page).to fit_the_phone_width
 
     click_link I18n.t('chat.limit.cta')

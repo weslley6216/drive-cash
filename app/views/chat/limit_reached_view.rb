@@ -16,7 +16,7 @@ module Chat
           a(
             href:  helpers.plan_path,
             data:  { turbo_frame: '_top' },
-            class: 'inline-block mt-2 px-3 py-1.5 bg-slate-50 border border-slate-200 text-slate-600 text-xs font-medium rounded-full hover:bg-white hover:border-violet-300 hover:text-violet-600 transition-all shadow-sm active:scale-95 cursor-pointer'
+            class: 'inline-flex items-center min-h-11 mt-2 px-4 bg-slate-50 border border-slate-200 text-slate-600 text-xs font-medium rounded-full hover:bg-white hover:border-violet-300 hover:text-violet-600 transition-all shadow-sm active:scale-95 cursor-pointer'
           ) { t('chat.limit.cta') }
         end
       end
