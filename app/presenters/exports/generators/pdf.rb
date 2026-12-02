@@ -9,6 +9,12 @@ module Exports
 
       File = Data.define(:io, :filename, :content_type)
 
+      FONT_FAMILY = 'DejaVuSans'.freeze
+      FONT_FILES = {
+        normal: Rails.root.join('vendor/fonts/DejaVuSans.ttf').to_s,
+        bold:   Rails.root.join('vendor/fonts/DejaVuSans-Bold.ttf').to_s
+      }.freeze
+
       def self.call(payload:)
         new(payload: payload).call
       end
@@ -19,6 +25,7 @@ module Exports
 
       def call
         document = Prawn::Document.new(margin: 36)
+        use_embedded_font(document)
         render_header(document)
         render_section(document, I18n.t('exports.report.sections.earnings'), earning_table)
         render_section(document, I18n.t('exports.report.sections.expenses'), expense_table)
@@ -31,6 +38,11 @@ module Exports
       end
 
       private
+
+      def use_embedded_font(document)
+        document.font_families.update(FONT_FAMILY => FONT_FILES)
+        document.font(FONT_FAMILY)
+      end
 
       def render_header(document)
         document.text I18n.t('exports.report.title'), size: 18, style: :bold
