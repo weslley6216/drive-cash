@@ -5,6 +5,8 @@ module Llm
       'gemini' => -> { Adapters::Gemini }
     }.freeze
 
+    def self.transcribe(audio:) = Adapters::Groq.new.transcribe(audio: audio)
+
     def self.chat(messages:, tools: [], system: nil)
       last_error = nil
 
