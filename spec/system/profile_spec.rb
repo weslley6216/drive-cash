@@ -41,6 +41,27 @@ RSpec.describe 'Profile', type: :system, js: true do
     expect(page).to fit_the_phone_width
   end
 
+  it 'flattens a translucent photo on white instead of black when it is resized to JPEG' do
+    visit edit_profile_path
+
+    attach_file I18n.t('profiles.edit_view.change_photo'), Rails.root.join('spec/fixtures/files/avatar.png'), make_visible: true
+    photo = find("img.object-cover[src*='/rails/active_storage/blobs/redirect/']")
+
+    red = photo.evaluate_async_script(<<~JS)
+      const done = arguments[0]
+      const canvas = document.createElement('canvas')
+      canvas.width = 1
+      canvas.height = 1
+      const draw = () => {
+        canvas.getContext('2d').drawImage(this, 0, 0, 1, 1)
+        done(canvas.getContext('2d').getImageData(0, 0, 1, 1).data[0])
+      }
+      this.complete ? draw() : this.addEventListener('load', draw)
+    JS
+
+    expect(red).to be > 100
+  end
+
   it 'refuses a file that is not a photo with the Portuguese message and keeps the initial' do
     visit edit_profile_path
 
@@ -96,6 +117,21 @@ RSpec.describe 'Profile', type: :system, js: true do
 
     expect(page).to have_css('#profile-form button.bg-blue-600\/80', text: I18n.t('profiles.edit_view.saving'))
     expect(page).to have_css('#profile-form button .animate-spin')
+    expect(page).to fit_the_phone_width
+  end
+
+  it 'brings the save button back from the spinner when the submission fails on a phone' do
+    visit edit_profile_path
+    page.execute_script("document.getElementById('profile-form').addEventListener('submit', (event) => event.preventDefault())")
+    click_button I18n.t('profiles.edit_view.save')
+    expect(page).to have_css('#profile-form button.bg-blue-600\/80', text: I18n.t('profiles.edit_view.saving'))
+
+    page.execute_script(<<~JS)
+      document.getElementById('profile-form').dispatchEvent(new CustomEvent('turbo:submit-end', { bubbles: true, detail: { success: false } }))
+    JS
+
+    expect(page).to have_css('#profile-form button.bg-blue-600', text: I18n.t('profiles.edit_view.save'))
+    expect(page).to have_no_css('#profile-form button.bg-blue-600\/80')
     expect(page).to fit_the_phone_width
   end
 

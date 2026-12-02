@@ -1,18 +1,18 @@
 import { Controller } from "@hotwired/stimulus"
 
+const SIDE = 256
+
 export default class extends Controller {
   async upload(event) {
     const input = event.target
     const file = input.files[0]
     if (!file) return
 
-    try {
-      const resized = await this.resize(file)
+    const resized = await this.resize(file).catch(() => null)
+    if (resized) {
       const transfer = new DataTransfer()
       transfer.items.add(resized)
       input.files = transfer.files
-    } catch {
-      // Not an image the browser can decode: upload the original so the server refuses it with the right message.
     }
 
     input.form.requestSubmit()
@@ -25,11 +25,16 @@ export default class extends Controller {
     const sourceY = (bitmap.height - side) / 2
 
     const canvas = document.createElement("canvas")
-    canvas.width = 256
-    canvas.height = 256
-    canvas.getContext("2d").drawImage(bitmap, sourceX, sourceY, side, side, 0, 0, 256, 256)
+    canvas.width = SIDE
+    canvas.height = SIDE
+    const context = canvas.getContext("2d")
+    context.fillStyle = "#fff"
+    context.fillRect(0, 0, SIDE, SIDE)
+    context.drawImage(bitmap, sourceX, sourceY, side, side, 0, 0, SIDE, SIDE)
 
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85))
+    if (!blob) throw new Error("JPEG encoding failed")
+
     return new File([blob], "avatar.jpg", { type: "image/jpeg" })
   }
 }

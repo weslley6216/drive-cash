@@ -10,6 +10,12 @@ export default class extends Controller {
     this.stateValue = "saving"
   }
 
+  finish(event) {
+    if (event.target !== this.idleTarget.form || event.detail.success) return
+
+    this.stateValue = "idle"
+  }
+
   stateValueChanged(state) {
     this.idleTarget.hidden = state !== "idle"
     this.savingTarget.hidden = state !== "saving"

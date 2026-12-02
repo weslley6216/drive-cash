@@ -85,6 +85,14 @@ RSpec.describe 'Profiles', type: :request do
       expect(user.phone).to eq('(21) 90000-0000')
     end
 
+    it 'renders the saving button disabled so it cannot submit the form a second time' do
+      get edit_profile_path
+
+      page = Capybara.string(response.body)
+      expect(page).to have_button(I18n.t('profiles.edit_view.saving'), disabled: true, visible: :all)
+      expect(page).to have_button(I18n.t('profiles.edit_view.save'), disabled: false)
+    end
+
     it 'returns to the idle save button on the next visit after saving' do
       patch profile_path, params: { user: { name: 'Novo Nome' } }
       follow_redirect!

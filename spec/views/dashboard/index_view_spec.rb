@@ -31,4 +31,14 @@ RSpec.describe Dashboard::IndexView, type: :component do
 
     expect(html).to match(%r{<a href="/account"[^>]*>\s*<img[^>]+w-9 h-9 text-sm font-semibold rounded-full object-cover})
   end
+
+  it 'names the header avatar link for screen readers when it only holds the photo' do
+    user.avatar.attach(io: file_fixture('avatar.png').open, filename: 'avatar.png', content_type: 'image/png')
+
+    html = view_context.render(
+      described_class.new(totals: totals, user: user, unread_count: 0, filters: filters, recent_activity: [], categories: [])
+    )
+
+    expect(html).to match(%r{<a href="/account"[^>]*aria-label="Conta"[^>]*>\s*<img})
+  end
 end

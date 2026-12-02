@@ -180,7 +180,7 @@ module Profiles
 
     def save_button
       state = @saved ? :saved : :idle
-      div(class: 'contents', data: { controller: 'save-state', action: 'submit@document->save-state#start', save_state_state_value: state }) do
+      div(class: 'contents', data: { controller: 'save-state', action: 'submit@document->save-state#start turbo:submit-end@document->save-state#finish', save_state_state_value: state }) do
         save_state_button(:idle, state) { plain t('.save') }
         save_state_button(:saving, state) do
           span(class: 'w-4 h-4 border-2 border-white/40 border-t-white rounded-full inline-block animate-spin')
@@ -194,7 +194,7 @@ module Profiles
     end
 
     def save_state_button(target, state, &block)
-      button(type: 'submit', form: 'profile-form', hidden: state != target,
+      button(type: 'submit', form: 'profile-form', hidden: state != target, disabled: target == :saving,
              class: "w-full rounded-xl py-3.5 text-sm font-bold text-white flex items-center justify-center gap-2 shadow-sm cursor-pointer #{SAVE_STATE_CLASSES[target]}",
              data:  { save_state_target: target.to_s }, &block)
     end

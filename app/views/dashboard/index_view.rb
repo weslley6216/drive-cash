@@ -87,7 +87,7 @@ module Dashboard
     end
 
     def avatar_link
-      a(href: account_path, data: { turbo_frame: '_top' }, class: 'rounded-full') do
+      a(href: account_path, aria_label: t('.account'), data: { turbo_frame: '_top' }, class: 'rounded-full') do
         render AvatarComponent.new(user: @user, size_classes: 'w-9 h-9 text-sm font-semibold')
       end
     end
