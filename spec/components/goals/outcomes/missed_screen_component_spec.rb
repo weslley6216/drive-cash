@@ -117,7 +117,7 @@ RSpec.describe Goals::Outcomes::MissedScreenComponent, type: :component do
     page_html = Capybara.string(view_context.render(described_class.new(outcome: outcome.with(adjusted_target: nil), unread_count: 0)))
 
     expect(page_html).to have_css('div.grid-cols-1 button', text: 'Manter a meta')
-    expect(page_html).to have_no_button(/Ajustar para/)
+    expect(page_html).to have_no_button(text: /Ajustar para/)
   end
 
   it 'shows only the link to the next goal when it already exists' do
