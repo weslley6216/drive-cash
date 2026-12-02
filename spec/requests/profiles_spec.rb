@@ -72,14 +72,36 @@ RSpec.describe 'Profiles', type: :request do
   describe 'PATCH /profile' do
     before { login_as(user) }
 
-    it 'updates name and phone without elevation and redirects with a success notice' do
+    it 'updates name and phone without elevation and renders the save button as saved' do
       patch profile_path, params: { user: { name: 'Novo Nome', phone: '(21) 90000-0000' } }
 
       expect(response).to redirect_to(edit_profile_path)
       follow_redirect!
-      expect(response.body).to include(I18n.t('profiles.flash.saved'))
+      page = Capybara.string(response.body)
+      expect(page).to have_button(I18n.t('profiles.edit_view.saved'))
+      expect(page).to have_no_button(I18n.t('profiles.edit_view.save'))
+      expect(page).to have_no_css('#flash [data-controller="flash"]')
       expect(user.reload.name).to eq('Novo Nome')
       expect(user.phone).to eq('(21) 90000-0000')
+    end
+
+    it 'renders the saving button disabled so it cannot submit the form a second time' do
+      get edit_profile_path
+
+      page = Capybara.string(response.body)
+      expect(page).to have_button(I18n.t('profiles.edit_view.saving'), disabled: true, visible: :all)
+      expect(page).to have_button(I18n.t('profiles.edit_view.save'), disabled: false)
+    end
+
+    it 'returns to the idle save button on the next visit after saving' do
+      patch profile_path, params: { user: { name: 'Novo Nome' } }
+      follow_redirect!
+
+      get edit_profile_path
+
+      page = Capybara.string(response.body)
+      expect(page).to have_button(I18n.t('profiles.edit_view.save'))
+      expect(page).to have_no_button(I18n.t('profiles.edit_view.saved'))
     end
 
     it 're-renders with 422 when the name is blank' do

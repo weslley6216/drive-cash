@@ -1,6 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe LayoutComponent, type: :component do
+  before { allow(Current).to receive(:user).and_return(build(:user)) }
+
   context 'without bottom_nav' do
     let(:html) { view_context.render(LayoutComponent.new(title: 'X')) { 'content' } }
 

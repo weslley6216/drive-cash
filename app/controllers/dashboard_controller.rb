@@ -6,7 +6,7 @@ class DashboardController < ApplicationController
 
     render Dashboard::IndexView.new(
       **home,
-      first_name:   current_user.first_name,
+      user:         current_user,
       unread_count: current_user.unread_notifications_count,
       filters:      @filters
     )

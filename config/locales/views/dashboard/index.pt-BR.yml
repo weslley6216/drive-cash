@@ -6,6 +6,7 @@ pt-BR:
       greeting: "Olá, %{name}"
       subtitle_period: "Veja seu desempenho de %{year}"
       new_record: "Novo lançamento"
+      account: "Conta"
       sections:
         recent_activity: "Atividade recente"
         breakdown: "Para onde foi o dinheiro"

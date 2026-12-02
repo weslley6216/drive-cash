@@ -16,5 +16,6 @@ pt-BR:
       new_password: "Nova senha"
       confirm_password: "Confirmar nova senha"
       save: "Salvar alterações"
-    flash:
-      saved: "Perfil atualizado"
+      saving: "Salvando…"
+      saved: "Salvo!"
+      change_photo: "Trocar foto"

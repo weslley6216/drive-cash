@@ -1,6 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe WeeklySummaries::ShowView, type: :component do
+  before { allow(Current).to receive(:user).and_return(build(:user)) }
+
   let(:week) { Calendars::Week.containing(Date.new(2026, 7, 6)) }
   let(:goal) do
     build_stubbed(:goal, kind: 'weekly', metric: 'profit', target_amount: 1_100,

@@ -79,7 +79,7 @@ class Account::ShowView < ApplicationView
 
   def profile_card_mobile
     link_to(helpers.edit_profile_path, class: 'bg-white rounded-2xl border border-slate-100 shadow-sm p-4 flex items-center gap-4 active:bg-slate-50') do
-      render AvatarComponent.new(name: @user.name, size_classes: 'w-14 h-14 text-xl')
+      render AvatarComponent.new(user: @user, size_classes: 'w-14 h-14 text-xl font-bold')
       div(class: 'min-w-0 flex-1') do
         div(class: 'flex items-center gap-2') do
           p(class: 'text-base font-bold text-slate-900 truncate') { @user.name }
@@ -94,7 +94,7 @@ class Account::ShowView < ApplicationView
 
   def profile_card_desktop
     div(class: 'bg-white rounded-2xl border border-slate-200 p-6 flex items-center gap-5') do
-      render AvatarComponent.new(name: @user.name, size_classes: 'w-16 h-16 text-2xl')
+      render AvatarComponent.new(user: @user, size_classes: 'w-16 h-16 text-2xl font-bold')
       div(class: 'flex-1 min-w-0') do
         div(class: 'flex items-center gap-2') do
           p(class: 'text-xl font-bold text-slate-900') { @user.name }

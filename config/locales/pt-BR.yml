@@ -7,6 +7,7 @@ pt-BR:
         email_address: "E-mail"
         password: "Senha"
         password_confirmation: "Confirmação de senha"
+        avatar: "Foto"
     errors:
       messages:
         record_invalid: 'A validação falhou: %{errors}'
@@ -18,6 +19,9 @@ pt-BR:
               domain_not_allowed: "E-mail deve ser de um provedor válido (Gmail, Hotmail, iCloud etc.)"
             password_confirmation:
               confirmation: "As senhas não são iguais."
+            avatar:
+              content_type_invalid: "deve ser JPG, PNG ou WebP"
+              too_large: "deve ter no máximo 1 MB"
         goal:
           attributes:
             period_end:

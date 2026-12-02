@@ -1,6 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe Goals::Outcomes::ShowView, type: :component do
+  before { allow(Current).to receive(:user).and_return(build(:user)) }
+
   let(:goal) do
     build_stubbed(:goal, kind: 'monthly', metric: 'profit', target_amount: 6_000,
                          period_start: Date.new(2026, 6, 1), period_end: Date.new(2026, 6, 30))

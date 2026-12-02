@@ -61,7 +61,7 @@ RSpec.describe 'Dashboard', type: :request do
       expect(response.body).to include('<div class="feed-loading-region flex-1 flex flex-col min-h-0"><div class="feed-loading-overlay">')
       expect(response.body).to include(I18n.t('sidebar_nav_component.account_hint'))
       expect(response.body).to include('w-9 h-9 rounded-full bg-white border border-slate-200 shadow-sm')
-      expect(response.body).to include('w-9 h-9 rounded-full bg-blue-600 text-white')
+      expect(response.body).to include('w-9 h-9 text-sm font-semibold rounded-full bg-blue-600 text-white')
     end
 
     it 'renders the prototype header: brand eyebrow on phones, white topbar on desktops' do
@@ -70,7 +70,7 @@ RSpec.describe 'Dashboard', type: :request do
       expect(response.body).to include(%(<p class="text-xs font-medium text-slate-500 uppercase tracking-wider">#{I18n.t('dashboard.index_view.eyebrow')}</p>))
       expect(response.body).to include('<header class="hidden lg:flex -mx-8 bg-white border-b border-slate-200 px-8 py-4 items-center justify-between gap-6">')
       expect(response.body).to include(%(<p class="text-sm text-slate-500 mt-0.5">#{I18n.t('dashboard.index_view.subtitle_period', year: 2025)}</p>))
-      expect(response.body.scan('w-9 h-9 rounded-full bg-blue-600 text-white').size).to eq(1)
+      expect(response.body.scan('w-9 h-9 text-sm font-semibold rounded-full bg-blue-600 text-white').size).to eq(1)
     end
 
     it 'hides the period filter on the first use, before any record exists' do
@@ -338,7 +338,7 @@ RSpec.describe 'Dashboard', type: :request do
       end
     end
 
-    it 'loads the home of a selected month within ten queries' do
+    it 'loads the home of a selected month within eleven queries' do
       travel_to Time.zone.local(2026, 3, 15, 10, 0)
       create(:earning, user: current_user, date: Date.new(2026, 3, 15), amount: 500)
       create(:expense, user: current_user, date: Date.new(2026, 3, 10), amount: 120, category: 'fuel', paid: true)
@@ -347,7 +347,7 @@ RSpec.describe 'Dashboard', type: :request do
 
       queries = count_queries { get root_path, params: { year: 2026, month: 3 } }
 
-      expect(queries).to be <= 10
+      expect(queries).to be <= 11
       expect(response.body.squish).to include('380,00')
     end
   end

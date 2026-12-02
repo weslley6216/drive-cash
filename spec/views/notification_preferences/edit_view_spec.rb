@@ -1,6 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe NotificationPreferences::EditView, type: :component do
+  before { allow(Current).to receive(:user).and_return(build(:user)) }
+
   let(:rows) { Notifications::PreferenceRows.call(Notifications::Preferences.new) }
 
   it 'lists the five kinds in registry order' do
