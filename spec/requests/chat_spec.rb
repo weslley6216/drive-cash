@@ -746,6 +746,87 @@ RSpec.describe 'Chats', type: :request do
     end
   end
 
+  describe 'Caju monthly limit' do
+    let(:parser_mock) { instance_double(Ai::ParserService) }
+
+    before do
+      allow(Ai::ParserService).to receive(:new).and_return(parser_mock)
+      allow(parser_mock).to receive(:call).and_return({ type: :text, content: 'Anotado' })
+    end
+
+    it 'counts a message answered by the LLM for a free user' do
+      post chat_message_path, params: { message: 'abasteci 80' }, as: :turbo_stream
+
+      expect(current_user.caju_usages.sum(:messages_count)).to eq(1)
+    end
+
+    it 'does not count a message whose answer is an LLM error' do
+      allow(parser_mock).to receive(:call).and_return({ type: :text, content: I18n.t('chat.errors.rate_limit'), failed: true })
+
+      post chat_message_path, params: { message: 'abasteci 80' }, as: :turbo_stream
+
+      expect(current_user.caju_usages.sum(:messages_count)).to eq(0)
+    end
+
+    it 'counts each message but not its confirmation, cancellation or the conversation clearing' do
+      allow(parser_mock).to receive(:call).and_return({
+        type:    :preview,
+        action:  'create_expense',
+        summary: 'Despesa de R$ 45,00 em 22/04/2026',
+        params:  { 'amount' => 45, 'category' => 'fuel', 'date' => '2026-04-22' }
+      })
+      post chat_message_path, params: { message: 'registra pra mim' }, as: :turbo_stream
+      post chat_confirm_path,
+           params: { record_action: 'create_expense', record: { amount: 45, category: 'fuel', date: '2026-04-22' },
+                     confirm_nonce: response.body[/name="confirm_nonce" value="([^"]+)"/, 1] }, as: :turbo_stream
+      post chat_message_path, params: { message: 'registra de novo' }, as: :turbo_stream
+      post chat_cancel_preview_path, params: { confirm_nonce: response.body[/name="confirm_nonce" value="([^"]+)"/, 1] }, as: :turbo_stream
+
+      delete chat_clear_path
+
+      expect(current_user.caju_usages.sum(:messages_count)).to eq(2)
+    end
+
+    context 'when the free user already used the whole month' do
+      before { create(:caju_usage, user: current_user, messages_count: CajuUsage::MONTHLY_LIMIT) }
+
+      it 'answers with the limit bubble linking to the plan without calling the LLM' do
+        post chat_message_path, params: { message: 'abasteci 80' }, as: :turbo_stream
+
+        expect(response.body).to include(I18n.t('chat.limit.reached', limit: CajuUsage::MONTHLY_LIMIT))
+        expect(response.body).to include('href="/plan"')
+        expect(Ai::ParserService).not_to have_received(:new)
+      end
+
+      it 'keeps the count at the monthly limit' do
+        post chat_message_path, params: { message: 'abasteci 80' }, as: :turbo_stream
+
+        expect(current_user.caju_usages.sum(:messages_count)).to eq(CajuUsage::MONTHLY_LIMIT)
+      end
+
+      it 'keeps the blocked message out of the conversation history' do
+        post chat_message_path, params: { message: 'paguei 30 de pedágio' }, as: :turbo_stream
+
+        get chat_root_path
+
+        expect(response.body).not_to include('paguei 30 de pedágio')
+      end
+    end
+
+    context 'when the user is PRO with a full month recorded' do
+      let(:current_user) { create(:user, :pro) }
+
+      before { create(:caju_usage, user: current_user, messages_count: CajuUsage::MONTHLY_LIMIT) }
+
+      it 'answers through the LLM without counting' do
+        post chat_message_path, params: { message: 'abasteci 80' }, as: :turbo_stream
+
+        expect(response.body).to include('Anotado')
+        expect(current_user.caju_usages.sum(:messages_count)).to eq(CajuUsage::MONTHLY_LIMIT)
+      end
+    end
+  end
+
   describe 'global loading overlay suppression' do
     it 'marks the message form so the global overlay is skipped on submit' do
       get chat_root_path

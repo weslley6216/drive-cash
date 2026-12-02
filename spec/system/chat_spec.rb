@@ -152,6 +152,22 @@ RSpec.describe 'Chat', type: :system, js: true do
     expect(page).to have_css('#chat_messages .rounded-xl.bg-slate-50', text: 'Qui, 12/11')
   end
 
+  it 'answers the message past the monthly limit with a bubble that leads to the plan on a phone' do
+    create(:caju_usage, user: current_user, messages_count: CajuUsage::MONTHLY_LIMIT)
+    visit chat_root_path
+
+    fill_in 'message', with: 'abasteci 80'
+    find('button[type="submit"]').click
+
+    expect(page).to have_text(I18n.t('chat.limit.reached', limit: CajuUsage::MONTHLY_LIMIT))
+    expect(page).to have_field('message', readonly: false)
+    expect(page).to fit_the_phone_width
+
+    click_link I18n.t('chat.limit.cta')
+
+    expect(page).to have_current_path(plan_path)
+  end
+
   it 'lists each summary figure on a single line with its icon inside the card on a phone' do
     parser = instance_double(Ai::ParserService)
     allow(Ai::ParserService).to receive(:new).and_return(parser)

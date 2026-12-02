@@ -1,5 +1,6 @@
 class ChatController < ApplicationController
   include ChatSession
+  include CajuMonthlyLimit
 
   def index
     render Chat::IndexView.new(messages: chat_history)
@@ -8,10 +9,12 @@ class ChatController < ApplicationController
   def message
     user_text = params[:message].to_s.strip
     return head :bad_request if user_text.blank?
+    return respond_with_caju_limit if caju_limit_reached?
 
     add_to_history(Chat::Message.from_user(user_text, voice: params[:voice].present?))
 
     result = Ai::ParserService.new(messages: chat_history, today: Date.current, user: current_user).call
+    count_caju_message(result)
     result = start_preview_queue(result)
     add_to_history(Chat::Message.from_result(result, fallback_content: t('chat.history.preview_sent')))
 

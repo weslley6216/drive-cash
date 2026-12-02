@@ -31,6 +31,9 @@ pt-BR:
       btn_cancel: "Cancelar"
       not_understood: "Não entendi. Pode repetir?"
       fallback: "Não entendi a ação solicitada. Pode tentar de novo?"
+    limit:
+      reached: "Você usou as %{limit} mensagens do Caju deste mês. Elas voltam dia 1º — ou assine o PRO pra usar sem limite."
+      cta: "Conhecer o PRO"
     errors:
       rate_limit: "O assistente está com alta demanda no momento. Aguarde uns instantes e tente novamente. ⏳"
       quota_exhausted: "O assistente atingiu o limite de uso de hoje. Tente de novo mais tarde ou registre pelos formulários. 📅"
