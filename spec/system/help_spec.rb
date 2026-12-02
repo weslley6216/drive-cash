@@ -41,6 +41,54 @@ RSpec.describe 'Help', type: :system, js: true do
     expect(page).to fit_the_phone_width
   end
 
+  it 'narrows the FAQ to the matching question as the driver types and brings every question back when the term is erased' do
+    faqs = I18n.t('help.show_view.faqs')
+    visit help_path
+
+    fill_in placeholder: I18n.t('help.show_view.search_placeholder'), with: 'tanque'
+
+    expect(page).to have_button(faqs.last[:question])
+    expect(page).to have_no_button(faqs.first[:question])
+    expect(page).to fit_the_phone_width
+
+    fill_in placeholder: I18n.t('help.show_view.search_placeholder'), with: ''
+
+    expect(page).to have_button(faqs.first[:question])
+    expect(page).to have_button(faqs.last[:question])
+  end
+
+  it 'matches the answer text ignoring case and accents and draws dividers only between visible questions' do
+    faqs = I18n.t('help.show_view.faqs')
+    visit help_path
+    second_item = find_button(faqs.second[:question]).find(:xpath, '..')
+    divider_before_filter = second_item.evaluate_script('getComputedStyle(this).borderTopWidth')
+
+    fill_in placeholder: I18n.t('help.show_view.search_placeholder'), with: 'ODOMETRO'
+
+    expect(divider_before_filter).to eq('1px')
+    expect(page).to have_button(faqs.second[:question])
+    expect(page).to have_no_button(faqs.first[:question])
+    expect(second_item.evaluate_script('getComputedStyle(this).borderTopWidth')).to eq('0px')
+    expect(second_item.evaluate_script('getComputedStyle(this).borderBottomWidth')).to eq('0px')
+  end
+
+  it 'tells the driver no question matched and points to the contact section until the term is erased' do
+    faqs = I18n.t('help.show_view.faqs')
+    visit help_path
+
+    fill_in placeholder: I18n.t('help.show_view.search_placeholder'), with: 'pix'
+
+    expect(page).to have_text('Nenhuma dúvida encontrada para “pix”.')
+    expect(page).to have_text(I18n.t('help.show_view.search_empty_hint'))
+    expect(page).to have_no_button(faqs.first[:question])
+    expect(page).to fit_the_phone_width
+
+    fill_in placeholder: I18n.t('help.show_view.search_placeholder'), with: ''
+
+    expect(page).to have_no_text('Nenhuma dúvida encontrada')
+    expect(page).to have_button(faqs.first[:question])
+  end
+
   it 'heads the desktop screen with the help center topbar ending in the bell without actions' do
     create(:notification, user: current_user)
     emulate_desktop_screen
