@@ -1,11 +1,8 @@
 module History
   class TableComponent < ApplicationComponent
+    include StatusTonePalette
+
     COLUMNS = %i[date type description status].freeze
-    STATUS_TONES = {
-      earning: 'text-emerald-700 bg-emerald-50 border-emerald-200',
-      paid:    'text-emerald-700 bg-emerald-50 border-emerald-200',
-      pending: 'text-amber-700 bg-amber-100 border-amber-200'
-    }.freeze
     HIGHLIGHT_OUTLINE = 'outline outline-2 -outline-offset-2 outline-amber-400'.freeze
 
     def initialize(groups:, context:)
@@ -82,7 +79,7 @@ module History
     end
 
     def status_pill(entry)
-      span(class: "inline-flex items-center text-[10px] leading-5 font-bold uppercase tracking-wide border rounded-full px-2 py-0.5 #{STATUS_TONES.fetch(entry.status_key)}") do
+      span(class: "inline-flex items-center text-[10px] leading-5 font-bold uppercase tracking-wide border rounded-full px-2 py-0.5 #{status_tone(entry.status_key)}") do
         t("history.index.status.#{entry.status_key}")
       end
     end

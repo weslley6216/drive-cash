@@ -1,10 +1,6 @@
 module Records
   class DetailBodyComponent < ApplicationComponent
-    STATUS_TONES = {
-      paid:     'text-emerald-700 bg-emerald-50 border-emerald-200',
-      received: 'text-emerald-700 bg-emerald-50 border-emerald-200',
-      pending:  'text-amber-700 bg-amber-100 border-amber-200'
-    }.freeze
+    include StatusTonePalette
 
     def initialize(detail:)
       @detail = detail
@@ -32,7 +28,7 @@ module Records
     end
 
     def status_pill
-      span(class: "text-[10px] font-bold uppercase tracking-wide rounded-full px-2 py-0.5 border #{STATUS_TONES.fetch(@detail.status_key)}") do
+      span(class: "text-[10px] font-bold uppercase tracking-wide rounded-full px-2 py-0.5 border #{status_tone(@detail.status_key)}") do
         t("records.show_view.status.#{@detail.status_key}")
       end
     end
