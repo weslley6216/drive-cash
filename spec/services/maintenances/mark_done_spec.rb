@@ -88,5 +88,17 @@ RSpec.describe Maintenances::MarkDone do
       expect(result.previous_km).to eq({})
       expect(maintenance.reload.last_done_km).to eq(155_600)
     end
+
+    it 'returns failure instead of raising when a legacy maintenance still has no name' do
+      vehicle = create(:vehicle, odometer_km: 160_928)
+      maintenance = create(:maintenance, vehicle: vehicle, last_done_km: 155_600)
+      maintenance.update_column(:name, nil)
+      request = Maintenances::MarkDoneRequest.new(maintenance: maintenance, done_km: 160_928, companion_ids: [])
+
+      result = described_class.call(request: request)
+
+      expect(result.success?).to be false
+      expect(maintenance.reload.last_done_km).to eq(155_600)
+    end
   end
 end
