@@ -23,7 +23,7 @@ module Notifications
           data:  {
             'maintenance_id' => maintenance.id,
             'status'         => status.to_s,
-            'category'       => maintenance.category,
+            'name'           => maintenance.name,
             'km_until'       => maintenance.km_until,
             'interval_km'    => maintenance.interval_km
           },

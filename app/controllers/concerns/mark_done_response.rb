@@ -6,11 +6,11 @@ module MarkDoneResponse
   def respond_with_mark_done(result)
     if result.success?
       flash[:undo] = {
-        'category' => @maintenance.category,
-        'km'       => result.request.done_km,
-        'count'    => result.previous_km.size,
-        'path'     => maintenance_mark_done_path(@maintenance),
-        'restore'  => result.previous_km
+        'name'    => @maintenance.name,
+        'km'      => result.request.done_km,
+        'count'   => result.previous_km.size,
+        'path'    => maintenance_mark_done_path(@maintenance),
+        'restore' => result.previous_km
       }
       respond_with_modal_refresh(html_redirect: vehicle_path)
     else

@@ -4,19 +4,30 @@ RSpec.describe Vehicles::MaintenanceRowComponent, type: :component do
   describe '#view_template' do
     it 'renders an on-track item with catalog label and remaining km' do
       vehicle = create(:vehicle, odometer_km: 160_000)
-      create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 158_000, interval_km: 5_000)
+      create(:maintenance, vehicle: vehicle, name: 'Troca de óleo', last_done_km: 158_000, interval_km: 5_000)
       row = Vehicles::MaintenanceService.new(user: vehicle.user).call[:maintenances].first
 
       html = view_context.render(described_class.new(row: row))
 
-      expect(html).to include(I18n.t('vehicle.maintenances.catalog.oil_change'))
+      expect(html).to include('Troca de óleo')
       expect(html).to include(I18n.t('vehicle.maintenances.status.ok'))
       expect(html).to include('faltam')
     end
 
+    it 'renders the typed name and the icon of its kind' do
+      vehicle = create(:vehicle, odometer_km: 168_768)
+      create(:maintenance, vehicle: vehicle, name: 'Troca de pneus', kind: 'tires', last_done_km: 158_310, interval_km: 50_000)
+      row = Vehicles::MaintenanceService.new(user: vehicle.user).call[:maintenances].first
+
+      html = view_context.render(described_class.new(row: row))
+
+      expect(html).to include('Troca de pneus')
+      expect(html).to include(view_context.render(PhlexIcons::Lucide::Disc.new(class: 'w-[18px] h-[18px]')))
+    end
+
     it 'renders an overdue item with the overdue copy and red color' do
       vehicle = create(:vehicle, odometer_km: 165_000)
-      create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 158_000, interval_km: 5_000)
+      create(:maintenance, vehicle: vehicle, name: 'Troca de óleo', last_done_km: 158_000, interval_km: 5_000)
       row = Vehicles::MaintenanceService.new(user: vehicle.user).call[:maintenances].first
 
       html = view_context.render(described_class.new(row: row))
@@ -28,7 +39,7 @@ RSpec.describe Vehicles::MaintenanceRowComponent, type: :component do
 
     it 'renders the mark done link for a soon item' do
       vehicle = create(:vehicle, odometer_km: 160_000)
-      create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 155_500, interval_km: 5_000)
+      create(:maintenance, vehicle: vehicle, name: 'Troca de óleo', last_done_km: 155_500, interval_km: 5_000)
       row = Vehicles::MaintenanceService.new(user: vehicle.user).call[:maintenances].first
 
       html = view_context.render(described_class.new(row: row))
@@ -39,7 +50,7 @@ RSpec.describe Vehicles::MaintenanceRowComponent, type: :component do
 
     it 'renders the mark done link for an overdue item' do
       vehicle = create(:vehicle, odometer_km: 165_000)
-      create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 158_000, interval_km: 5_000)
+      create(:maintenance, vehicle: vehicle, name: 'Troca de óleo', last_done_km: 158_000, interval_km: 5_000)
       row = Vehicles::MaintenanceService.new(user: vehicle.user).call[:maintenances].first
 
       html = view_context.render(described_class.new(row: row))
@@ -49,7 +60,7 @@ RSpec.describe Vehicles::MaintenanceRowComponent, type: :component do
 
     it 'omits the mark done link for an ok item' do
       vehicle = create(:vehicle, odometer_km: 160_000)
-      create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 159_000, interval_km: 5_000)
+      create(:maintenance, vehicle: vehicle, name: 'Troca de óleo', last_done_km: 159_000, interval_km: 5_000)
       row = Vehicles::MaintenanceService.new(user: vehicle.user).call[:maintenances].first
 
       html = view_context.render(described_class.new(row: row))
@@ -59,7 +70,7 @@ RSpec.describe Vehicles::MaintenanceRowComponent, type: :component do
 
     it 'renders the edit link on every row' do
       vehicle = create(:vehicle, odometer_km: 160_000)
-      create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 159_000, interval_km: 5_000)
+      create(:maintenance, vehicle: vehicle, name: 'Troca de óleo', last_done_km: 159_000, interval_km: 5_000)
       row = Vehicles::MaintenanceService.new(user: vehicle.user).call[:maintenances].first
 
       html = view_context.render(described_class.new(row: row))
@@ -70,7 +81,7 @@ RSpec.describe Vehicles::MaintenanceRowComponent, type: :component do
 
     it 'appends the estimated cost to the meta line' do
       vehicle = create(:vehicle, odometer_km: 160_000)
-      create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 158_000, interval_km: 5_000, estimated_cost: 280)
+      create(:maintenance, vehicle: vehicle, name: 'Troca de óleo', last_done_km: 158_000, interval_km: 5_000, estimated_cost: 280)
       row = Vehicles::MaintenanceService.new(user: vehicle.user).call[:maintenances].first
 
       html = view_context.render(described_class.new(row: row))
@@ -80,7 +91,7 @@ RSpec.describe Vehicles::MaintenanceRowComponent, type: :component do
 
     it 'omits the estimated cost when the maintenance has none' do
       vehicle = create(:vehicle, odometer_km: 160_000)
-      create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 158_000, interval_km: 5_000, estimated_cost: nil)
+      create(:maintenance, vehicle: vehicle, name: 'Troca de óleo', last_done_km: 158_000, interval_km: 5_000, estimated_cost: nil)
       row = Vehicles::MaintenanceService.new(user: vehicle.user).call[:maintenances].first
 
       html = view_context.render(described_class.new(row: row))
@@ -92,7 +103,7 @@ RSpec.describe Vehicles::MaintenanceRowComponent, type: :component do
     context 'with the desktop variant' do
       it 'renders the 44px icon inside a px-5 py-4 row' do
         vehicle = create(:vehicle, odometer_km: 160_000)
-        create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 159_000, interval_km: 5_000)
+        create(:maintenance, vehicle: vehicle, name: 'Troca de óleo', last_done_km: 159_000, interval_km: 5_000)
         row = Vehicles::MaintenanceService.new(user: vehicle.user).call[:maintenances].first
 
         page = Capybara.string(view_context.render(described_class.new(row: row, variant: :desktop)))
@@ -103,7 +114,7 @@ RSpec.describe Vehicles::MaintenanceRowComponent, type: :component do
 
       it 'keeps a single edit link wrapping the icon and the name' do
         vehicle = create(:vehicle, odometer_km: 160_000)
-        create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 159_000, interval_km: 5_000)
+        create(:maintenance, vehicle: vehicle, name: 'Troca de óleo', last_done_km: 159_000, interval_km: 5_000)
         row = Vehicles::MaintenanceService.new(user: vehicle.user).call[:maintenances].first
         edit_path = Rails.application.routes.url_helpers.edit_maintenance_path(row.maintenance)
 
@@ -111,13 +122,13 @@ RSpec.describe Vehicles::MaintenanceRowComponent, type: :component do
 
         expect(page).to have_css("a[href='#{edit_path}']", count: 1)
         expect(page).to have_css("a[href='#{edit_path}'][data-turbo-frame='modal'][aria-label='#{I18n.t('vehicle.maintenances.edit')}']",
-                                 text: I18n.t('vehicle.maintenances.catalog.oil_change'))
+                                 text: 'Troca de óleo')
         expect(page).to have_css("a[href='#{edit_path}'] div.w-11.h-11")
       end
 
       it 'renders Marcar feita for an ok item' do
         vehicle = create(:vehicle, odometer_km: 160_000)
-        create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 159_000, interval_km: 5_000)
+        create(:maintenance, vehicle: vehicle, name: 'Troca de óleo', last_done_km: 159_000, interval_km: 5_000)
         row = Vehicles::MaintenanceService.new(user: vehicle.user).call[:maintenances].first
         mark_done_path = Rails.application.routes.url_helpers.new_maintenance_mark_done_path(row.maintenance)
 
@@ -129,7 +140,7 @@ RSpec.describe Vehicles::MaintenanceRowComponent, type: :component do
 
       it 'renders the progress bar inside the info block' do
         vehicle = create(:vehicle, odometer_km: 160_000)
-        create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 159_000, interval_km: 5_000)
+        create(:maintenance, vehicle: vehicle, name: 'Troca de óleo', last_done_km: 159_000, interval_km: 5_000)
         row = Vehicles::MaintenanceService.new(user: vehicle.user).call[:maintenances].first
 
         page = Capybara.string(view_context.render(described_class.new(row: row, variant: :desktop)))
@@ -139,7 +150,7 @@ RSpec.describe Vehicles::MaintenanceRowComponent, type: :component do
 
       it 'shows the target km after the overdue copy' do
         vehicle = create(:vehicle, odometer_km: 165_000)
-        create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 158_000, interval_km: 5_000)
+        create(:maintenance, vehicle: vehicle, name: 'Troca de óleo', last_done_km: 158_000, interval_km: 5_000)
         row = Vehicles::MaintenanceService.new(user: vehicle.user).call[:maintenances].first
 
         page = Capybara.string(view_context.render(described_class.new(row: row, variant: :desktop)))
@@ -149,7 +160,7 @@ RSpec.describe Vehicles::MaintenanceRowComponent, type: :component do
 
       it 'shows the desktop estimated cost copy' do
         vehicle = create(:vehicle, odometer_km: 160_000)
-        create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 159_000, interval_km: 5_000, estimated_cost: 280)
+        create(:maintenance, vehicle: vehicle, name: 'Troca de óleo', last_done_km: 159_000, interval_km: 5_000, estimated_cost: 280)
         row = Vehicles::MaintenanceService.new(user: vehicle.user).call[:maintenances].first
 
         page = Capybara.string(view_context.render(described_class.new(row: row, variant: :desktop)))

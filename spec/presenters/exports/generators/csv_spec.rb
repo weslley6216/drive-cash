@@ -67,5 +67,19 @@ RSpec.describe Exports::Generators::Csv do
       expect(body).to include("'=SUM(A1:A10)")
       expect(body).to include("'+cmd")
     end
+
+    it 'writes maintenance rows with the free name' do
+      payload = Exports::Builder::Payload.new(
+        earnings:     [],
+        expenses:     [],
+        refuelings:   [],
+        maintenances: [{ name: 'Troca de pneus', interval_km: 50_000, last_done_km: 158_310, estimated_cost: nil }],
+        totals:       { earnings: 0, expenses: 0, profit: 0, count: 1 }
+      )
+
+      csv = described_class.call(payload: payload).io.string
+
+      expect(csv).to include("name,interval_km,last_done_km,estimated_cost\nTroca de pneus,50000,158310")
+    end
   end
 end

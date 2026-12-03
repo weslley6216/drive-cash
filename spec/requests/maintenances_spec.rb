@@ -17,19 +17,18 @@ RSpec.describe 'Maintenances', type: :request do
       expect(response.body).to include(I18n.t('maintenances.form.title_new'))
     end
 
-    it 'omits categories already used on the vehicle' do
-      create(:maintenance, vehicle: vehicle, category: 'oil_change')
-
+    it 'offers every suggestion with its name, kind and interval' do
       get new_maintenance_path
 
-      expect(response.body).not_to include('value="oil_change"')
-      expect(response.body).to include('value="air_filter"')
+      expect(response.body).to include('data-maintenance-suggestion-name-param="Troca de pneus"')
+      expect(response.body).to include('data-maintenance-suggestion-kind-param="tires"')
+      expect(response.body).to include('data-maintenance-suggestion-interval-param="50000"')
     end
   end
 
   describe 'POST /maintenances' do
     let(:valid_params) do
-      { maintenance: { category: 'oil_change', last_done_km: 158_318, interval_km: 5_000, estimated_cost: '280.00' } }
+      { maintenance: { name: 'Troca de pneus', kind: 'tires', last_done_km: 158_310, interval_km: 50_000, estimated_cost: '1600.00' } }
     end
 
     it 'creates a maintenance and responds with modal clear and turbo_stream refresh' do
@@ -40,28 +39,28 @@ RSpec.describe 'Maintenances', type: :request do
       expect(response.body).to include('action="update"').and include('action="refresh"')
     end
 
-    it 'fills interval and cost from the catalog when left blank' do
-      post maintenances_path, params: { maintenance: { category: 'timing_belt', last_done_km: 110_000 } }, as: :turbo_stream
+    it 'stores the free name and the kind' do
+      post maintenances_path, params: valid_params, as: :turbo_stream
 
-      maintenance = Maintenance.last
-      expect(maintenance.interval_km).to eq(60_000)
-      expect(maintenance.estimated_cost).to eq(900)
+      maintenance = vehicle.maintenances.last
+      expect([maintenance.name, maintenance.kind, maintenance.interval_km]).to eq(['Troca de pneus', 'tires', 50_000])
+    end
+
+    it 'rejects a name already used on the vehicle ignoring case and accents' do
+      create(:maintenance, vehicle: vehicle, name: 'Troca de óleo')
+
+      post maintenances_path, params: { maintenance: valid_params[:maintenance].merge(name: 'TROCA DE OLEO', kind: 'engine') }, as: :turbo_stream
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include(I18n.t('activerecord.errors.models.maintenance.attributes.name_key.taken'))
+      expect(vehicle.maintenances.count).to eq(1)
     end
 
     it 'rerenders form on invalid params' do
-      post maintenances_path, params: { maintenance: { category: 'oil_change', last_done_km: '' } }, as: :turbo_stream
+      post maintenances_path, params: { maintenance: { name: 'Troca de pneus', kind: 'tires', last_done_km: '' } }, as: :turbo_stream
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include(I18n.t('maintenances.form.title_new'))
-    end
-
-    it 'rejects a duplicate category for the same vehicle' do
-      create(:maintenance, vehicle: vehicle, category: 'oil_change')
-
-      post maintenances_path, params: valid_params, as: :turbo_stream
-
-      expect(response).to have_http_status(:unprocessable_content)
-      expect(vehicle.maintenances.where(category: 'oil_change').count).to eq(1)
     end
   end
 
@@ -75,10 +74,11 @@ RSpec.describe 'Maintenances', type: :request do
       expect(response.body).to include(I18n.t('maintenances.form.title_edit'))
     end
 
-    it 'hides the category select and offers removal' do
+    it 'shows the name without suggestions and offers removal' do
       get edit_maintenance_path(maintenance)
 
-      expect(response.body).not_to include('name="maintenance[category]"')
+      expect(response.body).to include("value=\"#{maintenance.name}\"")
+      expect(response.body).not_to include(I18n.t('maintenances.form.suggestions'))
       expect(response.body).to include(I18n.t('maintenances.form.remove'))
     end
   end
@@ -91,6 +91,12 @@ RSpec.describe 'Maintenances', type: :request do
 
       expect(maintenance.reload.interval_km).to eq(8_000)
       expect(response.body).to include('action="refresh"')
+    end
+
+    it 'renames the maintenance and changes its kind' do
+      patch maintenance_path(maintenance), params: { maintenance: { name: 'Óleo 5W30', kind: 'other' } }, as: :turbo_stream
+
+      expect(maintenance.reload.slice(:name, :kind)).to eq('name' => 'Óleo 5W30', 'kind' => 'other')
     end
 
     it 'rerenders the form on invalid update' do

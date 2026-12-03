@@ -4,7 +4,7 @@ RSpec.describe Maintenances::MarkDoneFormView, type: :component do
   describe '#view_template' do
     it 'renders title and subtitle from the maintenance' do
       vehicle = create(:vehicle, odometer_km: 160_928)
-      maintenance = create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 155_600, interval_km: 5_000)
+      maintenance = create(:maintenance, vehicle: vehicle, name: 'Troca de óleo', last_done_km: 155_600, interval_km: 5_000)
       request = Maintenances::MarkDoneRequest.new(maintenance: maintenance)
 
       html = view_context.render(described_class.new(request: request))
@@ -16,7 +16,7 @@ RSpec.describe Maintenances::MarkDoneFormView, type: :component do
 
     it 'prefills done_km with the odometer' do
       vehicle = create(:vehicle, odometer_km: 160_928)
-      maintenance = create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 155_600)
+      maintenance = create(:maintenance, vehicle: vehicle, name: 'Troca de óleo', last_done_km: 155_600)
       request = Maintenances::MarkDoneRequest.new(maintenance: maintenance)
 
       html = view_context.render(described_class.new(request: request))
@@ -24,22 +24,23 @@ RSpec.describe Maintenances::MarkDoneFormView, type: :component do
       expect(html).to include('value="160928"')
     end
 
-    it 'lists only existing companions with the first checked' do
+    it 'lists every other maintenance of the vehicle with none checked' do
       vehicle = create(:vehicle, odometer_km: 160_928)
-      maintenance = create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 155_600)
-      create(:maintenance, vehicle: vehicle, category: 'oil_filter', last_done_km: 150_800)
+      maintenance = create(:maintenance, vehicle: vehicle, name: 'Troca de óleo', last_done_km: 155_600)
+      create(:maintenance, vehicle: vehicle, name: 'Filtro de ar', kind: 'filters', last_done_km: 150_800)
+      create(:maintenance, vehicle: vehicle, name: 'Troca de pneus', kind: 'tires', last_done_km: 120_000)
       request = Maintenances::MarkDoneRequest.new(maintenance: maintenance)
 
-      html = view_context.render(described_class.new(request: request))
+      page = Capybara.string(view_context.render(described_class.new(request: request)))
 
-      expect(html).to include(I18n.t('vehicle.maintenances.catalog.oil_filter'))
-      expect(html).not_to include(I18n.t('vehicle.maintenances.catalog.air_filter'))
-      expect(html).to match(/type="checkbox"[^>]*checked/)
+      expect(page).to have_field('Filtro de ar', type: 'checkbox', checked: false)
+      expect(page).to have_field('Troca de pneus', type: 'checkbox', checked: false)
+      expect(page).to have_text(I18n.t('maintenances.mark_done.companions_hint'))
     end
 
-    it 'omits the companions block for items without companions' do
+    it 'omits the companions block when the vehicle has a single maintenance' do
       vehicle = create(:vehicle, odometer_km: 160_928)
-      maintenance = create(:maintenance, vehicle: vehicle, category: 'tire_rotation', last_done_km: 150_000)
+      maintenance = create(:maintenance, vehicle: vehicle, name: 'Rodízio de pneus', kind: 'tires', last_done_km: 150_000)
       request = Maintenances::MarkDoneRequest.new(maintenance: maintenance)
 
       html = view_context.render(described_class.new(request: request))
@@ -49,7 +50,7 @@ RSpec.describe Maintenances::MarkDoneFormView, type: :component do
 
     it 'renders the server error inline' do
       vehicle = create(:vehicle, odometer_km: 160_928)
-      maintenance = create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 155_600)
+      maintenance = create(:maintenance, vehicle: vehicle, name: 'Troca de óleo', last_done_km: 155_600)
       request = Maintenances::MarkDoneRequest.new(maintenance: maintenance, done_km: 154_900, companion_ids: [])
       request.valid?
 
@@ -60,7 +61,7 @@ RSpec.describe Maintenances::MarkDoneFormView, type: :component do
 
     it 'exposes km rules to the Stimulus controller' do
       vehicle = create(:vehicle, odometer_km: 160_928)
-      maintenance = create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 155_600)
+      maintenance = create(:maintenance, vehicle: vehicle, name: 'Troca de óleo', last_done_km: 155_600)
       request = Maintenances::MarkDoneRequest.new(maintenance: maintenance)
 
       html = view_context.render(described_class.new(request: request))

@@ -4,6 +4,8 @@ module Ai
 
     PROMPT_PATH = Rails.root.join('app', 'services', 'ai', 'prompts', 'financial_assistant.txt').freeze
 
+    NO_MAINTENANCES = 'nenhuma cadastrada'.freeze
+
     def initialize(messages:, today: Date.current, client: Llm::Client, user: nil)
       @messages = messages
       @today = today
@@ -151,7 +153,11 @@ module Ai
 
     def system_prompt
       today_str = "#{@today.strftime('%d/%m/%Y')} (#{@today.strftime('%Y-%m-%d')})"
-      File.read(PROMPT_PATH).gsub('%{today}', today_str)
+      File.read(PROMPT_PATH).gsub('%{today}', today_str).gsub('%{maintenances}', maintenances_list)
+    end
+
+    def maintenances_list
+      @user&.vehicle&.maintenances&.order(:name)&.pluck(:name)&.join(', ').presence || NO_MAINTENANCES
     end
   end
 end

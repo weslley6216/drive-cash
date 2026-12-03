@@ -345,7 +345,7 @@ pt-BR:
       title: "Próximas manutenções"
       by_km: "por km rodado"
       by_km_desktop: "previsão por km rodado"
-      add_from_catalog: "Adicionar do catálogo"
+      add: "Adicionar manutenção"
       hidden_ok:
         one: "· %{count} em dia oculto"
         other: "· %{count} em dia ocultos"
@@ -363,15 +363,6 @@ pt-BR:
         ok: "Em dia"
         soon: "Em breve"
         overdue: "Vencida"
-      catalog:
-        oil_change: "Troca de óleo"
-        oil_filter: "Filtro de óleo"
-        air_filter: "Filtro de ar"
-        fuel_filter: "Filtro de combustível"
-        tire_rotation: "Rodízio de pneus"
-        brake_pads: "Pastilhas de freio"
-        spark_plugs: "Velas"
-        timing_belt: "Correia dentada"
     moves:
       title: "Movimentação do tanque"
       view_all: "Ver tudo →"
@@ -443,16 +434,38 @@ pt-BR:
       created: "Veículo cadastrado com sucesso."
       updated: "Veículo atualizado."
   maintenances:
+    suggestions:
+      oil_change: "Troca de óleo"
+      air_filter: "Filtro de ar"
+      oil_filter: "Filtro de óleo"
+      tire_rotation: "Rodízio de pneus"
+      tire_change: "Troca de pneus"
+      brake_pads: "Pastilhas de freio"
+      spark_plugs: "Velas"
+      timing_belt: "Correia dentada"
+    kinds:
+      engine: "Motor"
+      filters: "Filtros"
+      tires: "Pneus"
+      brakes: "Freios"
+      electrical: "Elétrica"
+      other: "Outros"
     form:
       title_new: "Nova manutenção"
       title_edit: "Editar manutenção"
+      desktop_subtitle: "%{vehicle} · odômetro %{km} km"
+      suggestions: "Sugestões"
+      kind: "Tipo"
       labels:
-        category: "Item"
-        last_done_km: "Última vez feita aos (km)"
-        interval_km: "Intervalo (km)"
+        name: "Nome"
+        last_done_km: "Última vez feita aos"
+        interval_km: "Intervalo"
         estimated_cost: "Custo estimado"
+      placeholders:
+        name: "Ex.: Troca de pneus, Bateria"
       help:
-        interval_catalog: "Padrão do catálogo: %{km} km."
+        suggested: "Sugerido para este item. Você pode alterar."
+        odometer: "Odômetro atual: %{km} km."
         last_done_km: "Use “Marcar como feita” para registrar uma nova troca."
         estimated_cost: "Usado só para a previsão de gastos."
       remove: "Remover do veículo"
@@ -471,7 +484,7 @@ pt-BR:
         companions: "Também troquei"
       help: "Preenchido com o odômetro atual. Ajuste se o serviço foi antes."
       odometer_advance: "Maior que o odômetro: ele será atualizado para %{km} km."
-      companions_hint: "Só aparecem itens do catálogo cadastrados no seu veículo."
+      companions_hint: "Marque as outras manutenções feitas no mesmo serviço."
       buttons:
         cancel: "Cancelar"
         save: "Salvar"

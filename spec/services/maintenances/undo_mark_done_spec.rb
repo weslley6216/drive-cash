@@ -4,8 +4,8 @@ RSpec.describe Maintenances::UndoMarkDone do
   describe '.call' do
     it 'restores previous km of each listed maintenance' do
       vehicle = create(:vehicle, odometer_km: 160_928)
-      oil = create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 160_928)
-      filter = create(:maintenance, vehicle: vehicle, category: 'oil_filter', last_done_km: 160_928)
+      oil = create(:maintenance, vehicle: vehicle, last_done_km: 160_928)
+      filter = create(:maintenance, vehicle: vehicle, last_done_km: 160_928)
 
       described_class.call(vehicle: vehicle, restore: { oil.id => 155_600, filter.id => 150_800 })
 
@@ -15,7 +15,7 @@ RSpec.describe Maintenances::UndoMarkDone do
 
     it 'does not change the odometer' do
       vehicle = create(:vehicle, odometer_km: 160_928)
-      oil = create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 160_928)
+      oil = create(:maintenance, vehicle: vehicle, last_done_km: 160_928)
 
       described_class.call(vehicle: vehicle, restore: { oil.id => 155_600 })
 
@@ -24,7 +24,7 @@ RSpec.describe Maintenances::UndoMarkDone do
 
     it 'ignores maintenances of other vehicles' do
       vehicle = create(:vehicle, odometer_km: 160_928)
-      oil = create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 160_928)
+      oil = create(:maintenance, vehicle: vehicle, last_done_km: 160_928)
       foreign = create(:maintenance, last_done_km: 50_000)
 
       described_class.call(vehicle: vehicle, restore: { oil.id => 155_600, foreign.id => 1 })
@@ -34,8 +34,8 @@ RSpec.describe Maintenances::UndoMarkDone do
 
     it 'returns false and rolls back when a value is invalid' do
       vehicle = create(:vehicle, odometer_km: 160_928)
-      oil = create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 160_928)
-      filter = create(:maintenance, vehicle: vehicle, category: 'oil_filter', last_done_km: 160_928)
+      oil = create(:maintenance, vehicle: vehicle, last_done_km: 160_928)
+      filter = create(:maintenance, vehicle: vehicle, last_done_km: 160_928)
 
       result = described_class.call(vehicle: vehicle, restore: { oil.id => 0, filter.id => 150_800 })
 

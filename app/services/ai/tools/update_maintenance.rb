@@ -8,10 +8,10 @@ module Ai
           parameters:  {
             type:       'OBJECT',
             properties: {
-              category: { type: 'STRING', description: 'Tipo: oil_change, oil_filter, air_filter, fuel_filter, tire_rotation, brake_pads, spark_plugs, timing_belt' },
-              done_km:  { type: 'INTEGER', description: 'Km em que foi feita (padrão: odômetro atual do veículo)' }
+              name:    { type: 'STRING', description: 'Nome exato de uma das manutenções cadastradas no veículo (lista no prompt do sistema)' },
+              done_km: { type: 'INTEGER', description: 'Km em que foi feita (padrão: odômetro atual do veículo)' }
             },
-            required:   ['category']
+            required:   ['name']
           }
         }
       end

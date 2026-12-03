@@ -147,7 +147,7 @@ module Vehicles
                   class: 'text-sm font-medium text-blue-600 hover:underline flex items-center gap-1',
                   data:  { turbo_frame: 'modal' }) do
             render PhlexIcons::Lucide::CirclePlus.new(class: 'w-[15px] h-[15px]')
-            plain t('vehicle.maintenances.add_from_catalog')
+            plain t('vehicle.maintenances.add')
           end
         end
         maintenances_list(limit: nil, catalog: false, variant: :desktop)
@@ -179,7 +179,7 @@ module Vehicles
               class: 'w-full flex items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-white/60 py-3 text-sm font-medium text-slate-600 hover:bg-white',
               data:  { turbo_frame: 'modal' }) do
         render PhlexIcons::Lucide::CirclePlus.new(class: 'w-[17px] h-[17px]')
-        plain t('vehicle.maintenances.add_from_catalog')
+        plain t('vehicle.maintenances.add')
         if hidden.positive?
           span(class: 'text-slate-400') { " #{t('vehicle.maintenances.hidden_ok', count: hidden)}" }
         end

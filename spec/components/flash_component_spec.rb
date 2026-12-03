@@ -61,7 +61,7 @@ RSpec.describe FlashComponent, type: :component do
     end
 
     it 'renders the undo toast for the undo key' do
-      flash = { undo: { 'category' => 'oil_change', 'km' => 160_928, 'count' => 3, 'path' => '/maintenances/5/mark_done', 'restore' => { '12' => 155_600 } } }
+      flash = { undo: { 'name' => 'Troca de óleo', 'km' => 160_928, 'count' => 3, 'path' => '/maintenances/5/mark_done', 'restore' => { '12' => 155_600 } } }
       component = FlashComponent.new(flash: flash)
       html = view_context.render(component)
 

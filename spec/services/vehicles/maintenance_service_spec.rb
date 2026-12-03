@@ -42,8 +42,8 @@ RSpec.describe Vehicles::MaintenanceService do
       end
 
       it 'returns maintenances ordered by progress descending with status_key' do
-        on_track = create(:maintenance, vehicle: vehicle, category: 'timing_belt', last_done_km: 130_000, interval_km: 60_000)
-        overdue = create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 150_000, interval_km: 5_000)
+        on_track = create(:maintenance, vehicle: vehicle, last_done_km: 130_000, interval_km: 60_000)
+        overdue = create(:maintenance, vehicle: vehicle, last_done_km: 150_000, interval_km: 5_000)
 
         result = described_class.new(user: user, date: reference_date).call
 

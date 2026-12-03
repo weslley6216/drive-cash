@@ -62,8 +62,8 @@ module Exports
       return [] unless @export.includes_for(:maintenances)
       return [] unless @user.vehicle
 
-      @user.vehicle.maintenances.order(:category).map do |maintenance|
-        { category: maintenance.category, interval_km: maintenance.interval_km, last_done_km: maintenance.last_done_km, estimated_cost: maintenance.estimated_cost }
+      @user.vehicle.maintenances.order(:name).map do |maintenance|
+        { name: maintenance.name, interval_km: maintenance.interval_km, last_done_km: maintenance.last_done_km, estimated_cost: maintenance.estimated_cost }
       end
     end
 

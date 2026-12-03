@@ -24,7 +24,7 @@ class UndoToastComponent < ApplicationComponent
 
   def message
     t('maintenances.mark_done.toast',
-      item:  t("vehicle.maintenances.catalog.#{@payload['category']}"),
+      item:  @payload['name'],
       km:    helpers.number_with_delimiter(@payload['km'], delimiter: '.'),
       count: @payload['count'])
   end

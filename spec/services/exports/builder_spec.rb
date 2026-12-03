@@ -55,13 +55,13 @@ RSpec.describe Exports::Builder do
     end
 
     it 'includes maintenances of the user vehicle when toggle is on' do
-      create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 30_000, interval_km: 5_000)
+      create(:maintenance, vehicle: vehicle, name: 'Troca de óleo', last_done_km: 30_000, interval_km: 5_000)
       export = create(:export, user: user, period_kind: 'year', period_start: period_start, period_end: period_end,
                       includes: { 'earnings' => false, 'expenses' => false, 'refuelings' => false, 'maintenances' => true })
 
       payload = described_class.call(export: export)
 
-      expect(payload.maintenances.size).to eq(1)
+      expect(payload.maintenances).to contain_exactly(include(name: 'Troca de óleo', interval_km: 5_000, last_done_km: 30_000))
     end
 
     it 'returns empty sections when toggles are off' do

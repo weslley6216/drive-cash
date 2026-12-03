@@ -44,5 +44,12 @@ RSpec.describe Ai::Tools::Query do
 
       expect(description).to include('category_total').and include(*Expense.categories.keys)
     end
+
+    it 'accepts a maintenance name for last_maintenance' do
+      properties = described_class.declaration.dig(:parameters, :properties)
+
+      expect(properties[:name][:description]).to include('last_maintenance')
+      expect(properties[:category][:description]).not_to include('oil_change')
+    end
   end
 end

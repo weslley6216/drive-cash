@@ -54,7 +54,7 @@ RSpec.describe Notifications::RowComponent, type: :component do
   it 'renders the inline action for maintenance_due and tank_low' do
     maintenance_due = create(:notification, user: user, kind: 'maintenance_due',
                                             data: { 'maintenance_id' => 1, 'status' => 'overdue',
-                                                    'category' => 'oil_change', 'km_until' => -412,
+                                                    'name' => 'Troca de óleo', 'km_until' => -412,
                                                     'interval_km' => 5_000 })
     tank_low = create(:notification, user: user, kind: 'tank_low', data: { 'status' => 'negative' })
 

@@ -4,7 +4,7 @@ RSpec.describe Maintenances::MarkDoneRequest do
   describe 'defaults' do
     it 'defaults done_km to the vehicle odometer' do
       vehicle = create(:vehicle, odometer_km: 160_928)
-      maintenance = create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 155_600)
+      maintenance = create(:maintenance, vehicle: vehicle, name: 'Troca de óleo', last_done_km: 155_600)
 
       request = described_class.new(maintenance: maintenance)
 
@@ -31,21 +31,21 @@ RSpec.describe Maintenances::MarkDoneRequest do
       end
     end
 
-    it 'preselects the first companion' do
+    it 'preselects no companion' do
       vehicle = create(:vehicle, odometer_km: 160_928)
-      oil_change = create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 155_600)
-      oil_filter = create(:maintenance, vehicle: vehicle, category: 'oil_filter', last_done_km: 150_800)
+      oil_change = create(:maintenance, vehicle: vehicle, name: 'Troca de óleo', last_done_km: 155_600)
+      create(:maintenance, vehicle: vehicle, name: 'Filtro de óleo', kind: 'filters', last_done_km: 150_800)
 
       request = described_class.new(maintenance: oil_change)
 
-      expect(request.companion_ids).to eq([oil_filter.id])
+      expect(request.companion_ids).to eq([])
     end
   end
 
   describe '#valid?' do
     it 'is valid at the last km of the item' do
       vehicle = create(:vehicle, odometer_km: 160_928)
-      maintenance = create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 155_600)
+      maintenance = create(:maintenance, vehicle: vehicle, name: 'Troca de óleo', last_done_km: 155_600)
 
       request = described_class.new(maintenance: maintenance, done_km: 155_600, companion_ids: [])
 
@@ -54,7 +54,7 @@ RSpec.describe Maintenances::MarkDoneRequest do
 
     it 'is invalid below the last km' do
       vehicle = create(:vehicle, odometer_km: 160_928)
-      maintenance = create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 155_600)
+      maintenance = create(:maintenance, vehicle: vehicle, name: 'Troca de óleo', last_done_km: 155_600)
 
       request = described_class.new(maintenance: maintenance, done_km: 154_900, companion_ids: [])
       request.valid?
@@ -64,8 +64,8 @@ RSpec.describe Maintenances::MarkDoneRequest do
 
     it 'cites the companion when done_km is below its last km' do
       vehicle = create(:vehicle, odometer_km: 160_928)
-      oil_change = create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 100_000)
-      oil_filter = create(:maintenance, vehicle: vehicle, category: 'oil_filter', last_done_km: 159_000)
+      oil_change = create(:maintenance, vehicle: vehicle, name: 'Troca de óleo', last_done_km: 100_000)
+      oil_filter = create(:maintenance, vehicle: vehicle, name: 'Filtro de óleo', kind: 'filters', last_done_km: 159_000)
 
       request = described_class.new(maintenance: oil_change, done_km: 158_000, companion_ids: [oil_filter.id])
       request.valid?
@@ -75,7 +75,7 @@ RSpec.describe Maintenances::MarkDoneRequest do
 
     it 'is valid exactly at odometer plus margin' do
       vehicle = create(:vehicle, odometer_km: 160_928)
-      maintenance = create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 155_600)
+      maintenance = create(:maintenance, vehicle: vehicle, name: 'Troca de óleo', last_done_km: 155_600)
 
       request = described_class.new(maintenance: maintenance, done_km: 162_928, companion_ids: [])
 
@@ -84,7 +84,7 @@ RSpec.describe Maintenances::MarkDoneRequest do
 
     it 'is invalid above odometer plus margin' do
       vehicle = create(:vehicle, odometer_km: 160_928)
-      maintenance = create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 155_600)
+      maintenance = create(:maintenance, vehicle: vehicle, name: 'Troca de óleo', last_done_km: 155_600)
 
       request = described_class.new(maintenance: maintenance, done_km: 162_929, companion_ids: [])
 
@@ -101,16 +101,16 @@ RSpec.describe Maintenances::MarkDoneRequest do
   end
 
   describe '#companions' do
-    it 'ignores companion ids outside the registry or the vehicle' do
+    it 'keeps only the checked maintenances of the same vehicle' do
       vehicle = create(:vehicle, odometer_km: 160_928)
-      oil_change = create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 155_600)
-      oil_filter = create(:maintenance, vehicle: vehicle, category: 'oil_filter', last_done_km: 150_800)
-      tire_rotation = create(:maintenance, vehicle: vehicle, category: 'tire_rotation', last_done_km: 150_000)
-      foreign = create(:maintenance, category: 'oil_filter')
+      oil_change = create(:maintenance, vehicle: vehicle, name: 'Troca de óleo', last_done_km: 155_600)
+      tires = create(:maintenance, vehicle: vehicle, name: 'Troca de pneus', kind: 'tires', last_done_km: 120_000)
+      create(:maintenance, vehicle: vehicle, name: 'Filtro de ar', kind: 'filters', last_done_km: 150_500)
+      foreign = create(:maintenance, name: 'Velas', kind: 'electrical')
 
-      request = described_class.new(maintenance: oil_change, companion_ids: [oil_filter.id, tire_rotation.id, foreign.id])
+      request = described_class.new(maintenance: oil_change, companion_ids: [tires.id, foreign.id])
 
-      expect(request.companions).to eq([oil_filter])
+      expect(request.companions).to eq([tires])
     end
   end
 end

@@ -35,7 +35,7 @@ module Maintenances
     private
 
     def normalized_companion_ids(companion_ids)
-      return [maintenance.companions.first&.id].compact if companion_ids.nil?
+      return [] if companion_ids.nil?
 
       Array(companion_ids).reject(&:blank?)
     end
@@ -49,7 +49,7 @@ module Maintenances
         next unless done_km < companion.last_done_km
 
         errors.add(:done_km, I18n.t('maintenances.mark_done.errors.below_last_companion',
-                                    item: I18n.t("vehicle.maintenances.catalog.#{companion.category}"),
+                                    item: companion.name,
                                     km:   delimited(companion.last_done_km)))
       end
     end
