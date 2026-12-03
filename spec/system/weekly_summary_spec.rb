@@ -241,7 +241,7 @@ RSpec.describe 'Weekly summary', type: :system, js: true do
     expect(tuesday_fill['class']).to include('bg-red-500')
     expect(tuesday_fill['class']).not_to include('bg-red-300')
     expect(box(find('[data-bar-tooltip-target="tooltip"]'))['bottom']).to be_within(1).of(box(baseline)['y'] - 8)
-    expect(page).to have_text('Segunda foi o melhor dia: R$ 200,00. Terça fechou no negativo: -R$ 100,00.')
+    expect(page).to have_text('Segunda foi o melhor dia: R$ 200,00. Terça fechou no negativo: −R$ 100,00.')
 
     find('[data-weekday="0"]').click
 

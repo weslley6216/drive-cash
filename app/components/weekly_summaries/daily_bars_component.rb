@@ -259,7 +259,7 @@ module WeeklySummaries
     def negative_values
       @negative_days.each_with_index do |day, index|
         plain negative_connector(index) if index.positive?
-        strong(class: 'text-red-700') { format_currency(day.profit) }
+        strong(class: 'text-red-700') { "−#{format_currency(day.profit.abs)}" }
       end
     end
 

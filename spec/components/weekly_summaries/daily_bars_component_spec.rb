@@ -188,8 +188,8 @@ RSpec.describe WeeklySummaries::DailyBarsComponent, type: :component do
     it 'tells the negative day in red between the best day and the days without records' do
       sentence = page_html.find('p.text-slate-500.mt-3')
 
-      expect(sentence).to have_text("Quarta foi o melhor dia: R$ 469,20. Terça fechou no negativo: -R$ 184,77. Domingo sem lançamentos.")
-      expect(sentence).to have_css('strong.text-red-700', text: "-R$ 184,77")
+      expect(sentence).to have_text("Quarta foi o melhor dia: R$ 469,20. Terça fechou no negativo: −R$ 184,77. Domingo sem lançamentos.")
+      expect(sentence).to have_css('strong.text-red-700', text: "−R$ 184,77")
     end
   end
 
@@ -220,7 +220,7 @@ RSpec.describe WeeklySummaries::DailyBarsComponent, type: :component do
     it 'tells every day in the red in order without a best day' do
       sentence = page_html.find('p.text-slate-500.mt-3')
 
-      expect(sentence).to have_text("Segunda e terça fecharam no negativo: -R$ 50,00 e -R$ 100,00.")
+      expect(sentence).to have_text("Segunda e terça fecharam no negativo: −R$ 50,00 e −R$ 100,00.")
       expect(sentence).to have_css('strong.text-red-700', count: 2)
       expect(sentence).not_to have_text('melhor dia')
     end
@@ -232,7 +232,7 @@ RSpec.describe WeeklySummaries::DailyBarsComponent, type: :component do
       it 'joins the values of the days in the red like a sentence' do
         sentence = page_html.find('p.text-slate-500.mt-3')
 
-        expect(sentence).to have_text("Segunda, terça e quarta fecharam no negativo: -R$ 50,00, -R$ 100,00 e -R$ 25,00.")
+        expect(sentence).to have_text("Segunda, terça e quarta fecharam no negativo: −R$ 50,00, −R$ 100,00 e −R$ 25,00.")
       end
     end
   end
