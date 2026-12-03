@@ -67,3 +67,19 @@ jobs:
 
       - name: Run tests
         run: bundle exec rspec
+
+  deploy:
+    runs-on: ubuntu-24.04
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 5
+    steps:
+      - name: Trigger Northflank build
+        env:
+          NORTHFLANK_API_TOKEN: ${{ secrets.NORTHFLANK_API_TOKEN }}
+        run: |
+          curl -fsS --retry 3 --retry-all-errors --retry-delay 5 -X POST \
+            "https://api.northflank.com/v1/projects/drivecash/services/web/build" \
+            -H "Authorization: Bearer $NORTHFLANK_API_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d "{\"sha\": \"$GITHUB_SHA\"}"
