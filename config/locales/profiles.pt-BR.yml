@@ -19,6 +19,11 @@ pt-BR:
       saving: "Salvando…"
       saved: "Salvo!"
       change_photo: "Trocar foto"
+      choose_photo: "Escolher foto"
+      photo_actions: "Ações da foto"
+      photo_actions_title: "Foto de perfil"
+      remove_photo: "Remover foto"
+      cancel: "Cancelar"
     avatars:
       destroy:
         removed: "Foto removida"

@@ -20,7 +20,7 @@ RSpec.describe 'Profile', type: :system, js: true do
   it 'puts the 32px camera button on the bottom-right corner of the 84px avatar on a phone' do
     visit edit_profile_path
 
-    camera = find("label[for='avatar-input']")
+    camera = find("label[for='avatar-input'][aria-label='#{I18n.t('profiles.edit_view.change_photo')}']")
     avatar = box(camera.find(:xpath, '..'))
     button = box(camera)
 
@@ -70,6 +70,84 @@ RSpec.describe 'Profile', type: :system, js: true do
     expect(page).to have_text('Foto deve ser JPG, PNG ou WebP')
     expect(page).to have_no_css('img.object-cover')
     expect(current_user.reload.avatar).not_to be_attached
+  end
+
+  context 'with a photo' do
+    let(:current_user) { create(:user, name: 'Joana Motorista') }
+
+    before { current_user.avatar.attach(io: file_fixture('avatar.png').open, filename: 'avatar.png', content_type: 'image/png') }
+
+    it 'opens the photo sheet with change, remove in red and cancel on a phone' do
+      visit edit_profile_path
+
+      click_button I18n.t('profiles.edit_view.photo_actions')
+
+      sheet = find('[role="dialog"]', text: I18n.t('profiles.edit_view.photo_actions_title'))
+      expect(sheet).to have_css("label[for='avatar-input']", text: I18n.t('profiles.edit_view.change_photo'))
+      expect(sheet).to have_css('button.text-red-600', text: I18n.t('profiles.edit_view.remove_photo'))
+      expect(sheet).to have_button(I18n.t('profiles.edit_view.cancel'))
+      expect((box(sheet)['y'] + box(sheet)['height']).round).to eq(844)
+      expect(page).to fit_the_phone_width
+    end
+
+    it 'opens the photo actions from the camera button too' do
+      visit edit_profile_path
+
+      click_button I18n.t('profiles.edit_view.change_photo')
+
+      expect(page).to have_css('[role="dialog"]', text: I18n.t('profiles.edit_view.photo_actions_title'))
+    end
+
+    it 'closes the photo sheet on Cancelar without removing the photo' do
+      visit edit_profile_path
+      click_button I18n.t('profiles.edit_view.photo_actions')
+
+      click_button I18n.t('profiles.edit_view.cancel')
+
+      expect(page).to have_no_css('[role="dialog"]', text: I18n.t('profiles.edit_view.photo_actions_title'))
+      expect(current_user.reload.avatar).to be_attached
+    end
+
+    it 'removes the photo without confirmation and shows Foto removida centered under the header on a phone' do
+      visit edit_profile_path
+      expect(page).to have_css("img.object-cover[src*='/rails/active_storage/blobs/redirect/']")
+      click_button I18n.t('profiles.edit_view.photo_actions')
+
+      click_button I18n.t('profiles.edit_view.remove_photo')
+
+      pill = find('[role="status"] div', text: I18n.t('profiles.avatars.destroy.removed'))
+      expect(page).to have_css("label[aria-label='#{I18n.t('profiles.edit_view.choose_photo')}']", text: 'J')
+      expect((box(pill)['x'] + (box(pill)['width'] / 2)).round).to eq(195)
+      expect(box(pill)['y'].round).to eq(132)
+      expect(current_user.reload.avatar).not_to be_attached
+      expect(page).to fit_the_phone_width
+    end
+
+    it 'anchors the 208px photo popover under the avatar on the desktop' do
+      emulate_desktop_screen
+      visit edit_profile_path
+
+      click_button I18n.t('profiles.edit_view.photo_actions')
+
+      popover = find('[role="menu"]')
+      avatar = box(find_button(I18n.t('profiles.edit_view.photo_actions')))
+      expect(box(popover)['width'].round).to eq(208)
+      expect((box(popover)['x'] + 104 - avatar['x'] - (avatar['width'] / 2)).round).to eq(0)
+      expect(box(popover)['y']).to be > (avatar['y'] + avatar['height'])
+      expect(popover).to have_css('button.text-red-600', text: I18n.t('profiles.edit_view.remove_photo'))
+      expect(page).to have_no_css('[role="dialog"]', text: I18n.t('profiles.edit_view.photo_actions_title'))
+    end
+
+    it 'closes the photo popover on a click outside it on the desktop' do
+      emulate_desktop_screen
+      visit edit_profile_path
+      click_button I18n.t('profiles.edit_view.photo_actions')
+      expect(page).to have_css('[role="menu"]')
+
+      find('header', text: I18n.t('profiles.edit_view.heading')).click
+
+      expect(page).to have_no_css('[role="menu"]')
+    end
   end
 
   it 'shows the inline error on the name field without leaving the phone form' do

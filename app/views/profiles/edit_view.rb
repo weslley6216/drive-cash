@@ -20,10 +20,7 @@ module Profiles
           end
           screen.with_content do
             avatar_form
-            form_with(model: @user, url: helpers.profile_path, method: :patch, id: 'profile-form', class: 'contents', data: { loading_skip: '' }) do |form|
-              fields_card(form)
-              mobile_cta
-            end
+            fields_card
           end
         end
       end
@@ -37,11 +34,14 @@ module Profiles
       end
     end
 
-    def fields_card(form)
+    def fields_card
       div(class: 'space-y-6 lg:max-w-xl lg:bg-white lg:rounded-2xl lg:border lg:border-slate-200 lg:p-8') do
         avatar
-        identity_fields(form)
-        security_section(form)
+        form_with(model: @user, url: helpers.profile_path, method: :patch, id: 'profile-form', class: 'contents', data: { loading_skip: '' }) do |form|
+          identity_fields(form)
+          security_section(form)
+          mobile_cta
+        end
       end
     end
 
@@ -62,12 +62,8 @@ module Profiles
     end
 
     def avatar
-      div(class: 'relative w-fit mx-auto', data: { controller: 'avatar-upload' }) do
-        render AvatarComponent.new(user: @user, size_classes: 'w-[84px] h-[84px] text-3xl font-bold')
-        label(for:   'avatar-input',
-              class: 'absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-white border border-slate-200 shadow-sm flex items-center justify-center text-slate-600 cursor-pointer') do
-          render PhlexIcons::Lucide::Camera.new(class: 'w-[15px] h-[15px]')
-        end
+      div(data: { controller: 'avatar-upload' }) do
+        render Profiles::AvatarActionsComponent.new(user: @user)
         input(type: 'file', id: 'avatar-input', name: 'user[avatar]', form: 'avatar-form',
               accept: User::AVATAR_CONTENT_TYPES.join(','), class: 'sr-only', aria_label: t('.change_photo'),
               data: { action: 'change->avatar-upload#upload' })
