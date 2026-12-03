@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v3';
 const CACHE_NAME = `drivecash-${CACHE_VERSION}`;
 
 const ASSETS_TO_CACHE = [
@@ -64,9 +64,9 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// Push notifications (no real push infra yet - guard prevents a crash if a payload arrives)
+// Push notifications
 self.addEventListener('push', (event) => {
-  let data = { title: 'DriveCash', body: '' };
+  let data = { title: 'DriveCash', body: '', badge_count: 0, actions: [] };
   try {
     if (event.data) data = event.data.json();
   } catch (error) {
@@ -76,19 +76,36 @@ self.addEventListener('push', (event) => {
   const options = {
     body: data.body,
     icon: '/icon-192.png',
-    badge: '/icon-192.png',
+    badge: '/badge-96.png',
     vibrate: [200, 100, 200],
-    data: { url: data.url }
+    tag: data.tag,
+    actions: data.actions || [],
+    data: { url: data.url, actions: data.actions || [] }
   };
 
   event.waitUntil(
-    self.registration.showNotification(data.title, options)
+    Promise.all([
+      self.registration.showNotification(data.title, options),
+      self.navigator && self.navigator.setAppBadge ? self.navigator.setAppBadge(data.badge_count) : Promise.resolve()
+    ])
   );
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+
+  const tappedAction = event.notification.data.actions.find((action) => action.action === event.action);
+  const url = tappedAction ? tappedAction.url : event.notification.data.url;
+
   event.waitUntil(
-    clients.openWindow(event.notification.data.url)
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
+      const client = windowClients[0];
+      if (client) {
+        client.focus();
+        return client.navigate(url);
+      }
+
+      return clients.openWindow(url);
+    })
   );
 });
