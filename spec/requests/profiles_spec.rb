@@ -90,6 +90,13 @@ RSpec.describe 'Profiles', type: :request do
         expect(google_user.email_address).to eq('g@gmail.com')
         expect(google_user.authenticate('newpassword123')).to be(false)
       end
+
+      it 'changes the photo of a Google account too' do
+        patch profile_path, params: { user: { name: google_user.name, avatar: fixture_file_upload('avatar.png', 'image/png') } }
+
+        expect(response).to redirect_to(edit_profile_path)
+        expect(google_user.reload.avatar).to be_attached
+      end
     end
   end
 
@@ -178,6 +185,60 @@ RSpec.describe 'Profiles', type: :request do
       expect(user.reload.authenticate('newpassword123')).to be(false)
     end
 
+    it 'attaches the photo sent with the form and renders Salvo! even with no field change' do
+      patch profile_path, params: { user: { name: 'Weslley Souza', phone: '(11) 98765-4321', avatar: fixture_file_upload('avatar.png', 'image/png') } }
+
+      expect(response).to redirect_to(edit_profile_path)
+      follow_redirect!
+      expect(Capybara.string(response.body)).to have_button(I18n.t('profiles.edit_view.saved'))
+      expect(user.reload.avatar.blob.content_type).to eq('image/png')
+    end
+
+    it 'removes the saved photo when the removal is pending and flashes Foto removida' do
+      user.avatar.attach(io: file_fixture('avatar.png').open, filename: 'avatar.png', content_type: 'image/png')
+
+      expect { perform_enqueued_jobs { patch profile_path, params: { user: { name: 'Weslley Souza', remove_avatar: '1' } } } }.to change(ActiveStorage::Blob, :count).by(-1)
+      expect(flash[:pill]).to eq('Foto removida')
+      follow_redirect!
+      expect(Capybara.string(response.body)).to have_button(I18n.t('profiles.edit_view.saved'))
+      expect(user.reload.avatar).not_to be_attached
+    end
+
+    it 'keeps the saved photo without the toast or Salvo! when the removal flag is blank' do
+      user.avatar.attach(io: file_fixture('avatar.png').open, filename: 'avatar.png', content_type: 'image/png')
+
+      patch profile_path, params: { user: { name: 'Weslley Souza', phone: '(11) 98765-4321', remove_avatar: '' } }
+
+      expect(flash[:pill]).to be_nil
+      follow_redirect!
+      expect(Capybara.string(response.body)).to have_button(I18n.t('profiles.edit_view.save'))
+      expect(user.reload.avatar).to be_attached
+    end
+
+    it 're-renders with 422 showing the photo error under the avatar next to the blank name error' do
+      user.avatar.attach(io: file_fixture('avatar.png').open, filename: 'previous.png', content_type: 'image/png')
+      upload = Rack::Test::UploadedFile.new(StringIO.new('plain text'), 'text/plain', original_filename: 'notes.txt')
+
+      patch profile_path, params: { user: { name: '', avatar: upload } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      page = Capybara.string(response.body)
+      expect(page).to have_css('div.pb-6[data-controller="avatar-crop avatar-draft"] p[data-avatar-draft-target="error"].text-red-600', text: 'Foto deve ser JPG, PNG ou WebP')
+      expect(page).to have_css('p.text-red-600', text: I18n.t('errors.messages.blank'))
+      expect(user.reload.avatar.filename.to_s).to eq('previous.png')
+    end
+
+    it 're-renders with 422 and the size error when the photo is above the limit' do
+      oversized = file_fixture('avatar.png').binread + ('0' * User::MAX_AVATAR_BYTES)
+      upload = Rack::Test::UploadedFile.new(StringIO.new(oversized), 'image/png', original_filename: 'big.png')
+
+      patch profile_path, params: { user: { name: 'Weslley Souza', avatar: upload } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(Capybara.string(response.body)).to have_css('p[data-avatar-draft-target="error"]', text: 'Foto deve ter no máximo 1 MB')
+      expect(user.reload.avatar).not_to be_attached
+    end
+
     context 'with an elevated session' do
       before { user.sessions.last.reauthenticate! }
 
@@ -218,6 +279,22 @@ RSpec.describe 'Profiles', type: :request do
         expect(response).to have_http_status(:unprocessable_content)
         expect(user.reload.authenticate('password123')).to eq(user)
       end
+    end
+  end
+
+  describe '/profile/avatar' do
+    before { login_as(user) }
+
+    it 'no longer takes a photo on its own now that it goes with the profile form' do
+      patch '/profile/avatar', params: { user: { avatar: fixture_file_upload('avatar.png', 'image/png') } }
+
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it 'no longer removes the photo on its own' do
+      delete '/profile/avatar'
+
+      expect(response).to have_http_status(:not_found)
     end
   end
 end

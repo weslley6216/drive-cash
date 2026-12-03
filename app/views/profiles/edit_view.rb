@@ -54,11 +54,12 @@ module Profiles
     end
 
     def avatar
-      div(data: { controller:                       'avatar-crop avatar-draft',
-                  action:                           'avatar-crop:cropped->avatar-draft#preview avatar-crop:unreadable->avatar-draft#reject avatar-crop:cancelled->avatar-draft#restore',
-                  avatar_draft_remove_label_value:  t('.remove_photo'),
-                  avatar_draft_discard_label_value: t('.discard_preview'),
-                  avatar_draft_invalid_type_value:  @user.errors.full_message(:avatar, @user.errors.generate_message(:avatar, :content_type_invalid)) }) do
+      div(class: ('pb-6' if @user.errors[:avatar].any?),
+          data:  { controller:                       'avatar-crop avatar-draft',
+                   action:                           'avatar-crop:cropped->avatar-draft#preview avatar-crop:unreadable->avatar-draft#reject avatar-crop:cancelled->avatar-draft#restore',
+                   avatar_draft_remove_label_value:  t('.remove_photo'),
+                   avatar_draft_discard_label_value: t('.discard_preview'),
+                   avatar_draft_invalid_type_value:  @user.errors.full_message(:avatar, @user.errors.generate_message(:avatar, :content_type_invalid)) }) do
         render Profiles::AvatarActionsComponent.new(user: @user)
         input(type: 'file', id: 'avatar-input', name: 'user[avatar]', form: 'profile-form',
               accept: User::AVATAR_CONTENT_TYPES.join(','), class: 'sr-only', aria_label: t('.change_photo'),

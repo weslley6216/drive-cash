@@ -33,6 +33,5 @@ pt-BR:
       zoom_out: "Diminuir zoom"
       use_photo: "Usar foto"
       close: "Fechar"
-    avatars:
-      destroy:
-        removed: "Foto removida"
+    update:
+      photo_removed: "Foto removida"
