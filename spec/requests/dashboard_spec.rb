@@ -15,6 +15,20 @@ RSpec.describe 'Dashboard', type: :request do
       expect(response.body.squish).to include('500,00')
     end
 
+    it 'renders the push invite once the user has a record' do
+      create(:earning, user: current_user, date: Date.current)
+
+      get root_path
+
+      expect(response.body).to include(I18n.t('notifications.push.invite.title'))
+    end
+
+    it 'leaves the push invite out before the first record' do
+      get root_path
+
+      expect(response.body).not_to include(I18n.t('notifications.push.invite.title'))
+    end
+
     it 'renders the dashed hero and the empty state when the period has no records' do
       get root_path
 

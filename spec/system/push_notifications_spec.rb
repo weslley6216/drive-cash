@@ -63,4 +63,51 @@ RSpec.describe 'Push notifications', type: :system, js: true do
     expect(page).to have_css('section', text: I18n.t('notifications.push.card.title'))
     expect(page).to have_text(I18n.t('notifications.push.card.description'))
   end
+
+  context 'with a record saved' do
+    before { create(:earning, user: user, date: Date.current, amount: 245) }
+
+    it 'asks the system permission only after Ativar and subscribes the phone' do
+      install_fake_push
+
+      visit root_path
+      expect(page).to have_text(I18n.t('notifications.push.invite.title'))
+      expect(page.evaluate_script('window.__permissionRequests')).to eq(0)
+      click_on I18n.t('notifications.push.invite.enable')
+
+      expect(page).to have_no_text(I18n.t('notifications.push.invite.title'))
+      expect(page.evaluate_script('window.__permissionRequests')).to eq(1)
+      expect(user.push_subscriptions.count).to eq(1)
+      expect(page).to fit_the_phone_width
+    end
+
+    it 'dismisses the invite for good on this device' do
+      install_fake_push
+
+      visit root_path
+      click_on I18n.t('notifications.push.invite.later')
+      visit root_path
+
+      expect(page).to have_no_text(I18n.t('notifications.push.invite.title'))
+      expect(page.evaluate_script('window.__permissionRequests')).to eq(0)
+    end
+
+    it 'keeps the invite away when the device already decided the permission' do
+      install_fake_push(permission: 'denied')
+
+      visit root_path
+
+      expect(page).to have_no_text(I18n.t('notifications.push.invite.title'))
+    end
+
+    it 'shows the invite on a desktop screen' do
+      emulate_desktop_screen
+      install_fake_push
+
+      visit root_path
+
+      expect(page).to have_text(I18n.t('notifications.push.invite.title'))
+      expect(page).to have_button(I18n.t('notifications.push.invite.enable'))
+    end
+  end
 end

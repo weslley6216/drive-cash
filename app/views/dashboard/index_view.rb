@@ -96,6 +96,7 @@ module Dashboard
       if empty?
         empty_region
       else
+        render Notifications::PushInviteComponent.new
         primary_grid
         stats_grid_section
         monthly_goal_mobile_section
