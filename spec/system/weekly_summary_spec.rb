@@ -226,6 +226,30 @@ RSpec.describe 'Weekly summary', type: :system, js: true do
     expect(page).to fit_the_phone_width
   end
 
+  it 'darkens the selected red bar and opens its tooltip on the baseline on a phone' do
+    create(:expense, user: current_user, date: Date.new(2026, 7, 7), amount: 300, category: 'insurance', paid: true)
+
+    visit weekly_summary_path('2026-07-06')
+
+    baseline = find('#screen-content .border-t.border-slate-300')
+    tuesday_fill = find('[data-weekday="1"] [data-bar-tooltip-target="fill"]')
+
+    find('[data-weekday="1"]').click
+
+    expect(page).to have_css('[data-bar-tooltip-target="tooltip"]', visible: true, text: /ter, 07\/jul/i)
+    expect(page).to have_css('[data-field="net"].text-red-400', text: '-R$ 100,00')
+    expect(tuesday_fill['class']).to include('bg-red-500')
+    expect(tuesday_fill['class']).not_to include('bg-red-300')
+    expect(box(find('[data-bar-tooltip-target="tooltip"]'))['bottom']).to be_within(1).of(box(baseline)['y'] - 8)
+    expect(page).to have_text('Segunda foi o melhor dia: R$ 200,00. Terça fechou no negativo: -R$ 100,00.')
+
+    find('[data-weekday="0"]').click
+
+    expect(tuesday_fill['class']).to include('bg-red-300')
+    expect(tuesday_fill['class']).not_to include('bg-red-500')
+    expect(page).to fit_the_phone_width
+  end
+
   it 'opens the day tooltip on hover beside the bar when the card sits at the top, to the left from thursday on a desktop screen' do
     emulate_desktop_screen
 
