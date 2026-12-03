@@ -14,6 +14,16 @@ RSpec.describe NotificationsSweepJob do
       users.each { |user| expect(user.notifications.pluck(:kind)).to include('log_reminder') }
     end
 
+    it 'pushes the pending notifications after sweeping' do
+      user = create(:user)
+      pending_push = instance_double(Notifications::PendingPush, call: nil)
+      allow(Notifications::PendingPush).to receive(:new).with(user: user).and_return(pending_push)
+
+      described_class.perform_now
+
+      expect(pending_push).to have_received(:call)
+    end
+
     it 'keeps sweeping the remaining users and logs the failure when one user breaks' do
       broken, healthy = create_list(:user, 2)
       sweeper = instance_double(Notifications::Sweeper, call: [])
