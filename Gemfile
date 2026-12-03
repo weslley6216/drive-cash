@@ -18,7 +18,7 @@ gem 'google-cloud-storage', '~> 1.62'
 
 # Transactional email over Resend's HTTP API (port 443) — works on hosts that
 # block outbound SMTP ports, unlike :smtp delivery.
-gem 'resend', '~> 1.17'
+gem 'resend', '~> 1.22'
 
 # Assets
 gem 'importmap-rails'
