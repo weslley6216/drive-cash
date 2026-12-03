@@ -2,7 +2,7 @@ module Profiles
   class EditView < ApplicationView
     include TopbarStyles
 
-    SAVE_STATE_CLASSES = { idle: 'bg-blue-600 hover:bg-blue-700', saving: 'bg-blue-600/80', saved: 'bg-emerald-500' }.freeze
+    SAVE_STATE_CLASSES = { idle: 'bg-blue-600 enabled:hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none disabled:cursor-not-allowed', saving: 'bg-blue-600/80', saved: 'bg-emerald-500' }.freeze
 
     def initialize(user:, reauthenticated:, unread_count:, saved: false)
       @user = user
@@ -120,7 +120,7 @@ module Profiles
       error = @user.errors[attribute].first
       div do
         field_label(form, attribute, label)
-        render form.text_field(attribute, type: type, class: field_input_classes(error))
+        render form.text_field(attribute, type: type, class: field_input_classes(error), data: { saved_value: @user.attribute_in_database(attribute).to_s })
         field_error(error)
       end
     end
@@ -129,7 +129,7 @@ module Profiles
       error = @user.errors[attribute].first
       div do
         field_label(form, attribute, label)
-        render form.password_field(attribute, autocomplete: 'new-password', class: field_input_classes(error))
+        render form.password_field(attribute, autocomplete: 'new-password', class: field_input_classes(error), data: { saved_value: '' })
         field_error(error)
       end
     end
@@ -177,7 +177,7 @@ module Profiles
 
     def save_button
       state = @saved ? :saved : :idle
-      div(class: 'contents', data: { controller: 'save-state', action: 'submit@document->save-state#start turbo:submit-end@document->save-state#finish', save_state_state_value: state }) do
+      div(class: 'contents', data: { controller: 'save-state', action: 'submit@document->save-state#start turbo:submit-end@document->save-state#finish input@document->save-state#refresh', save_state_state_value: state }) do
         save_state_button(:idle, state) { plain t('.save') }
         save_state_button(:saving, state) do
           span(class: 'w-4 h-4 border-2 border-white/40 border-t-white rounded-full inline-block animate-spin')

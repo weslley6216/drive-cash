@@ -40,6 +40,19 @@ RSpec.describe 'Profiles', type: :request do
         expect(response.body).to include('name="user[password]"')
         expect(response.body).to include('name="user[password_confirmation]"')
       end
+
+      it 'renders each editable field with its persisted value as data-saved-value' do
+        user.sessions.last.reauthenticate!
+
+        get edit_profile_path
+
+        page = Capybara.string(response.body)
+        expect(page).to have_css('input[name="user[name]"][data-saved-value="Weslley Souza"]')
+        expect(page).to have_css('input[name="user[email_address]"][data-saved-value="weslley@gmail.com"]')
+        expect(page).to have_css('input[name="user[phone]"][data-saved-value="(11) 98765-4321"]')
+        expect(page).to have_css('input[name="user[password]"][data-saved-value=""]')
+        expect(page).to have_css('input[name="user[password_confirmation]"][data-saved-value=""]')
+      end
     end
 
     context 'when the account is managed by Google' do
@@ -85,6 +98,27 @@ RSpec.describe 'Profiles', type: :request do
       expect(user.phone).to eq('(21) 90000-0000')
     end
 
+    it 'does not render Salvo! when the submitted data equals the saved data' do
+      patch profile_path, params: { user: { name: 'Weslley Souza', phone: '(11) 98765-4321' } }
+
+      expect(response).to redirect_to(edit_profile_path)
+      follow_redirect!
+      page = Capybara.string(response.body)
+      expect(page).to have_button(I18n.t('profiles.edit_view.save'))
+      expect(page).to have_no_button(I18n.t('profiles.edit_view.saved'))
+    end
+
+    it 'does not render Salvo! when a blank phone is submitted for a user without phone' do
+      user.update!(phone: nil)
+
+      patch profile_path, params: { user: { name: 'Weslley Souza', phone: '' } }
+
+      follow_redirect!
+      page = Capybara.string(response.body)
+      expect(page).to have_no_button(I18n.t('profiles.edit_view.saved'))
+      expect(user.reload.phone).to be_nil
+    end
+
     it 'renders the saving button disabled so it cannot submit the form a second time' do
       get edit_profile_path
 
@@ -109,6 +143,14 @@ RSpec.describe 'Profiles', type: :request do
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(user.reload.name).to eq('Weslley Souza')
+    end
+
+    it 'keeps the persisted name as data-saved-value when the blank name is re-rendered with 422' do
+      patch profile_path, params: { user: { name: '' } }
+
+      page = Capybara.string(response.body)
+      expect(page).to have_field('user[name]', with: '')
+      expect(page).to have_css('input[name="user[name]"][data-saved-value="Weslley Souza"]')
     end
 
     it 'redirects to the reauthentication challenge when changing the email without an elevated session' do

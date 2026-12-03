@@ -13,7 +13,7 @@ class ProfilesController < ApplicationController
 
     if current_user.save
       current_user.revoke_sessions_except(Current.session) if current_user.saved_change_to_password_digest?
-      redirect_to edit_profile_path, flash: { profile_saved: true }
+      redirect_to edit_profile_path, flash: { profile_saved: current_user.saved_changes? }
     else
       render Profiles::EditView.new(user: current_user, reauthenticated: reauthenticated?, unread_count: current_user.unread_notifications_count), status: :unprocessable_content
     end
