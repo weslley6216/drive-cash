@@ -62,11 +62,12 @@ module Profiles
     end
 
     def avatar
-      div(data: { controller: 'avatar-upload' }) do
+      div(data: { controller: 'avatar-crop' }) do
         render Profiles::AvatarActionsComponent.new(user: @user)
         input(type: 'file', id: 'avatar-input', name: 'user[avatar]', form: 'avatar-form',
               accept: User::AVATAR_CONTENT_TYPES.join(','), class: 'sr-only', aria_label: t('.change_photo'),
-              data: { action: 'change->avatar-upload#upload' })
+              data: { avatar_crop_target: 'input', action: 'change->avatar-crop#open' })
+        render Profiles::AvatarCropComponent.new
       end
     end
 

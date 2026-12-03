@@ -24,6 +24,15 @@ pt-BR:
       photo_actions_title: "Foto de perfil"
       remove_photo: "Remover foto"
       cancel: "Cancelar"
+      crop_title: "Enquadrar foto"
+      crop_hint_phone: "Arraste e use dois dedos para ajustar"
+      crop_hint_desktop: "Arraste para posicionar e use o zoom para ajustar"
+      zoom: "Zoom"
+      zoom_in: "Aumentar zoom"
+      zoom_out: "Diminuir zoom"
+      use_photo: "Usar foto"
+      uploading: "Enviando…"
+      close: "Fechar"
     avatars:
       destroy:
         removed: "Foto removida"
