@@ -34,6 +34,15 @@ RSpec.describe 'Notifications', type: :request do
         expect(response.body).not_to include(I18n.t('notifications.index.read_all'))
       end
 
+      it 'clears the system tray and syncs the app badge when the center opens' do
+        create(:notification, user: user)
+
+        get notifications_path
+
+        expect(response.body).to include('data-app-badge-clear-tray-value="true"')
+        expect(response.body).to include('data-app-badge-count-value="1"')
+      end
+
       it 'groups notifications by time bucket' do
         create(:notification, user: user, kind: 'tank_low', data: { 'status' => 'negative' }, created_at: Time.current)
         create(:notification, user: user, kind: 'log_reminder', created_at: 3.weeks.ago)

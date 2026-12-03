@@ -56,4 +56,11 @@ RSpec.describe DesktopBellComponent, type: :component do
       expect(html).not_to include('bg-red-500')
     end
   end
+
+  it 'hands the unread count to the app badge' do
+    html = view_context.render(described_class.new(unread_count: 3))
+
+    expect(html).to include('data-controller="app-badge"')
+    expect(html).to include('data-app-badge-count-value="3"')
+  end
 end

@@ -18,13 +18,15 @@ module Notifications
     def view_template
       render LayoutComponent.new(title: t('notifications.index.title'), bottom_nav: :more, sidebar_nav: :more,
                                  turbo_cache: false) do
-        render ScreenComponent.new do |screen|
-          screen.with_header do
-            mobile_header
-            desktop_topbar
-          end
-          screen.with_content do
-            @groups.empty? ? empty_state : groups_list
+        div(class: 'contents', data: { controller: 'app-badge', app_badge_count_value: @unread_count, app_badge_clear_tray_value: 'true' }) do
+          render ScreenComponent.new do |screen|
+            screen.with_header do
+              mobile_header
+              desktop_topbar
+            end
+            screen.with_content do
+              @groups.empty? ? empty_state : groups_list
+            end
           end
         end
         turbo_frame_tag 'modal'

@@ -33,4 +33,11 @@ RSpec.describe NotificationBellComponent, type: :component do
     expect(html).to include('text-[10px] leading-none')
     expect(html).to include('border-2 border-slate-50')
   end
+
+  it 'hands the unread count to the app badge' do
+    html = view_context.render(described_class.new(unread_count: 3))
+
+    expect(html).to include('data-controller="app-badge"')
+    expect(html).to include('data-app-badge-count-value="3"')
+  end
 end
