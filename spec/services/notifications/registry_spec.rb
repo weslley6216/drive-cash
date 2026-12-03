@@ -12,6 +12,10 @@ RSpec.describe Notifications::Registry do
     )
   end
 
+  it 'pushes only the kinds born from the clock, never from a save' do
+    expect(described_class::PUSH_KINDS).to contain_exactly('goal_missed', 'weekly_summary', 'log_reminder')
+  end
+
   it 'derives one kind per generator from its class name' do
     expect(described_class::KINDS).to contain_exactly(
       'maintenance_due', 'goal_reached', 'goal_missed', 'tank_low', 'weekly_summary', 'log_reminder'

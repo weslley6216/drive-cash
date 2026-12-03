@@ -406,4 +406,6 @@ RSpec.describe User, type: :model do
       expect(user.unread_notifications_count).to eq(1)
     end
   end
+
+  it { is_expected.to have_many(:push_subscriptions).dependent(:destroy) }
 end

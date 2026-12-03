@@ -74,12 +74,28 @@ RSpec.describe 'PWA', type: :request do
       expect(precache_source).not_to include("'/'")
     end
 
-    it 'guards push payload parsing and points icon/badge at an existing asset' do
+    it 'guards push payload parsing and uses the monochrome badge that exists in public' do
       get '/service-worker.js'
 
       expect(response.body).to include('try {')
-      expect(response.body).to include("badge: '/icon-192.png'")
-      expect(response.body).not_to include('icon-96.png')
+      expect(response.body).to include("badge: '/badge-96.png'")
+      expect(Rails.public_path.join('badge-96.png')).to exist
+    end
+
+    it 'shows the push with its tag and actions and updates the app badge' do
+      get '/service-worker.js'
+
+      expect(response.body).to include('tag: data.tag')
+      expect(response.body).to include('actions: data.actions')
+      expect(response.body).to include('setAppBadge(data.badge_count)')
+    end
+
+    it 'opens the action url when an action is tapped and focuses an open window before opening a new one' do
+      get '/service-worker.js'
+
+      expect(response.body).to include('event.action')
+      expect(response.body).to include('client.navigate(url)')
+      expect(response.body).to include('clients.openWindow(url)')
     end
   end
 end

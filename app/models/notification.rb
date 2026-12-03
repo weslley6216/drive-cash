@@ -12,6 +12,8 @@ class Notification < ApplicationRecord
   scope :visible, -> { where(dismissed_at: nil) }
   scope :chronological, -> { order(created_at: :desc) }
   scope :recent, -> { chronological.limit(INDEX_LIMIT) }
+  scope :unpushed, -> { where(pushed_at: nil) }
+  scope :created_since, ->(time) { where(created_at: time..) }
 
   def self.mark_all_read!
     update_all(read_at: Time.current)
@@ -30,4 +32,6 @@ class Notification < ApplicationRecord
   def dismiss!
     update!(dismissed_at: Time.current) unless dismissed_at
   end
+
+  def mark_pushed! = update!(pushed_at: Time.current)
 end

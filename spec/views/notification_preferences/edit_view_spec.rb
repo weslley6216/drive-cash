@@ -19,7 +19,8 @@ RSpec.describe NotificationPreferences::EditView, type: :component do
 
     expect(html).to include('>Escolha o que o DriveCash te avisa</p>')
     expect(html).to include('>Escolha o que o DriveCash te avisa. Salva na hora.</p>')
-    expect(html).to include('>Desligar um aviso não apaga os que já chegaram. Os avisos aparecem na central de notificações (sino).</p>')
+    expect(html).to include('>Desligar um aviso não apaga os que já chegaram. Os avisos aparecem na central de notificações (sino). ' \
+                            'No celular, se ativado, chegam às 6h o resumo semanal, o lembrete de registrar e a meta não batida.</p>')
     expect(html).to include('>Desligar um aviso não apaga os que já chegaram.</p>')
     expect(html).to include('Conta')
     expect(html).to include('Notificações')

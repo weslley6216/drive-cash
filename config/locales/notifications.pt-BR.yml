@@ -32,7 +32,7 @@ pt-BR:
       title: "Avisos"
       mobile_subtitle: "Escolha o que o DriveCash te avisa"
       desktop_subtitle: "Escolha o que o DriveCash te avisa. Salva na hora."
-      mobile_note: "Desligar um aviso não apaga os que já chegaram. Os avisos aparecem na central de notificações (sino)."
+      mobile_note: "Desligar um aviso não apaga os que já chegaram. Os avisos aparecem na central de notificações (sino). No celular, se ativado, chegam às 6h o resumo semanal, o lembrete de registrar e a meta não batida."
       desktop_note: "Desligar um aviso não apaga os que já chegaram."
       back: "Voltar"
       breadcrumb:
@@ -57,6 +57,19 @@ pt-BR:
         log_reminder:
           title: "Lembrete de registrar"
           when: "No máximo 1 por dia, só em dias que você costuma rodar."
+    push:
+      card:
+        title: "Notificações neste aparelho"
+        description: "Resumo da semana e lembretes no celular, mesmo com o app fechado"
+        states:
+          blocked: "Notificações bloqueadas nas configurações do navegador"
+          unsupported: "Este navegador não recebe notificações"
+          ios_install: "Para receber no iPhone, adicione o DriveCash à Tela de Início (Compartilhar → Adicionar à Tela de Início)"
+      invite:
+        title: "Quer receber o resumo da semana e lembretes no celular?"
+        subtitle: "Chegam às 6h da manhã, só o que você ainda não viu."
+        enable: "Ativar"
+        later: "Agora não"
     kinds:
       maintenance_due:
         title_overdue: "Manutenção vencida: %{item}"

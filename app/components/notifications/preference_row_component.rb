@@ -43,20 +43,8 @@ module Notifications
     end
 
     def toggle_control
-      label(class: 'relative w-11 h-6 rounded-full flex-shrink-0 block') do
-        input(
-          type:    'checkbox',
-          name:    'enabled',
-          value:   'true',
-          checked: @row.enabled,
-          class:   'sr-only peer',
-          aria:    { label: @row.title },
-          data:    { action: 'change->auto-submit#submit' }
-        )
-        span(class: 'absolute inset-0 rounded-full transition bg-slate-300 peer-checked:bg-blue-600 ' \
-                     'peer-focus-visible:ring-2 peer-focus-visible:ring-blue-400 peer-focus-visible:ring-offset-2')
-        span(class: 'absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition peer-checked:left-[22px]')
-      end
+      render Notifications::ToggleSwitchComponent.new(checked: @row.enabled, aria_label: @row.title, name: 'enabled',
+                                                      value: 'true', data: { action: 'change->auto-submit#submit' })
     end
   end
 end

@@ -34,6 +34,15 @@ RSpec.describe 'Notifications', type: :request do
         expect(response.body).not_to include(I18n.t('notifications.index.read_all'))
       end
 
+      it 'clears the system tray and syncs the app badge when the center opens' do
+        create(:notification, user: user)
+
+        get notifications_path
+
+        expect(response.body).to include('data-app-badge-clear-tray-value="true"')
+        expect(response.body).to include('data-app-badge-count-value="1"')
+      end
+
       it 'groups notifications by time bucket' do
         create(:notification, user: user, kind: 'tank_low', data: { 'status' => 'negative' }, created_at: Time.current)
         create(:notification, user: user, kind: 'log_reminder', created_at: 3.weeks.ago)
@@ -151,6 +160,35 @@ RSpec.describe 'Notifications', type: :request do
 
       expect(response).to have_http_status(:not_found)
       expect(notification.reload.read_at).to be_nil
+    end
+  end
+
+  describe 'GET /notifications/:id/open' do
+    before { login_as(user) }
+
+    it 'marks the notification read and redirects to its destination when the push is tapped' do
+      notification = create(:notification, user: user, kind: 'log_reminder', data: { 'date' => '2026-07-14' })
+
+      get open_notification_path(notification)
+
+      expect(response).to redirect_to('/history?focus_day=2026-07-13&highlight=day-2026-07-13')
+      expect(notification.reload.read_at).to be_present
+    end
+
+    it 'redirects to the inline destination when the push action is tapped' do
+      notification = create(:notification, user: user, kind: 'log_reminder', data: { 'date' => '2026-07-14' })
+
+      get open_notification_path(notification, via: 'inline')
+
+      expect(response).to redirect_to('/records/new?date=2026-07-13')
+    end
+
+    it 'returns 404 for another user notification' do
+      notification = create(:notification, user: create(:user))
+
+      get open_notification_path(notification)
+
+      expect(response).to have_http_status(:not_found)
     end
   end
 
