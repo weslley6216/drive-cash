@@ -7,7 +7,7 @@ RSpec.describe 'Notifications', type: :system, js: true do
     travel_to Time.zone.local(2026, 11, 11, 10, 0)
 
     @vehicle = create(:vehicle, user: current_user, odometer_km: 160_928)
-    @oil = create(:maintenance, vehicle: @vehicle, last_done_km: 160_928, interval_km: 5_000)
+    @oil = create(:maintenance, vehicle: @vehicle, name: 'Troca de óleo', last_done_km: 160_928, interval_km: 5_000)
 
     login_as(current_user)
   end
