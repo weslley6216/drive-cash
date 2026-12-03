@@ -10,7 +10,7 @@ Aplicação Rails 8.1 para motoristas de delivery/gig workers rastrearem gastos 
 - **Frontend**: Phlex 2.2 (componentes Ruby, sem ERB), Stimulus, Turbo, Tailwind CSS
 - **LLM**: Groq (primário, openai/gpt-oss-120b) + Gemini (fallback), via Faraday
 - **Testes**: RSpec, Factory Bot, SimpleCov (100% coverage obrigatório), Capybara + Cuprite (system specs de celular/desktop em spec/system), WebMock + VCR (rede externa bloqueada na suíte; cassetes só do adapter Groq, regravação com `VCR_RECORD=1`)
-- **Deploy**: Northflank (free tier — 0,1 vCPU/256MB, Puma single mode, Solid Queue dentro do Puma), push na `main` dispara build+rollout
+- **Deploy**: Northflank (free tier — 0,1 vCPU/256MB, Puma single mode, Solid Queue dentro do Puma), o job `deploy` do CI dispara build+rollout pela API do Northflank depois do `test` verde na `main` (auto-build do Northflank desligado)
 - **Locale**: pt-BR, fuso Brasília
 
 ## Comandos essenciais
