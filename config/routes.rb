@@ -11,6 +11,7 @@ Rails.application.routes.draw do
   resource :plan, only: %i[show update], controller: 'plans'
   get '/coming_soon', to: 'application#coming_soon', as: :coming_soon
   resource :notification_preferences, only: %i[edit update]
+  resource :push_subscription, only: %i[create destroy]
   resources :notifications, only: %i[index destroy] do
     collection do
       patch :read_all
