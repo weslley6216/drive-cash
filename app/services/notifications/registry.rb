@@ -9,14 +9,15 @@ module Notifications
       Generators::LogReminder
     ].freeze
 
-    EVENT_GENERATORS = [
-      Generators::MaintenanceDue,
-      Generators::TankLow,
-      Generators::GoalReached
+    PUSH_GENERATORS = [
+      Generators::GoalMissed,
+      Generators::WeeklySummary,
+      Generators::LogReminder
     ].freeze
 
     def self.kind_for(generator) = generator.name.demodulize.underscore
 
     KINDS = GENERATORS.map { |generator| kind_for(generator) }.freeze
+    PUSH_KINDS = PUSH_GENERATORS.map { |generator| kind_for(generator) }.freeze
   end
 end

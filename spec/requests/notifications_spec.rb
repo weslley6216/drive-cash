@@ -175,15 +175,12 @@ RSpec.describe 'Notifications', type: :request do
       expect(notification.reload.read_at).to be_present
     end
 
-    it 'redirects to the page with the modal when the push action is tapped' do
-      notification = create(:notification, user: user, kind: 'maintenance_due',
-                                           data: { 'maintenance_id' => 1, 'status' => 'overdue',
-                                                   'name' => 'Troca de óleo', 'km_until' => -412,
-                                                   'interval_km' => 5_000 })
+    it 'redirects to the inline destination when the push action is tapped' do
+      notification = create(:notification, user: user, kind: 'log_reminder', data: { 'date' => '2026-07-14' })
 
-      get open_notification_path(notification, via: 'push')
+      get open_notification_path(notification, via: 'inline')
 
-      expect(response).to redirect_to('/vehicle?highlight=maintenance_1&modal=%2Fmaintenances%2F1%2Fmark_done%2Fnew')
+      expect(response).to redirect_to('/records/new?date=2026-07-13')
     end
 
     it 'returns 404 for another user notification' do

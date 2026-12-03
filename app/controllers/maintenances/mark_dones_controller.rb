@@ -3,9 +3,6 @@ module Maintenances
     include RequiresVehicle
     include RequiresOwnedMaintenance
     include MarkDoneResponse
-    include SweepsNotifications
-
-    sweeps_notifications only: :update
 
     def new
       render Maintenances::MarkDoneFormView.new(request: Maintenances::MarkDoneRequest.new(maintenance: @maintenance))

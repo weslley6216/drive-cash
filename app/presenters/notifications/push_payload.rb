@@ -25,7 +25,7 @@ module Notifications
     def actions
       return [] unless @row.inline_action
 
-      [{ action: 'inline', title: @row.inline_action.label, url: open_notification_path(@notification, via: 'push') }]
+      [{ action: 'inline', title: @row.inline_action.label, url: open_notification_path(@notification, via: 'inline') }]
     end
   end
 end

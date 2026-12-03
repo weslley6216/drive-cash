@@ -1,8 +1,4 @@
 class EarningsController < ApplicationController
-  include SweepsNotifications
-
-  sweeps_notifications only: :update
-
   before_action :find_earning, only: [:show, :edit, :update, :destroy]
 
   def show

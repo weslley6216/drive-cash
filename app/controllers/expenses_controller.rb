@@ -1,8 +1,4 @@
 class ExpensesController < ApplicationController
-  include SweepsNotifications
-
-  sweeps_notifications only: :update
-
   before_action :find_expense, only: [:show, :edit, :update, :destroy]
 
   def show

@@ -80,34 +80,4 @@ RSpec.describe Notifications::Sweeper do
 
     expect(user.notifications.where(kind: 'goal_missed').count).to eq(1)
   end
-
-  it 'runs only the given generators' do
-    create(:earning, user: user, date: Date.new(2026, 7, 6))
-    create(:earning, user: user, date: Date.new(2026, 6, 29))
-
-    created = described_class.new(user: user, date: date, generators: Notifications::Registry::EVENT_GENERATORS).call
-
-    expect(created).to be_empty
-  end
-
-  it 'skips a disabled kind among the given generators' do
-    create(:goal, user: user, kind: 'weekly', metric: 'earnings', target_amount: 100,
-                  period_start: Date.new(2026, 7, 13), period_end: Date.new(2026, 7, 19))
-    create(:earning, user: user, date: date, amount: 200)
-    user.update!(notification_preferences: { 'goal_reached' => false })
-
-    created = described_class.new(user: user, date: date, generators: Notifications::Registry::EVENT_GENERATORS).call
-
-    expect(created).to be_empty
-  end
-
-  it 'creates an event notification from the given generators' do
-    create(:goal, user: user, kind: 'weekly', metric: 'earnings', target_amount: 100,
-                  period_start: Date.new(2026, 7, 13), period_end: Date.new(2026, 7, 19))
-    create(:earning, user: user, date: date, amount: 200)
-
-    created = described_class.new(user: user, date: date, generators: Notifications::Registry::EVENT_GENERATORS).call
-
-    expect(created.map(&:kind)).to eq(['goal_reached'])
-  end
 end

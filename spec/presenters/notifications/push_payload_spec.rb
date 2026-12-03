@@ -30,13 +30,14 @@ RSpec.describe Notifications::PushPayload do
     expect(described_class.call(notification)[:badge_count]).to eq(2)
   end
 
-  it 'offers the inline action as a push action' do
-    notification = create(:notification, user: user, kind: 'maintenance_due', data: maintenance_data)
+  it 'offers the inline action of the notification center as a push action' do
+    travel_to Date.new(2026, 7, 14)
+    notification = create(:notification, user: user, kind: 'log_reminder', data: { 'date' => '2026-07-14' })
 
     payload = described_class.call(notification)
 
-    expect(payload[:actions]).to eq([{ action: 'inline', title: 'Marcar como feita',
-                                       url: "/notifications/#{notification.id}/open?via=push" }])
+    expect(payload[:actions]).to eq([{ action: 'inline', title: 'Lançar ontem',
+                                       url: "/notifications/#{notification.id}/open?via=inline" }])
   end
 
   it 'offers no action for a kind without an inline action' do

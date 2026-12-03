@@ -13,7 +13,8 @@ module Notifications
     private
 
     def pending
-      @user.notifications.visible.unpushed.created_since(WINDOW.ago)
+      @user.notifications.visible.unread.unpushed.created_since(WINDOW.ago)
+        .where(kind: Registry::PUSH_KINDS)
         .where.not(kind: @user.notification_settings.disabled_kinds)
     end
   end
