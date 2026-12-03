@@ -1,5 +1,5 @@
 class FlashComponent < ApplicationComponent
-  TOAST_COMPONENTS = { 'undo' => UndoToastComponent, 'muted' => Notifications::MutedToastComponent }.freeze
+  TOAST_COMPONENTS = { 'undo' => UndoToastComponent, 'muted' => Notifications::MutedToastComponent, 'pill' => PillToastComponent }.freeze
 
   def initialize(flash:, inline: false)
     @flash = flash
