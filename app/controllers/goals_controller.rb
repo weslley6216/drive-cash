@@ -1,4 +1,8 @@
 class GoalsController < ApplicationController
+  include SweepsNotifications
+
+  sweeps_notifications
+
   before_action :find_goal, only: %i[edit update destroy]
   before_action :reject_ended_goal, only: %i[edit update]
   before_action :load_filters, only: :index

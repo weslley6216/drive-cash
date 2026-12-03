@@ -1,6 +1,9 @@
 class RefuelingsController < ApplicationController
   include RequiresVehicle
   include RefuelingSaveResponse
+  include SweepsNotifications
+
+  sweeps_notifications
 
   before_action :find_refueling, only: %i[show edit update destroy]
 

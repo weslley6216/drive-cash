@@ -1,5 +1,8 @@
 class MaintenancesController < ApplicationController
   include RequiresVehicle
+  include SweepsNotifications
+
+  sweeps_notifications
 
   before_action :find_maintenance, only: %i[edit update destroy]
 

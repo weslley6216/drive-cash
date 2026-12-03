@@ -1,4 +1,8 @@
 class VehiclesController < ApplicationController
+  include SweepsNotifications
+
+  sweeps_notifications only: :update
+
   def show
     @vehicle = current_user.vehicle
     if @vehicle

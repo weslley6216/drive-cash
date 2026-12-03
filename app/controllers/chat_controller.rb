@@ -2,6 +2,9 @@ class ChatController < ApplicationController
   include ChatSession
   include CajuMonthlyLimit
   include VoiceTranscriptionResponse
+  include SweepsNotifications
+
+  sweeps_notifications only: :confirm
 
   def index
     render Chat::IndexView.new(messages: chat_history)

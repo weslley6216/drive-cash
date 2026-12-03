@@ -1,5 +1,8 @@
 class RecordsController < ApplicationController
   include RecordCreateNotice
+  include SweepsNotifications
+
+  sweeps_notifications only: :create
 
   def new
     render new_view(type: params[:type].presence || 'earning', date: Records::RequestedDate.call(params[:date]))
