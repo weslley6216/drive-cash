@@ -75,5 +75,13 @@ RSpec.describe FlashComponent, type: :component do
 
       expect(html).to include('text-blue-300')
     end
+
+    it 'renders the pill toast for the pill key' do
+      component = FlashComponent.new(flash: { pill: 'Foto removida' })
+      html = view_context.render(component)
+
+      expect(html).to include('rounded-2xl shadow-lg')
+      expect(html).to include('Foto removida')
+    end
   end
 end

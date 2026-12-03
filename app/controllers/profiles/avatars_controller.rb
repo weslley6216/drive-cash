@@ -7,5 +7,10 @@ module Profiles
         redirect_to edit_profile_path, alert: current_user.errors.full_messages.to_sentence
       end
     end
+
+    def destroy
+      current_user.avatar.purge_later
+      redirect_to edit_profile_path, flash: { pill: t('.removed') }
+    end
   end
 end

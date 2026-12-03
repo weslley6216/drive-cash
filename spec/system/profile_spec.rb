@@ -20,7 +20,7 @@ RSpec.describe 'Profile', type: :system, js: true do
   it 'puts the 32px camera button on the bottom-right corner of the 84px avatar on a phone' do
     visit edit_profile_path
 
-    camera = find("label[for='avatar-input']")
+    camera = find("label[for='avatar-input'][aria-label='#{I18n.t('profiles.edit_view.change_photo')}']")
     avatar = box(camera.find(:xpath, '..'))
     button = box(camera)
 
@@ -31,10 +31,13 @@ RSpec.describe 'Profile', type: :system, js: true do
     expect(page).to fit_the_phone_width
   end
 
-  it 'uploads the chosen photo resized to a JPEG right after it is picked and shows it in the avatar' do
+  it 'uploads the framed photo as a JPEG only after Usar foto and shows it in the avatar' do
     visit edit_profile_path
-
     attach_file I18n.t('profiles.edit_view.change_photo'), Rails.root.join('spec/fixtures/files/avatar.png'), make_visible: true
+    expect(page).to have_css('[role="dialog"]', text: I18n.t('profiles.edit_view.crop_title'))
+    expect(current_user.reload.avatar).not_to be_attached
+
+    click_button I18n.t('profiles.edit_view.use_photo')
 
     expect(page).to have_css("img.object-cover[src*='/rails/active_storage/blobs/redirect/']")
     expect(current_user.reload.avatar.blob.content_type).to eq('image/jpeg')
@@ -45,6 +48,7 @@ RSpec.describe 'Profile', type: :system, js: true do
     visit edit_profile_path
 
     attach_file I18n.t('profiles.edit_view.change_photo'), Rails.root.join('spec/fixtures/files/avatar.png'), make_visible: true
+    click_button I18n.t('profiles.edit_view.use_photo')
     photo = find("img.object-cover[src*='/rails/active_storage/blobs/redirect/']")
 
     red = photo.evaluate_async_script(<<~JS)
@@ -62,6 +66,125 @@ RSpec.describe 'Profile', type: :system, js: true do
     expect(red).to be > 100
   end
 
+  it 'frames the chosen photo full screen on a phone with the circular mask and the zoom controls' do
+    visit edit_profile_path
+
+    attach_file I18n.t('profiles.edit_view.change_photo'), Rails.root.join('spec/fixtures/files/avatar_split.png'), make_visible: true
+
+    dialog = find('[role="dialog"].bg-slate-950', text: I18n.t('profiles.edit_view.crop_title'))
+    expect(dialog).to have_text(I18n.t('profiles.edit_view.crop_hint_phone'))
+    expect(box(dialog)['width'].round).to eq(390)
+    expect(box(dialog)['height'].round).to eq(844)
+    expect(box(dialog.find('[data-avatar-crop-target="mask"]'))['width'].round).to eq(304)
+    expect(dialog).to have_button(I18n.t('profiles.edit_view.zoom_out'))
+    expect(dialog).to have_button(I18n.t('profiles.edit_view.use_photo'))
+    expect(page).to fit_the_phone_width
+  end
+
+  it 'crops the part of the photo dragged into the circle' do
+    visit edit_profile_path
+    attach_file I18n.t('profiles.edit_view.change_photo'), Rails.root.join('spec/fixtures/files/avatar_split.png'), make_visible: true
+    area = find('[data-avatar-crop-target="area"]')
+    center = box(area)
+    start_x = center['x'] + (center['width'] / 2)
+    start_y = center['y'] + (center['height'] / 2)
+    page.execute_script(<<~JS, area, start_x, start_y, start_x + 150, start_y)
+      const [element, startX, startY, endX, endY] = arguments
+      const fire = (type, x, y) => element.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, pointerId: 1 }))
+      fire('pointerdown', startX, startY)
+      fire('pointermove', endX, endY)
+      fire('pointerup', endX, endY)
+    JS
+
+    click_button I18n.t('profiles.edit_view.use_photo')
+
+    photo = find("img.object-cover[src*='/rails/active_storage/blobs/redirect/']")
+    red, blue = photo.evaluate_async_script(<<~JS)
+      const done = arguments[0]
+      const canvas = document.createElement('canvas')
+      canvas.width = 1
+      canvas.height = 1
+      const draw = () => {
+        canvas.getContext('2d').drawImage(this, 0, 0, 1, 1)
+        const pixel = canvas.getContext('2d').getImageData(0, 0, 1, 1).data
+        done([pixel[0], pixel[2]])
+      }
+      this.complete ? draw() : this.addEventListener('load', draw)
+    JS
+    expect(red).to be > 200
+    expect(blue).to be < 60
+  end
+
+  it 'keeps the photo still when one finger of a pinch lifts and the other goes on dragging' do
+    visit edit_profile_path
+    attach_file I18n.t('profiles.edit_view.change_photo'), Rails.root.join('spec/fixtures/files/avatar_split.png'), make_visible: true
+    area = find('[data-avatar-crop-target="area"]')
+    center_x = box(area)['x'] + (box(area)['width'] / 2)
+    center_y = box(area)['y'] + (box(area)['height'] / 2)
+
+    page.execute_script(<<~JS, area, center_x, center_y)
+      const [element, centerX, centerY] = arguments
+      const fire = (type, pointerId, x) => element.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x, clientY: centerY, pointerId }))
+      fire('pointerdown', 1, centerX)
+      fire('pointerdown', 2, centerX + 100)
+      fire('pointermove', 2, centerX + 140)
+      fire('pointerup', 1, centerX)
+      fire('pointermove', 2, centerX + 141)
+    JS
+
+    expect(find_field(I18n.t('profiles.edit_view.zoom')).value).to eq('40')
+    expect(find('[data-avatar-crop-target="image"]')[:style]).to include('translate(calc(-50% + 1px), calc(-50% + 0px))')
+  end
+
+  it 'zooms the photo in steps of ten with the 44px plus and minus buttons beside the slider' do
+    visit edit_profile_path
+    attach_file I18n.t('profiles.edit_view.change_photo'), Rails.root.join('spec/fixtures/files/avatar_split.png'), make_visible: true
+    click_button I18n.t('profiles.edit_view.zoom_in')
+    click_button I18n.t('profiles.edit_view.zoom_in')
+
+    click_button I18n.t('profiles.edit_view.zoom_out')
+
+    expect(find_field(I18n.t('profiles.edit_view.zoom')).value).to eq('10')
+    expect(find('[data-avatar-crop-target="image"]')[:style]).to match(/scale\(1\.3\d*\)/)
+    expect(box(find_button(I18n.t('profiles.edit_view.zoom_in')))['width'].round).to eq(44)
+  end
+
+  it 'closes the framing without uploading when Cancelar is tapped' do
+    visit edit_profile_path
+    attach_file I18n.t('profiles.edit_view.change_photo'), Rails.root.join('spec/fixtures/files/avatar.png'), make_visible: true
+
+    click_button I18n.t('profiles.edit_view.cancel')
+
+    expect(page).to have_no_css('[role="dialog"]', text: I18n.t('profiles.edit_view.crop_title'))
+    expect(find('#avatar-input', visible: :all).value).to eq('')
+    expect(current_user.reload.avatar).not_to be_attached
+  end
+
+  it 'turns Usar foto into Enviando… while the framed photo is being sent' do
+    visit edit_profile_path
+    page.execute_script("document.getElementById('avatar-form').addEventListener('submit', (event) => event.preventDefault())")
+    attach_file I18n.t('profiles.edit_view.change_photo'), Rails.root.join('spec/fixtures/files/avatar.png'), make_visible: true
+
+    click_button I18n.t('profiles.edit_view.use_photo')
+
+    expect(page).to have_button(I18n.t('profiles.edit_view.uploading'), disabled: true)
+    expect(page).to have_css('[role="dialog"] button.bg-blue-600\/80 .animate-spin')
+  end
+
+  it 'frames the photo in a 400px modal that closes on the X on the desktop' do
+    emulate_desktop_screen
+    visit edit_profile_path
+    attach_file I18n.t('profiles.edit_view.change_photo'), Rails.root.join('spec/fixtures/files/avatar.png'), make_visible: true
+    dialog = find('[role="dialog"]', text: I18n.t('profiles.edit_view.crop_title'))
+    expect(box(dialog)['width'].round).to eq(400)
+    expect(dialog).to have_text(I18n.t('profiles.edit_view.crop_hint_desktop'))
+
+    dialog.click_button I18n.t('profiles.edit_view.close')
+
+    expect(page).to have_no_css('[role="dialog"]', text: I18n.t('profiles.edit_view.crop_title'))
+    expect(current_user.reload.avatar).not_to be_attached
+  end
+
   it 'refuses a file that is not a photo with the Portuguese message and keeps the initial' do
     visit edit_profile_path
 
@@ -70,6 +193,84 @@ RSpec.describe 'Profile', type: :system, js: true do
     expect(page).to have_text('Foto deve ser JPG, PNG ou WebP')
     expect(page).to have_no_css('img.object-cover')
     expect(current_user.reload.avatar).not_to be_attached
+  end
+
+  context 'with a photo' do
+    let(:current_user) { create(:user, name: 'Joana Motorista') }
+
+    before { current_user.avatar.attach(io: file_fixture('avatar.png').open, filename: 'avatar.png', content_type: 'image/png') }
+
+    it 'opens the photo sheet with change, remove in red and cancel on a phone' do
+      visit edit_profile_path
+
+      click_button I18n.t('profiles.edit_view.photo_actions')
+
+      sheet = find('[role="dialog"]', text: I18n.t('profiles.edit_view.photo_actions_title'))
+      expect(sheet).to have_css("label[for='avatar-input']", text: I18n.t('profiles.edit_view.change_photo'))
+      expect(sheet).to have_css('button.text-red-600', text: I18n.t('profiles.edit_view.remove_photo'))
+      expect(sheet).to have_button(I18n.t('profiles.edit_view.cancel'))
+      expect((box(sheet)['y'] + box(sheet)['height']).round).to eq(844)
+      expect(page).to fit_the_phone_width
+    end
+
+    it 'opens the photo actions from the camera button too' do
+      visit edit_profile_path
+
+      click_button I18n.t('profiles.edit_view.change_photo')
+
+      expect(page).to have_css('[role="dialog"]', text: I18n.t('profiles.edit_view.photo_actions_title'))
+    end
+
+    it 'closes the photo sheet on Cancelar without removing the photo' do
+      visit edit_profile_path
+      click_button I18n.t('profiles.edit_view.photo_actions')
+
+      click_button I18n.t('profiles.edit_view.cancel')
+
+      expect(page).to have_no_css('[role="dialog"]', text: I18n.t('profiles.edit_view.photo_actions_title'))
+      expect(current_user.reload.avatar).to be_attached
+    end
+
+    it 'removes the photo without confirmation and shows Foto removida centered under the header on a phone' do
+      visit edit_profile_path
+      expect(page).to have_css("img.object-cover[src*='/rails/active_storage/blobs/redirect/']")
+      click_button I18n.t('profiles.edit_view.photo_actions')
+
+      click_button I18n.t('profiles.edit_view.remove_photo')
+
+      pill = find('[role="status"] div', text: I18n.t('profiles.avatars.destroy.removed'))
+      expect(page).to have_css("label[aria-label='#{I18n.t('profiles.edit_view.choose_photo')}']", text: 'J')
+      expect((box(pill)['x'] + (box(pill)['width'] / 2)).round).to eq(195)
+      expect(box(pill)['y'].round).to eq(132)
+      expect(current_user.reload.avatar).not_to be_attached
+      expect(page).to fit_the_phone_width
+    end
+
+    it 'anchors the 208px photo popover under the avatar on the desktop' do
+      emulate_desktop_screen
+      visit edit_profile_path
+
+      click_button I18n.t('profiles.edit_view.photo_actions')
+
+      popover = find('[role="menu"]')
+      avatar = box(find_button(I18n.t('profiles.edit_view.photo_actions')))
+      expect(box(popover)['width'].round).to eq(208)
+      expect((box(popover)['x'] + 104 - avatar['x'] - (avatar['width'] / 2)).round).to eq(0)
+      expect(box(popover)['y']).to be > (avatar['y'] + avatar['height'])
+      expect(popover).to have_css('button.text-red-600', text: I18n.t('profiles.edit_view.remove_photo'))
+      expect(page).to have_no_css('[role="dialog"]', text: I18n.t('profiles.edit_view.photo_actions_title'))
+    end
+
+    it 'closes the photo popover on a click outside it on the desktop' do
+      emulate_desktop_screen
+      visit edit_profile_path
+      click_button I18n.t('profiles.edit_view.photo_actions')
+      expect(page).to have_css('[role="menu"]')
+
+      find('header', text: I18n.t('profiles.edit_view.heading')).click
+
+      expect(page).to have_no_css('[role="menu"]')
+    end
   end
 
   it 'shows the inline error on the name field without leaving the phone form' do
