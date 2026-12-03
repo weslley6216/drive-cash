@@ -246,6 +246,56 @@ RSpec.describe 'Profile', type: :system, js: true do
     end
   end
 
+  it 'opens with the save button disabled in slate until a field changes on a phone' do
+    visit edit_profile_path
+
+    expect(page).to have_button(I18n.t('profiles.edit_view.save'), disabled: true)
+    expect(computed('#profile-form button[data-save-state-target="idle"]', 'cursor')).to eq('not-allowed')
+    expect(computed('#profile-form button[data-save-state-target="idle"]', 'backgroundColor')).to eq('rgb(226, 232, 240)')
+    expect(computed('#profile-form button[data-save-state-target="idle"]', 'color')).to eq('rgb(148, 163, 184)')
+    expect(page).to fit_the_phone_width
+  end
+
+  it 'enables the save button when the phone changes and disables it again when the change is undone' do
+    visit edit_profile_path
+    fill_in I18n.t('profiles.edit_view.phone'), with: '(21) 90000-0000'
+    expect(page).to have_button(I18n.t('profiles.edit_view.save'), disabled: false)
+
+    fill_in I18n.t('profiles.edit_view.phone'), with: '(11) 98765-4321'
+
+    expect(page).to have_button(I18n.t('profiles.edit_view.save'), disabled: true)
+    expect(page).to fit_the_phone_width
+  end
+
+  it 'enables the save button when the name changes' do
+    visit edit_profile_path
+
+    fill_in I18n.t('profiles.edit_view.name'), with: 'Joana Motorista'
+
+    expect(page).to have_button(I18n.t('profiles.edit_view.save'), disabled: false)
+    expect(computed('#profile-form button[data-save-state-target="idle"]', 'cursor')).to eq('pointer')
+  end
+
+  it 'opens with the save button disabled on the desktop topbar' do
+    emulate_desktop_screen
+
+    visit edit_profile_path
+
+    topbar = find('header', text: I18n.t('profiles.edit_view.heading'))
+    expect(topbar).to have_button(I18n.t('profiles.edit_view.save'), disabled: true)
+    expect(computed('header button[data-save-state-target="idle"]', 'cursor')).to eq('not-allowed')
+  end
+
+  it 'keeps the save button enabled after a validation error because the form still differs from the saved data' do
+    visit edit_profile_path
+    fill_in I18n.t('profiles.edit_view.name'), with: ''
+
+    click_button I18n.t('profiles.edit_view.save')
+
+    expect(page).to have_css('p.text-red-600', text: I18n.t('errors.messages.blank'))
+    expect(page).to have_button(I18n.t('profiles.edit_view.save'), disabled: false)
+  end
+
   it 'shows the inline error on the name field without leaving the phone form' do
     visit edit_profile_path
     fill_in I18n.t('profiles.edit_view.name'), with: ''
@@ -267,7 +317,7 @@ RSpec.describe 'Profile', type: :system, js: true do
     bell = topbar.find(:link, 'Notificações, 1 não lida')
 
     expect(topbar).to have_text(I18n.t('profiles.edit_view.desktop_subtitle'))
-    expect(box(topbar.find(:button, I18n.t('profiles.edit_view.save')))['width'].round).to eq(220)
+    expect(box(topbar.find(:button, I18n.t('profiles.edit_view.save'), disabled: true))['width'].round).to eq(220)
     expect(bell).to have_css('span.bg-red-500', text: '1')
     expect(bell.evaluate_script('this.previousElementSibling.className')).to eq('w-px h-6 bg-slate-200')
   end
@@ -286,6 +336,7 @@ RSpec.describe 'Profile', type: :system, js: true do
   it 'turns the save button into the spinner while the profile is being submitted on a phone' do
     visit edit_profile_path
     page.execute_script("document.getElementById('profile-form').addEventListener('submit', (event) => event.preventDefault())")
+    fill_in I18n.t('profiles.edit_view.name'), with: 'Joana Motorista'
 
     click_button I18n.t('profiles.edit_view.save')
 
@@ -297,6 +348,7 @@ RSpec.describe 'Profile', type: :system, js: true do
   it 'brings the save button back from the spinner when the submission fails on a phone' do
     visit edit_profile_path
     page.execute_script("document.getElementById('profile-form').addEventListener('submit', (event) => event.preventDefault())")
+    fill_in I18n.t('profiles.edit_view.name'), with: 'Joana Motorista'
     click_button I18n.t('profiles.edit_view.save')
     expect(page).to have_css('#profile-form button.bg-blue-600\/80', text: I18n.t('profiles.edit_view.saving'))
 
@@ -309,14 +361,14 @@ RSpec.describe 'Profile', type: :system, js: true do
     expect(page).to fit_the_phone_width
   end
 
-  it 'shows Salvo! in emerald after saving and returns to the idle button on a phone' do
+  it 'shows Salvo! in emerald after saving and returns to the disabled button on a phone' do
     visit edit_profile_path
     fill_in I18n.t('profiles.edit_view.name'), with: 'Joana Motorista'
 
     click_button I18n.t('profiles.edit_view.save')
 
     expect(page).to have_css('#profile-form button.bg-emerald-500', text: I18n.t('profiles.edit_view.saved'))
-    expect(page).to have_css('#profile-form button.bg-blue-600', text: I18n.t('profiles.edit_view.save'))
+    expect(page).to have_css('#profile-form button[data-save-state-target="idle"]:disabled', text: I18n.t('profiles.edit_view.save'))
     expect(current_user.reload.name).to eq('Joana Motorista')
     expect(page).to fit_the_phone_width
   end
