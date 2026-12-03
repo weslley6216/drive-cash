@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_030000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -116,16 +116,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_160000) do
   end
 
   create_table "maintenances", force: :cascade do |t|
-    t.integer "category"
     t.datetime "created_at", null: false
     t.decimal "estimated_cost", precision: 10, scale: 2
     t.integer "interval_km"
     t.integer "last_done_km"
     t.datetime "updated_at", null: false
     t.bigint "vehicle_id", null: false
-    t.string "name"
-    t.string "name_key"
-    t.string "kind"
+    t.string "name", null: false
+    t.string "name_key", null: false
+    t.string "kind", null: false
     t.index ["vehicle_id", "name_key"], name: "index_maintenances_on_vehicle_id_and_name_key", unique: true
     t.index ["vehicle_id"], name: "index_maintenances_on_vehicle_id"
   end

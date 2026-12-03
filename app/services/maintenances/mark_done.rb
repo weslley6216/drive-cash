@@ -20,8 +20,6 @@ module Maintenances
       end
 
       Result.new(success?: true, request: @request, previous_km: previous_km)
-    rescue ActiveRecord::RecordInvalid
-      Result.new(success?: false, request: @request, previous_km: {})
     end
 
     private

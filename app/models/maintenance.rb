@@ -1,8 +1,6 @@
 class Maintenance < ApplicationRecord
   belongs_to :vehicle
 
-  self.ignored_columns += ['category']
-
   KINDS = %w[engine filters tires brakes electrical other].freeze
   MAX_NAME_LENGTH = 60
 
