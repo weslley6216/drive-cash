@@ -3,7 +3,7 @@ source 'https://rubygems.org'
 ruby '3.3.5'
 
 gem 'rails', '~> 8.1.4'
-gem 'pg', '~> 1.5'
+gem 'pg', '~> 1.7'
 gem 'solid_queue'
 gem 'solid_cache'
 gem 'puma', '>= 6.0'
