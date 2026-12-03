@@ -2,10 +2,10 @@ module Notifications
   class PushDelivery
     TTL = 12.hours.to_i
 
-    def self.call(notification)
+    def self.call(notification, badge_count:)
       return unless Vapid.configured?
 
-      payload = PushPayload.call(notification).to_json
+      payload = PushPayload.call(notification, badge_count:).to_json
       notification.user.push_subscriptions.each { |subscription| deliver(subscription, payload) }
       notification.mark_pushed!
     end

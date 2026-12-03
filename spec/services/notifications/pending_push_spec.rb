@@ -18,8 +18,8 @@ RSpec.describe Notifications::PendingPush do
 
     described_class.new(user: user).call
 
-    expect(Notifications::PushDelivery).to have_received(:call).with(recent)
-    expect(Notifications::PushDelivery).to have_received(:call).with(older)
+    expect(Notifications::PushDelivery).to have_received(:call).with(recent, badge_count: 4)
+    expect(Notifications::PushDelivery).to have_received(:call).with(older, badge_count: 4)
     expect(Notifications::PushDelivery).to have_received(:call).twice
   end
 
@@ -40,8 +40,18 @@ RSpec.describe Notifications::PendingPush do
 
     described_class.new(user: user).call
 
-    expect(Notifications::PushDelivery).to have_received(:call).with(summary)
-    expect(Notifications::PushDelivery).to have_received(:call).with(missed)
+    expect(Notifications::PushDelivery).to have_received(:call).with(summary, badge_count: 2)
+    expect(Notifications::PushDelivery).to have_received(:call).with(missed, badge_count: 2)
+  end
+
+  it 'counts the unread notifications once for the whole batch' do
+    create(:notification, user: user, created_at: 2.hours.ago)
+    create(:notification, user: user, created_at: 1.hour.ago)
+    allow(user).to receive(:unread_notifications_count).and_call_original
+
+    described_class.new(user: user).call
+
+    expect(user).to have_received(:unread_notifications_count).once
   end
 
   it 'never pushes a notification born from a save' do

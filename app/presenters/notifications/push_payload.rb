@@ -2,10 +2,11 @@ module Notifications
   class PushPayload
     include Rails.application.routes.url_helpers
 
-    def self.call(notification) = new(notification).call
+    def self.call(notification, badge_count:) = new(notification, badge_count:).call
 
-    def initialize(notification)
+    def initialize(notification, badge_count:)
       @notification = notification
+      @badge_count = badge_count
       @row = Presenters.present(notification)
     end
 
@@ -15,7 +16,7 @@ module Notifications
         body:        @row.body,
         url:         open_notification_path(@notification),
         tag:         "notification-#{@notification.id}",
-        badge_count: @notification.user.unread_notifications_count,
+        badge_count: @badge_count,
         actions:     actions
       }
     end

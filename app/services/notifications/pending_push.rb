@@ -7,7 +7,8 @@ module Notifications
     end
 
     def call
-      pending.order(created_at: :asc).each { |notification| PushDelivery.call(notification) }
+      badge_count = @user.unread_notifications_count
+      pending.order(created_at: :asc).each { |notification| PushDelivery.call(notification, badge_count:) }
     end
 
     private
