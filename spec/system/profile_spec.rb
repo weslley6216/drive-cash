@@ -278,6 +278,16 @@ RSpec.describe 'Profile', type: :system, js: true do
       expect(page).to fit_the_phone_width
     end
 
+    it 'leaves 8px above the avatar so the X and the preview ring are not cut by the scrolling area on a phone' do
+      visit edit_profile_path
+
+      avatar = box(find("label[aria-label='#{I18n.t('profiles.edit_view.choose_photo')}']"))
+      content = box(find('#screen-content'))
+      button = box(find_button(I18n.t('profiles.edit_view.remove_photo')))
+      expect((avatar['y'] - content['y']).round).to eq(8)
+      expect(button['y']).to be >= content['y']
+    end
+
     it 'swaps the photo straight from the camera without a menu in between' do
       visit edit_profile_path
 

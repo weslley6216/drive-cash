@@ -54,7 +54,7 @@ module Profiles
     end
 
     def avatar
-      div(class: ('pb-6' if @user.errors[:avatar].any?),
+      div(class: class_names('pt-2 lg:pt-0', ('pb-6' if @user.errors[:avatar].any?)),
           data:  { controller:                       'avatar-crop avatar-draft',
                    action:                           'avatar-crop:cropped->avatar-draft#preview avatar-crop:unreadable->avatar-draft#reject avatar-crop:cancelled->avatar-draft#restore',
                    avatar_draft_remove_label_value:  t('.remove_photo'),
