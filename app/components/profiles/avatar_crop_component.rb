@@ -78,13 +78,7 @@ module Profiles
       button(type:  'button',
              class: 'h-12 rounded-xl lg:h-10 lg:px-5 lg:rounded-lg lg:min-w-[120px] bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold ' \
                     'flex items-center justify-center gap-2',
-             data:  { avatar_crop_target: 'use', action: 'avatar-crop#confirm' }) do
-        span(data: { avatar_crop_target: 'useLabel' }) { t('profiles.edit_view.use_photo') }
-        span(class: 'hidden items-center gap-2', data: { avatar_crop_target: 'uploadingLabel' }) do
-          span(class: 'w-4 h-4 border-2 border-white/40 border-t-white rounded-full inline-block animate-spin')
-          plain t('profiles.edit_view.uploading')
-        end
-      end
+             data:  { action: 'avatar-crop#confirm' }) { t('profiles.edit_view.use_photo') }
     end
   end
 end

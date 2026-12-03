@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 const SIDE = 256
 
 export default class extends Controller {
-  static targets = ["input", "overlay", "area", "image", "mask", "zoom", "use", "useLabel", "uploadingLabel"]
+  static targets = ["input", "overlay", "area", "image", "mask", "zoom"]
 
   connect() {
     this.offsetX = 0
@@ -18,7 +18,7 @@ export default class extends Controller {
 
     const bitmap = await createImageBitmap(file).catch(() => null)
     if (!bitmap) {
-      input.form.requestSubmit()
+      this.dispatch("unreadable")
       return
     }
 
@@ -128,12 +128,12 @@ export default class extends Controller {
   cancel() {
     this.overlayTarget.classList.add("hidden")
     this.overlayTarget.classList.remove("flex")
-    this.inputTarget.value = ""
     if (this.objectUrl) {
       URL.revokeObjectURL(this.objectUrl)
       this.objectUrl = null
     }
     this.bitmap = null
+    this.dispatch("cancelled")
   }
 
   async confirm() {
@@ -153,17 +153,15 @@ export default class extends Controller {
 
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85))
     const file = new File([blob], "avatar.jpg", { type: "image/jpeg" })
-    const transfer = new DataTransfer()
-    transfer.items.add(file)
-    this.inputTarget.files = transfer.files
 
-    this.useLabelTarget.classList.add("hidden")
-    this.uploadingLabelTarget.classList.remove("hidden")
-    this.uploadingLabelTarget.classList.add("flex")
-    this.useTarget.disabled = true
-    this.useTarget.classList.remove("bg-blue-600", "hover:bg-blue-700")
-    this.useTarget.classList.add("bg-blue-600/80")
+    this.overlayTarget.classList.add("hidden")
+    this.overlayTarget.classList.remove("flex")
+    if (this.objectUrl) {
+      URL.revokeObjectURL(this.objectUrl)
+      this.objectUrl = null
+    }
+    this.bitmap = null
 
-    this.inputTarget.form.requestSubmit()
+    this.dispatch("cropped", { detail: { file } })
   }
 }

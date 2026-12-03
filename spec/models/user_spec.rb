@@ -69,6 +69,95 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe 'pending avatar removal' do
+    let(:user) { create(:user) }
+
+    before { user.avatar.attach(io: file_fixture('avatar.png').open, filename: 'avatar.png', content_type: 'image/png') }
+
+    it 'detaches the photo on save when the removal is requested' do
+      user.remove_avatar = '1'
+
+      user.save!
+
+      expect(user.reload.avatar).not_to be_attached
+    end
+
+    it 'keeps the photo on save when the removal flag is blank' do
+      user.remove_avatar = ''
+
+      user.save!
+
+      expect(user.reload.avatar).to be_attached
+    end
+
+    it 'keeps the new photo when a removal is requested along with it' do
+      user.avatar = { io: file_fixture('avatar.png').open, filename: 'new.png', content_type: 'image/png' }
+      user.remove_avatar = '1'
+
+      user.save!
+
+      expect(user.reload.avatar.filename.to_s).to eq('new.png')
+    end
+  end
+
+  describe '#saved_profile_changes?' do
+    let(:user) { create(:user) }
+
+    it 'is true after saving only a new photo' do
+      user.avatar = { io: file_fixture('avatar.png').open, filename: 'avatar.png', content_type: 'image/png' }
+
+      user.save!
+
+      expect(user.saved_profile_changes?).to be(true)
+    end
+
+    it 'is false after a save with nothing new' do
+      reloaded = User.find(user.id)
+
+      reloaded.save!
+
+      expect(reloaded.saved_profile_changes?).to be(false)
+    end
+  end
+
+  describe '#saved_avatar_removal?' do
+    let(:user) { create(:user) }
+
+    before { user.avatar.attach(io: file_fixture('avatar.png').open, filename: 'avatar.png', content_type: 'image/png') }
+
+    it 'is true after saving a pending removal' do
+      user.remove_avatar = '1'
+
+      user.save!
+
+      expect(user.saved_avatar_removal?).to be(true)
+    end
+
+    it 'is false after saving a new photo' do
+      user.avatar = { io: file_fixture('avatar.png').open, filename: 'new.png', content_type: 'image/png' }
+
+      user.save!
+
+      expect(user.saved_avatar_removal?).to be(false)
+    end
+  end
+
+  describe '#avatar_persisted?' do
+    let(:user) { create(:user) }
+
+    it 'is true for a saved photo' do
+      user.avatar.attach(io: file_fixture('avatar.png').open, filename: 'avatar.png', content_type: 'image/png')
+
+      expect(user.avatar_persisted?).to be(true)
+    end
+
+    it 'is false while a newly chosen photo is not saved yet' do
+      user.avatar = { io: file_fixture('avatar.png').open, filename: 'avatar.png', content_type: 'image/png' }
+
+      expect(user.avatar_persisted?).to be(false)
+    end
+  end
+
   it 'is invalid when password is shorter than 8 characters' do
     user = build(:user, password: 'short', password_confirmation: 'short')
 

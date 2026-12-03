@@ -19,7 +19,6 @@ module Profiles
             desktop_topbar
           end
           screen.with_content do
-            avatar_form
             fields_card
           end
         end
@@ -37,7 +36,7 @@ module Profiles
     def fields_card
       div(class: 'space-y-6 lg:max-w-xl lg:bg-white lg:rounded-2xl lg:border lg:border-slate-200 lg:p-8') do
         avatar
-        form_with(model: @user, url: helpers.profile_path, method: :patch, id: 'profile-form', class: 'contents', data: { loading_skip: '' }) do |form|
+        form_with(model: @user, url: helpers.profile_path, method: :patch, id: 'profile-form', class: 'contents', multipart: true, data: { loading_skip: '' }) do |form|
           identity_fields(form)
           security_section(form)
           mobile_cta
@@ -54,19 +53,19 @@ module Profiles
       end
     end
 
-    def avatar_form
-      form(id: 'avatar-form', action: helpers.profile_avatar_path, method: 'post', enctype: 'multipart/form-data', data: { turbo: 'false' }) do
-        input(type: 'hidden', name: 'authenticity_token', value: helpers.form_authenticity_token, autocomplete: 'off')
-        input(type: 'hidden', name: '_method', value: 'patch', autocomplete: 'off')
-      end
-    end
-
     def avatar
-      div(data: { controller: 'avatar-crop' }) do
+      div(class: class_names('pt-2 lg:pt-0', ('pb-6' if @user.errors[:avatar].any?)),
+          data:  { controller:                       'avatar-crop avatar-draft',
+                   action:                           'avatar-crop:cropped->avatar-draft#preview avatar-crop:unreadable->avatar-draft#reject avatar-crop:cancelled->avatar-draft#restore',
+                   avatar_draft_remove_label_value:  t('.remove_photo'),
+                   avatar_draft_discard_label_value: t('.discard_preview'),
+                   avatar_draft_invalid_type_value:  @user.errors.full_message(:avatar, @user.errors.generate_message(:avatar, :content_type_invalid)) }) do
         render Profiles::AvatarActionsComponent.new(user: @user)
-        input(type: 'file', id: 'avatar-input', name: 'user[avatar]', form: 'avatar-form',
+        input(type: 'file', id: 'avatar-input', name: 'user[avatar]', form: 'profile-form',
               accept: User::AVATAR_CONTENT_TYPES.join(','), class: 'sr-only', aria_label: t('.change_photo'),
-              data: { avatar_crop_target: 'input', action: 'change->avatar-crop#open' })
+              data: { avatar_crop_target: 'input', avatar_draft_target: 'input', saved_value: '', action: 'change->avatar-crop#open' })
+        input(type: 'hidden', name: 'user[remove_avatar]', value: '', form: 'profile-form', autocomplete: 'off',
+              data: { avatar_draft_target: 'removal', saved_value: '' })
         render Profiles::AvatarCropComponent.new
       end
     end
