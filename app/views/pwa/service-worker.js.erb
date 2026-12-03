@@ -79,14 +79,14 @@ self.addEventListener('push', (event) => {
     badge: '/badge-96.png',
     vibrate: [200, 100, 200],
     tag: data.tag,
-    actions: data.actions || [],
-    data: { url: data.url, actions: data.actions || [] }
+    actions: data.actions,
+    data: { url: data.url, actions: data.actions }
   };
 
   event.waitUntil(
     Promise.all([
       self.registration.showNotification(data.title, options),
-      self.navigator && self.navigator.setAppBadge ? self.navigator.setAppBadge(data.badge_count) : Promise.resolve()
+      self.navigator.setAppBadge ? self.navigator.setAppBadge(data.badge_count) : Promise.resolve()
     ])
   );
 });

@@ -49,8 +49,6 @@ export default class extends Controller {
       headers: { "Content-Type": "application/json", "X-CSRF-Token": this.csrfToken() },
       body:    JSON.stringify({ subscription: subscription.toJSON() })
     })
-
-    if (this.hasToggleTarget) this.toggleTarget.checked = true
   }
 
   async unsubscribe() {
