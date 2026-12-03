@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["input", "removal", "saved", "initial", "preview", "remove", "newCaption", "removedCaption", "error", "errorText"]
+  static targets = ["input", "removal", "saved", "initial", "preview", "remove", "removedCaption", "error", "errorText"]
   static values = { removeLabel: String, discardLabel: String, invalidType: String }
 
   preview({ detail: { file } }) {
@@ -18,11 +18,10 @@ export default class extends Controller {
     this.errorTarget.hidden = true
     this.removedCaptionTarget.hidden = true
     this.previewTarget.hidden = false
-    this.newCaptionTarget.hidden = false
 
     this.removeTarget.hidden = false
     this.removeTarget.setAttribute("aria-label", this.discardLabelValue)
-    this.element.classList.add("pb-6")
+    this.element.classList.remove("pb-6")
 
     this.notifyChange(this.inputTarget)
   }
@@ -91,7 +90,6 @@ export default class extends Controller {
 
   hidePreview() {
     this.previewTarget.hidden = true
-    this.newCaptionTarget.hidden = true
   }
 
   resetRemoveButton() {

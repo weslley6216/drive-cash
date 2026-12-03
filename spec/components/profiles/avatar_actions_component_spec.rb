@@ -13,10 +13,9 @@ RSpec.describe Profiles::AvatarActionsComponent, type: :component do
       expect(actions).to have_css('button[type="button"][hidden][aria-label="Remover foto"][data-action="avatar-draft#dismiss"].w-7.h-7', visible: :all)
     end
 
-    it 'prepares the hidden 84px preview ringed in blue and the pending captions' do
+    it 'prepares the hidden 84px preview ringed in blue and the pending removal caption' do
       expect(actions).to have_css('img[hidden][data-avatar-draft-target="preview"].w-\[84px\].h-\[84px\].rounded-full.object-cover.ring-2.ring-blue-500.ring-offset-2', visible: :all)
-      expect(actions).to have_css('p[hidden][data-avatar-draft-target="newCaption"].text-xs.font-medium.text-blue-600', text: 'Foto nova · salve para aplicar', visible: :all)
-      expect(actions).to have_css('p[hidden][data-avatar-draft-target="removedCaption"].text-blue-600', text: 'Foto será removida ao salvar', visible: :all)
+      expect(actions).to have_css('p[hidden][data-avatar-draft-target="removedCaption"].text-xs.font-medium.text-blue-600', text: 'Foto será removida ao salvar', visible: :all)
     end
 
     it 'has no separate initial because the saved avatar already is the initial' do

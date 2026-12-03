@@ -18,7 +18,6 @@ module Profiles
           render PhlexIcons::Lucide::Camera.new(class: 'w-[15px] h-[15px]')
         end
         remove_button
-        new_caption
         removed_caption
         error_message
       end
@@ -43,10 +42,6 @@ module Profiles
              data:  { avatar_draft_target: 'remove', action: 'avatar-draft#dismiss' }) do
         render PhlexIcons::Lucide::X.new(class: 'w-[14px] h-[14px]', 'stroke-width': '2.4')
       end
-    end
-
-    def new_caption
-      p(hidden: true, class: CAPTION_CLASSES, data: { avatar_draft_target: 'newCaption' }) { t('profiles.edit_view.new_photo_pending') }
     end
 
     def removed_caption

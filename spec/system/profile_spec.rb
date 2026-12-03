@@ -164,13 +164,14 @@ RSpec.describe 'Profile', type: :system, js: true do
   it 'closes the framing on Usar foto and shows the crop as a blue-ringed preview without a request on a phone' do
     visit edit_profile_path
     page.execute_script("document.body.dataset.stayed = 'yes'")
+    name_top = box(find_field(I18n.t('profiles.edit_view.name')))['y']
     attach_file I18n.t('profiles.edit_view.change_photo'), Rails.root.join('spec/fixtures/files/avatar.png'), make_visible: true
 
     click_button I18n.t('profiles.edit_view.use_photo')
 
     expect(page).to have_no_css('[role="dialog"]', text: I18n.t('profiles.edit_view.crop_title'))
     expect(page).to have_css('img.ring-2.ring-blue-500[data-avatar-draft-target="preview"][src^="blob:"]')
-    expect(page).to have_css('p.text-blue-600', text: I18n.t('profiles.edit_view.new_photo_pending'))
+    expect(box(find_field(I18n.t('profiles.edit_view.name')))['y']).to eq(name_top)
     expect(page).to have_button(I18n.t('profiles.edit_view.discard_preview'))
     expect(page).to have_css('body[data-stayed="yes"]')
     expect(current_user.reload.avatar).not_to be_attached
@@ -186,7 +187,6 @@ RSpec.describe 'Profile', type: :system, js: true do
 
     expect(page).to have_no_css('[role="dialog"]', text: I18n.t('profiles.edit_view.crop_title'))
     expect(page).to have_css('img.ring-2.ring-blue-500[data-avatar-draft-target="preview"]')
-    expect(page).to have_text(I18n.t('profiles.edit_view.new_photo_pending'))
     expect(find('header', text: I18n.t('profiles.edit_view.heading'))).to have_button(I18n.t('profiles.edit_view.save'), disabled: false)
     expect(current_user.reload.avatar).not_to be_attached
   end
@@ -216,7 +216,6 @@ RSpec.describe 'Profile', type: :system, js: true do
     click_button I18n.t('profiles.edit_view.discard_preview')
 
     expect(page).to have_no_css('img[data-avatar-draft-target="preview"]')
-    expect(page).to have_no_text(I18n.t('profiles.edit_view.new_photo_pending'))
     expect(page).to have_button(I18n.t('profiles.edit_view.save'), disabled: true)
     expect(find('#avatar-input', visible: :all).value).to eq('')
   end
