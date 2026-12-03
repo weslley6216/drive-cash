@@ -31,25 +31,12 @@ RSpec.describe 'Profile', type: :system, js: true do
     expect(page).to fit_the_phone_width
   end
 
-  it 'uploads the framed photo as a JPEG only after Usar foto and shows it in the avatar' do
-    visit edit_profile_path
-    attach_file I18n.t('profiles.edit_view.change_photo'), Rails.root.join('spec/fixtures/files/avatar.png'), make_visible: true
-    expect(page).to have_css('[role="dialog"]', text: I18n.t('profiles.edit_view.crop_title'))
-    expect(current_user.reload.avatar).not_to be_attached
-
-    click_button I18n.t('profiles.edit_view.use_photo')
-
-    expect(page).to have_css("img.object-cover[src*='/rails/active_storage/blobs/redirect/']")
-    expect(current_user.reload.avatar.blob.content_type).to eq('image/jpeg')
-    expect(page).to fit_the_phone_width
-  end
-
   it 'flattens a translucent photo on white instead of black when it is resized to JPEG' do
     visit edit_profile_path
 
     attach_file I18n.t('profiles.edit_view.change_photo'), Rails.root.join('spec/fixtures/files/avatar.png'), make_visible: true
     click_button I18n.t('profiles.edit_view.use_photo')
-    photo = find("img.object-cover[src*='/rails/active_storage/blobs/redirect/']")
+    photo = find('img[data-avatar-draft-target="preview"]')
 
     red = photo.evaluate_async_script(<<~JS)
       const done = arguments[0]
@@ -98,7 +85,7 @@ RSpec.describe 'Profile', type: :system, js: true do
 
     click_button I18n.t('profiles.edit_view.use_photo')
 
-    photo = find("img.object-cover[src*='/rails/active_storage/blobs/redirect/']")
+    photo = find('img[data-avatar-draft-target="preview"]')
     red, blue = photo.evaluate_async_script(<<~JS)
       const done = arguments[0]
       const canvas = document.createElement('canvas')
@@ -160,17 +147,6 @@ RSpec.describe 'Profile', type: :system, js: true do
     expect(current_user.reload.avatar).not_to be_attached
   end
 
-  it 'turns Usar foto into Enviando… while the framed photo is being sent' do
-    visit edit_profile_path
-    page.execute_script("document.getElementById('avatar-form').addEventListener('submit', (event) => event.preventDefault())")
-    attach_file I18n.t('profiles.edit_view.change_photo'), Rails.root.join('spec/fixtures/files/avatar.png'), make_visible: true
-
-    click_button I18n.t('profiles.edit_view.use_photo')
-
-    expect(page).to have_button(I18n.t('profiles.edit_view.uploading'), disabled: true)
-    expect(page).to have_css('[role="dialog"] button.bg-blue-600\/80 .animate-spin')
-  end
-
   it 'frames the photo in a 400px modal that closes on the X on the desktop' do
     emulate_desktop_screen
     visit edit_profile_path
@@ -185,14 +161,104 @@ RSpec.describe 'Profile', type: :system, js: true do
     expect(current_user.reload.avatar).not_to be_attached
   end
 
-  it 'refuses a file that is not a photo with the Portuguese message and keeps the initial' do
+  it 'closes the framing on Usar foto and shows the crop as a blue-ringed preview without a request on a phone' do
     visit edit_profile_path
+    page.execute_script("document.body.dataset.stayed = 'yes'")
+    attach_file I18n.t('profiles.edit_view.change_photo'), Rails.root.join('spec/fixtures/files/avatar.png'), make_visible: true
+
+    click_button I18n.t('profiles.edit_view.use_photo')
+
+    expect(page).to have_no_css('[role="dialog"]', text: I18n.t('profiles.edit_view.crop_title'))
+    expect(page).to have_css('img.ring-2.ring-blue-500[data-avatar-draft-target="preview"][src^="blob:"]')
+    expect(page).to have_css('p.text-blue-600', text: I18n.t('profiles.edit_view.new_photo_pending'))
+    expect(page).to have_button(I18n.t('profiles.edit_view.discard_preview'))
+    expect(page).to have_css('body[data-stayed="yes"]')
+    expect(current_user.reload.avatar).not_to be_attached
+    expect(page).to fit_the_phone_width
+  end
+
+  it 'closes the 400px modal on Usar foto and shows the preview on the desktop' do
+    emulate_desktop_screen
+    visit edit_profile_path
+    attach_file I18n.t('profiles.edit_view.change_photo'), Rails.root.join('spec/fixtures/files/avatar.png'), make_visible: true
+
+    click_button I18n.t('profiles.edit_view.use_photo')
+
+    expect(page).to have_no_css('[role="dialog"]', text: I18n.t('profiles.edit_view.crop_title'))
+    expect(page).to have_css('img.ring-2.ring-blue-500[data-avatar-draft-target="preview"]')
+    expect(page).to have_text(I18n.t('profiles.edit_view.new_photo_pending'))
+    expect(find('header', text: I18n.t('profiles.edit_view.heading'))).to have_button(I18n.t('profiles.edit_view.save'), disabled: false)
+    expect(current_user.reload.avatar).not_to be_attached
+  end
+
+  it 'enables Salvar alterações for the pending photo and sends it with the fields ending in Salvo! on a phone' do
+    visit edit_profile_path
+    attach_file I18n.t('profiles.edit_view.change_photo'), Rails.root.join('spec/fixtures/files/avatar.png'), make_visible: true
+    click_button I18n.t('profiles.edit_view.use_photo')
+    expect(page).to have_button(I18n.t('profiles.edit_view.save'), disabled: false)
+    fill_in I18n.t('profiles.edit_view.name'), with: 'Joana Motorista'
+
+    click_button I18n.t('profiles.edit_view.save')
+
+    expect(page).to have_css('#profile-form button.bg-emerald-500', text: I18n.t('profiles.edit_view.saved'))
+    expect(page).to have_css("img.object-cover[src*='/rails/active_storage/blobs/redirect/']")
+    expect(current_user.reload.avatar.blob.content_type).to eq('image/jpeg')
+    expect(current_user.name).to eq('Joana Motorista')
+    expect(page).to fit_the_phone_width
+  end
+
+  it 'discards the preview on the X and disables Salvar alterações again when nothing else changed' do
+    visit edit_profile_path
+    attach_file I18n.t('profiles.edit_view.change_photo'), Rails.root.join('spec/fixtures/files/avatar.png'), make_visible: true
+    click_button I18n.t('profiles.edit_view.use_photo')
+    expect(page).to have_button(I18n.t('profiles.edit_view.save'), disabled: false)
+
+    click_button I18n.t('profiles.edit_view.discard_preview')
+
+    expect(page).to have_no_css('img[data-avatar-draft-target="preview"]')
+    expect(page).to have_no_text(I18n.t('profiles.edit_view.new_photo_pending'))
+    expect(page).to have_button(I18n.t('profiles.edit_view.save'), disabled: true)
+    expect(find('#avatar-input', visible: :all).value).to eq('')
+  end
+
+  it 'keeps the earlier preview when a second framing is cancelled' do
+    visit edit_profile_path
+    attach_file I18n.t('profiles.edit_view.change_photo'), Rails.root.join('spec/fixtures/files/avatar.png'), make_visible: true
+    click_button I18n.t('profiles.edit_view.use_photo')
+    attach_file I18n.t('profiles.edit_view.change_photo'), Rails.root.join('spec/fixtures/files/avatar_split.png'), make_visible: true
+
+    click_button I18n.t('profiles.edit_view.cancel')
+
+    expect(page).to have_css('img[data-avatar-draft-target="preview"]')
+    expect(find('#avatar-input', visible: :all).value).to end_with('avatar.jpg')
+    expect(page).to have_button(I18n.t('profiles.edit_view.save'), disabled: false)
+  end
+
+  it 'drops the pending photo when the screen is left without saving' do
+    visit edit_profile_path
+    attach_file I18n.t('profiles.edit_view.change_photo'), Rails.root.join('spec/fixtures/files/avatar.png'), make_visible: true
+    click_button I18n.t('profiles.edit_view.use_photo')
+    expect(page).to have_css('img[data-avatar-draft-target="preview"]')
+
+    visit edit_profile_path
+
+    expect(page).to have_no_css('img[data-avatar-draft-target="preview"]')
+    expect(page).to have_button(I18n.t('profiles.edit_view.save'), disabled: true)
+    expect(current_user.reload.avatar).not_to be_attached
+  end
+
+  it 'shows the type error inline under the avatar right away without a request and leaves nothing pending' do
+    visit edit_profile_path
+    page.execute_script("document.body.dataset.stayed = 'yes'")
 
     attach_file I18n.t('profiles.edit_view.change_photo'), Rails.root.join('Gemfile'), make_visible: true
 
-    expect(page).to have_text('Foto deve ser JPG, PNG ou WebP')
-    expect(page).to have_no_css('img.object-cover')
-    expect(current_user.reload.avatar).not_to be_attached
+    expect(page).to have_css('p.text-red-600[data-avatar-draft-target="error"]', text: 'Foto deve ser JPG, PNG ou WebP')
+    expect(page).to have_no_css('[role="dialog"]', text: I18n.t('profiles.edit_view.crop_title'))
+    expect(page).to have_css('body[data-stayed="yes"]')
+    expect(page).to have_button(I18n.t('profiles.edit_view.save'), disabled: true)
+    expect(find('#avatar-input', visible: :all).value).to eq('')
+    expect(page).to fit_the_phone_width
   end
 
   context 'with a photo' do
@@ -220,29 +286,67 @@ RSpec.describe 'Profile', type: :system, js: true do
       expect(page).to have_css('[role="dialog"]', text: I18n.t('profiles.edit_view.crop_title'))
     end
 
-    it 'removes the photo on the X and shows Foto removida centered under the header on a phone' do
+    it 'brings the saved photo back when the preview is discarded' do
       visit edit_profile_path
+      attach_file I18n.t('profiles.edit_view.change_photo'), Rails.root.join('spec/fixtures/files/avatar.png'), make_visible: true
+      click_button I18n.t('profiles.edit_view.use_photo')
+
+      click_button I18n.t('profiles.edit_view.discard_preview')
+
       expect(page).to have_css("img.object-cover[src*='/rails/active_storage/blobs/redirect/']")
+      expect(page).to have_button(I18n.t('profiles.edit_view.remove_photo'))
+      expect(page).to have_button(I18n.t('profiles.edit_view.save'), disabled: true)
+    end
+
+    it 'leaves the removal pending on the X with the initial and keeps the photo saved on a phone' do
+      visit edit_profile_path
 
       click_button I18n.t('profiles.edit_view.remove_photo')
 
-      pill = find('[role="status"] div', text: I18n.t('profiles.avatars.destroy.removed'))
       expect(page).to have_css("label[aria-label='#{I18n.t('profiles.edit_view.choose_photo')}']", text: 'J')
+      expect(page).to have_no_css("img.object-cover[src*='/rails/active_storage/blobs/redirect/']")
+      expect(page).to have_css('p.text-blue-600', text: I18n.t('profiles.edit_view.photo_removal_pending'))
       expect(page).to have_no_button(I18n.t('profiles.edit_view.remove_photo'))
+      expect(page).to have_button(I18n.t('profiles.edit_view.save'), disabled: false)
+      expect(current_user.reload.avatar).to be_attached
+      expect(page).to fit_the_phone_width
+    end
+
+    it 'removes the photo only on Salvar alterações and then shows Foto removida centered under the header on a phone' do
+      visit edit_profile_path
+      click_button I18n.t('profiles.edit_view.remove_photo')
+
+      click_button I18n.t('profiles.edit_view.save')
+
+      pill = find('[role="status"] div', text: I18n.t('profiles.update.photo_removed'))
+      expect(page).to have_css('#profile-form button.bg-emerald-500', text: I18n.t('profiles.edit_view.saved'))
       expect((box(pill)['x'] + (box(pill)['width'] / 2)).round).to eq(195)
       expect(box(pill)['y'].round).to eq(132)
+      expect(page).to have_no_text(I18n.t('profiles.edit_view.photo_removal_pending'))
       expect(current_user.reload.avatar).not_to be_attached
       expect(page).to fit_the_phone_width
     end
 
-    it 'removes the photo on the X on the desktop too' do
+    it 'removes the photo with the desktop topbar save after the X' do
       emulate_desktop_screen
       visit edit_profile_path
-
       click_button I18n.t('profiles.edit_view.remove_photo')
+      expect(page).to have_text(I18n.t('profiles.edit_view.photo_removal_pending'))
 
-      expect(page).to have_text(I18n.t('profiles.avatars.destroy.removed'))
+      find('header', text: I18n.t('profiles.edit_view.heading')).click_button(I18n.t('profiles.edit_view.save'))
+
+      expect(page).to have_text(I18n.t('profiles.update.photo_removed'))
       expect(current_user.reload.avatar).not_to be_attached
+    end
+
+    it 'keeps the saved photo when only the name is saved' do
+      visit edit_profile_path
+      fill_in I18n.t('profiles.edit_view.name'), with: 'Joana Silva'
+
+      click_button I18n.t('profiles.edit_view.save')
+
+      expect(page).to have_css('#profile-form button.bg-emerald-500', text: I18n.t('profiles.edit_view.saved'))
+      expect(current_user.reload.avatar.filename.to_s).to eq('avatar.png')
     end
   end
 
