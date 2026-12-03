@@ -43,4 +43,32 @@ RSpec.describe 'Profiles::Avatars', type: :request do
       end
     end
   end
+
+  describe 'DELETE /profile/avatar' do
+    it 'redirects to login when unauthenticated' do
+      delete profile_avatar_path
+
+      expect(response).to redirect_to(new_session_path)
+    end
+
+    context 'when authenticated' do
+      before { login_as(user) }
+
+      it 'purges the photo and redirects back to the profile with the removed toast' do
+        user.avatar.attach(io: file_fixture('avatar.png').open, filename: 'avatar.png', content_type: 'image/png')
+
+        expect { perform_enqueued_jobs { delete profile_avatar_path } }.to change(ActiveStorage::Blob, :count).by(-1)
+        expect(response).to redirect_to(edit_profile_path)
+        expect(flash[:pill]).to eq('Foto removida')
+        expect(user.reload.avatar).not_to be_attached
+      end
+
+      it 'redirects back to the profile when there is no photo to remove' do
+        delete profile_avatar_path
+
+        expect(response).to redirect_to(edit_profile_path)
+        expect(flash[:pill]).to eq('Foto removida')
+      end
+    end
+  end
 end

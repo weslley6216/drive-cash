@@ -4,7 +4,7 @@ Rails.application.routes.draw do
   resources :registrations, only: %i[new create]
   get '/account', to: 'account#show', as: :account
   resource :profile, only: %i[edit update] do
-    resource :avatar, only: :update, module: :profiles
+    resource :avatar, only: %i[update destroy], module: :profiles
   end
   resource :reauthentication, only: %i[new create]
   resource :help, only: :show, controller: 'help'

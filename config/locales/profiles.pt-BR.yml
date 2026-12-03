@@ -19,3 +19,6 @@ pt-BR:
       saving: "Salvando…"
       saved: "Salvo!"
       change_photo: "Trocar foto"
+    avatars:
+      destroy:
+        removed: "Foto removida"
