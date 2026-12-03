@@ -166,4 +166,28 @@ RSpec.describe Notification, type: :model do
       expect(notification.reload.dismissed_at).to eq(first_dismissal)
     end
   end
+
+  describe 'push scopes' do
+    it 'lists only the notifications not yet pushed' do
+      pending_push = create(:notification, user: user)
+      create(:notification, user: user, pushed_at: 1.hour.ago)
+
+      expect(described_class.unpushed).to contain_exactly(pending_push)
+    end
+
+    it 'lists only the notifications created since the given time' do
+      recent = create(:notification, user: user, created_at: 2.hours.ago)
+      create(:notification, user: user, created_at: 25.hours.ago)
+
+      expect(described_class.created_since(24.hours.ago)).to contain_exactly(recent)
+    end
+
+    it 'stamps the push time' do
+      notification = create(:notification, user: user)
+
+      notification.mark_pushed!
+
+      expect(notification.reload.pushed_at).to be_present
+    end
+  end
 end
