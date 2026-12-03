@@ -147,6 +147,12 @@ RSpec.describe User, type: :model do
 
       expect(user.first_name).to eq('Weslley')
     end
+
+    it 'returns nil when the name is blank' do
+      user = build(:user, name: nil)
+
+      expect(user.first_name).to be_nil
+    end
   end
 
   describe '#changing_credentials?' do

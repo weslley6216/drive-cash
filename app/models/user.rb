@@ -42,7 +42,7 @@ class User < ApplicationRecord
   normalizes :email_address, with: ->(value) { value.strip.downcase }
   normalizes :name, :phone, with: ->(value) { value.strip.presence }
 
-  def first_name = name.split.first
+  def first_name = name&.split&.first
 
   def visible_notifications = notifications.visible.retained.where.not(kind: notification_settings.disabled_kinds)
 
