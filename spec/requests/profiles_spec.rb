@@ -85,6 +85,27 @@ RSpec.describe 'Profiles', type: :request do
       expect(user.phone).to eq('(21) 90000-0000')
     end
 
+    it 'does not render Salvo! when the submitted data equals the saved data' do
+      patch profile_path, params: { user: { name: 'Weslley Souza', phone: '(11) 98765-4321' } }
+
+      expect(response).to redirect_to(edit_profile_path)
+      follow_redirect!
+      page = Capybara.string(response.body)
+      expect(page).to have_button(I18n.t('profiles.edit_view.save'))
+      expect(page).to have_no_button(I18n.t('profiles.edit_view.saved'))
+    end
+
+    it 'does not render Salvo! when a blank phone is submitted for a user without phone' do
+      user.update!(phone: nil)
+
+      patch profile_path, params: { user: { name: 'Weslley Souza', phone: '' } }
+
+      follow_redirect!
+      page = Capybara.string(response.body)
+      expect(page).to have_no_button(I18n.t('profiles.edit_view.saved'))
+      expect(user.reload.phone).to be_nil
+    end
+
     it 'renders the saving button disabled so it cannot submit the form a second time' do
       get edit_profile_path
 
