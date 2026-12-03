@@ -1,7 +1,7 @@
 module WeeklySummaries
   class Builder
     Summary = Data.define(:week, :profit, :earnings_total, :expenses_total, :trips, :days_worked, :per_km,
-                          :days, :best_day_index, :goal, :top_categories, :empty_days, :blank_week)
+                          :days, :best_day_index, :goal, :top_categories, :empty_days, :negative_days, :blank_week)
     TopCategory = Data.define(:key, :amount)
     Day = Data.define(:date, :profit, :earnings, :expenses, :trips, :empty, :future)
     GoalProgress = Data.define(:goal, :achieved, :percent, :hit)
@@ -32,6 +32,7 @@ module WeeklySummaries
         goal:           goal,
         top_categories: top_categories,
         empty_days:     empty_days,
+        negative_days:  negative_days,
         blank_week:     blank_week
       )
     end
@@ -134,6 +135,10 @@ module WeeklySummaries
 
     def empty_days
       days.reject(&:future).select(&:empty).map(&:date)
+    end
+
+    def negative_days
+      days.reject(&:future).select { |day| day.profit.negative? }
     end
 
     def blank_week

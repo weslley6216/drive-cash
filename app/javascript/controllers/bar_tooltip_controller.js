@@ -168,6 +168,7 @@ export default class extends Controller {
       column.style.backgroundColor = isActive ? 'rgba(15, 23, 42, 0.05)' : ''
       this.fillsOf(column).forEach((fill) => {
         fill.style.opacity = isActive ? '1' : String(this.dimOpacityValue)
+        this.toggleFillClasses(fill, isActive)
       })
     })
   }
@@ -177,8 +178,28 @@ export default class extends Controller {
       column.style.backgroundColor = ''
       this.fillsOf(column).forEach((fill) => {
         fill.style.opacity = ''
+        this.toggleFillClasses(fill, false)
       })
     })
+  }
+
+  toggleFillClasses(fill, isActive) {
+    if (!fill.dataset.activeClasses) return
+
+    const activeClasses = this.splitClasses(fill.dataset.activeClasses)
+    const inactiveClasses = this.splitClasses(fill.dataset.inactiveClasses)
+
+    if (isActive) {
+      fill.classList.remove(...inactiveClasses)
+      fill.classList.add(...activeClasses)
+    } else {
+      fill.classList.remove(...activeClasses)
+      fill.classList.add(...inactiveClasses)
+    }
+  }
+
+  splitClasses(value) {
+    return (value || '').trim().split(/\s+/).filter(Boolean)
   }
 
   fillsOf(column) {

@@ -14,6 +14,9 @@ pt-BR:
       next_week: Próxima semana
       daily_title: Lucro por dia
       best_day: "%{day} foi o melhor dia:"
+      negative_days:
+        one: "%{days} fechou no negativo:"
+        other: "%{days} fecharam no negativo:"
       empty_days: "%{days} sem lançamentos."
       blank_week: Nenhum lançamento nesta semana.
       goal:

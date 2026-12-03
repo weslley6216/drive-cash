@@ -6,6 +6,7 @@ RSpec.describe WeeklySummaries::DailyBarsComponent, type: :component do
   let(:profits) { [182, 240, 0, 156, 268, 141, 0] }
   let(:best_day_index) { 4 }
   let(:empty_days) { [] }
+  let(:negative_days) { [] }
   let(:blank_week) { false }
   let(:days) do
     week.range.zip(profits).map do |date, profit|
@@ -16,7 +17,7 @@ RSpec.describe WeeklySummaries::DailyBarsComponent, type: :component do
   end
   let(:html) do
     view_context.render(described_class.new(week: week, days: days, best_day_index: best_day_index,
-                                            empty_days: empty_days, blank_week: blank_week))
+                                            empty_days: empty_days, negative_days: negative_days, blank_week: blank_week))
   end
   let(:page_html) { Capybara.string(html) }
 
@@ -35,8 +36,16 @@ RSpec.describe WeeklySummaries::DailyBarsComponent, type: :component do
     expect(html).to include('height: 4px')
   end
 
-  it 'grows the track from 96px on the phone to 150px on the desktop' do
-    expect(html).to include('h-[96px] lg:h-[150px]')
+  it 'sizes the track with 75px of positive bars on the phone, 129px on the desktop and no red area' do
+    chart = page_html.find('[data-controller="bar-tooltip"]')
+
+    expect(chart['class']).to include('[--pos:75px]', 'lg:[--pos:129px]')
+    expect(chart['style']).to eq('--neg: 0px')
+    expect(html).to include('h-[calc(var(--pos)+var(--neg)+21px)]')
+  end
+
+  it 'leaves out the baseline without a day in the red' do
+    expect(page_html).to have_no_css('.border-t.border-slate-300')
   end
 
   it 'wires the shared bar tooltip with the side placement, the outside dismissal and the 0.4 dimming' do
@@ -133,16 +142,98 @@ RSpec.describe WeeklySummaries::DailyBarsComponent, type: :component do
   context 'with a loss on monday' do
     let(:profits) { [-50, 0, 0, 0, 0, 0, 0] }
     let(:best_day_index) { nil }
+    let(:negative_days) { [days[0]] }
 
-    it 'stubs a day with negative profit' do
-      expect(html).to include('bg-slate-100')
-      expect(html).to include('height: 4px')
+    it 'hangs the loss of a week without profit over the whole red area' do
+      fill = page_html.find('[data-weekday="0"] [data-bar-tooltip-target="fill"]')
+
+      expect(fill['class']).to include('bg-red-300')
+      expect(fill['style']).to eq('height: max(4px, calc(var(--pos) * 1.0))')
     end
 
     it 'flags only the negative net to tint the tooltip red' do
       expect(page_html).to have_css('[data-weekday="0"][data-negative="true"]')
       expect(page_html).to have_css("[data-weekday=\"0\"][data-net=\"-R$\u00A050,00\"]")
       expect(page_html).to have_css('[data-weekday="1"][data-negative="false"]')
+    end
+  end
+
+  context 'with a day that closed in the red' do
+    let(:profits) { [182, -184.77, 469.20, 156, 268, 96.97, 0] }
+    let(:best_day_index) { 2 }
+    let(:negative_days) { [days[1]] }
+    let(:empty_days) { [Date.new(2026, 7, 12)] }
+
+    it 'hangs a red bar below the baseline sized on the same scale as the best day' do
+      tuesday = page_html.find('[data-weekday="1"]')
+      fill = tuesday.find('[data-bar-tooltip-target="fill"]')
+      baseline = page_html.find('.border-t.border-slate-300')
+      sunday_fill = page_html.find('[data-weekday="6"] [data-bar-tooltip-target="fill"]')
+
+      expect(page_html.find('[data-controller="bar-tooltip"]')['style']).to eq('--neg: max(8px, calc(var(--pos) * 0.394))')
+      expect(fill['class']).to include('w-full', 'rounded-md', 'bg-red-300')
+      expect(fill['style']).to eq('height: max(4px, calc(var(--pos) * 0.394))')
+      expect(fill['data-active-classes']).to eq('bg-red-500')
+      expect(fill['data-inactive-classes']).to eq('bg-red-300')
+      expect(fill.find(:xpath, '..')['class']).to include('h-[var(--neg)]')
+      expect(page_html.find('[data-weekday="2"] [data-bar-tooltip-target="fill"]')['style']).to eq('height: 100.0%')
+      expect(page_html.find('[data-weekday="0"] [data-bar-tooltip-target="fill"]')['style']).to eq('height: 38.8%')
+      expect(baseline['class']).to include('absolute', 'left-0', 'right-0', 'pointer-events-none', 'z-10')
+      expect(baseline['style']).to eq('top: var(--pos)')
+      expect(tuesday).to have_css('span.font-semibold.text-red-600', text: 'ter')
+      expect(sunday_fill['class']).to include('bg-slate-100')
+      expect(sunday_fill['style']).to eq('height: 4px')
+    end
+
+    it 'tells the negative day in red between the best day and the days without records' do
+      sentence = page_html.find('p.text-slate-500.mt-3')
+
+      expect(sentence).to have_text("Quarta foi o melhor dia: R$ 469,20. Terça fechou no negativo: −R$ 184,77. Domingo sem lançamentos.")
+      expect(sentence).to have_css('strong.text-red-700', text: "−R$ 184,77")
+    end
+  end
+
+  context 'when the worst day outweighs the best' do
+    let(:profits) { [50, -400, 0, 0, 0, 0, 0] }
+    let(:best_day_index) { 0 }
+    let(:negative_days) { [days[1]] }
+
+    it 'caps the red area at the positive area and shrinks the positive bars on the same scale' do
+      expect(page_html.find('[data-controller="bar-tooltip"]')['style']).to eq('--neg: max(8px, calc(var(--pos) * 1.0))')
+      expect(page_html.find('[data-weekday="1"] [data-bar-tooltip-target="fill"]')['style']).to eq('height: max(4px, calc(var(--pos) * 1.0))')
+      expect(page_html.find('[data-weekday="0"] [data-bar-tooltip-target="fill"]')['style']).to eq('height: 12.5%')
+    end
+  end
+
+  context 'on a week in the red' do
+    let(:profits) { [-50, -100, 0, 0, 0, 0, 0] }
+    let(:best_day_index) { nil }
+    let(:negative_days) { [days[0], days[1]] }
+
+    it 'scales the red bars by the worst day without a best day highlight' do
+      expect(html).not_to include('bg-blue-600')
+      expect(page_html.find('[data-weekday="0"] [data-bar-tooltip-target="fill"]')['style']).to eq('height: max(4px, calc(var(--pos) * 0.5))')
+      expect(page_html.find('[data-weekday="1"] [data-bar-tooltip-target="fill"]')['style']).to eq('height: max(4px, calc(var(--pos) * 1.0))')
+      expect(page_html).to have_css('span.font-semibold.text-red-600', count: 2)
+    end
+
+    it 'tells every day in the red in order without a best day' do
+      sentence = page_html.find('p.text-slate-500.mt-3')
+
+      expect(sentence).to have_text("Segunda e terça fecharam no negativo: −R$ 50,00 e −R$ 100,00.")
+      expect(sentence).to have_css('strong.text-red-700', count: 2)
+      expect(sentence).not_to have_text('melhor dia')
+    end
+
+    context 'with three days in the red' do
+      let(:profits) { [-50, -100, -25, 0, 0, 0, 0] }
+      let(:negative_days) { [days[0], days[1], days[2]] }
+
+      it 'joins the values of the days in the red like a sentence' do
+        sentence = page_html.find('p.text-slate-500.mt-3')
+
+        expect(sentence).to have_text("Segunda, terça e quarta fecharam no negativo: −R$ 50,00, −R$ 100,00 e −R$ 25,00.")
+      end
     end
   end
 
