@@ -131,6 +131,21 @@ RSpec.describe WeeklySummaries::Builder do
       expect(summary.best_day_index).to be_nil
     end
 
+    it 'lists the past days that closed below zero as negative days' do
+      travel_to Time.zone.local(2026, 7, 10, 10, 0)
+      create(:earning, user: user, date: Date.new(2026, 7, 6), amount: 300, trips_count: 10)
+      create(:earning, user: user, date: Date.new(2026, 7, 7), amount: 245, trips_count: 5)
+      create(:expense, user: user, date: Date.new(2026, 7, 7), amount: 429.77, paid: true)
+      create(:expense, user: user, date: Date.new(2026, 7, 9), amount: 50, paid: true)
+      create(:expense, user: user, date: Date.new(2026, 7, 9), amount: 999, paid: false)
+      create(:expense, user: user, date: Date.new(2026, 7, 11), amount: 80, paid: true)
+
+      summary = described_class.new(user: user, week: week).call
+
+      expect(summary.negative_days.map(&:date)).to eq([Date.new(2026, 7, 7), Date.new(2026, 7, 9)])
+      expect(summary.negative_days.map(&:profit)).to eq([BigDecimal('-184.77'), -50])
+    end
+
     it 'divides profit by the odometer delta of the week' do
       vehicle = create(:vehicle, user: user)
       create(:refueling, vehicle: vehicle, date: Date.new(2026, 7, 6), odometer_km: 10_000)

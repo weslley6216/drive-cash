@@ -15,6 +15,7 @@ RSpec.describe WeeklySummaries::HeroComponent, type: :component do
       goal:           nil,
       top_categories: [],
       empty_days:     [],
+      negative_days:  [],
       blank_week:     false
     )
   end

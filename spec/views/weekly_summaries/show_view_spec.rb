@@ -25,6 +25,8 @@ RSpec.describe WeeklySummaries::ShowView, type: :component do
       goal:           WeeklySummaries::Builder::GoalProgress.new(goal: goal, achieved: 987.40, percent: 89, hit: false),
       top_categories: [WeeklySummaries::Builder::TopCategory.new(key: 'fuel', amount: 312.0)],
       empty_days:     [Date.new(2026, 7, 7)],
+      negative_days:  [WeeklySummaries::Builder::Day.new(date: Date.new(2026, 7, 8), profit: -150, earnings: 0, expenses: 150,
+                                                         trips: 0, empty: false, future: false)],
       blank_week:     false
     )
   end
