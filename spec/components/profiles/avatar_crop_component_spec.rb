@@ -28,10 +28,9 @@ RSpec.describe Profiles::AvatarCropComponent, type: :component do
     expect(crop).to have_css('button.w-11.h-11[aria-label="Aumentar zoom"]', visible: :all)
   end
 
-  it 'offers Cancelar and Usar foto with the hidden Enviando… spinner' do
+  it 'offers Cancelar and a plain Usar foto button that only closes the framing' do
     expect(crop).to have_css('button', text: 'Cancelar', visible: :all)
-    expect(crop).to have_css('button.bg-blue-600', text: 'Usar foto', visible: :all)
-    expect(crop).to have_css('.animate-spin', visible: :all)
-    expect(crop).to have_text(:all, 'Enviando…')
+    expect(crop).to have_css('button[type="button"][data-action="avatar-crop#confirm"].bg-blue-600', exact_text: 'Usar foto', visible: :all)
+    expect(crop).to have_no_css('.animate-spin', visible: :all)
   end
 end

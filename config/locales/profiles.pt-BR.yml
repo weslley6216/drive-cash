@@ -21,6 +21,9 @@ pt-BR:
       change_photo: "Trocar foto"
       choose_photo: "Escolher foto"
       remove_photo: "Remover foto"
+      discard_preview: "Descartar prévia"
+      new_photo_pending: "Foto nova · salve para aplicar"
+      photo_removal_pending: "Foto será removida ao salvar"
       cancel: "Cancelar"
       crop_title: "Enquadrar foto"
       crop_hint_phone: "Arraste e use dois dedos para ajustar"
@@ -29,7 +32,6 @@ pt-BR:
       zoom_in: "Aumentar zoom"
       zoom_out: "Diminuir zoom"
       use_photo: "Usar foto"
-      uploading: "Enviando…"
       close: "Fechar"
     avatars:
       destroy:
