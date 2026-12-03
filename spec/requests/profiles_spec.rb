@@ -53,6 +53,17 @@ RSpec.describe 'Profiles', type: :request do
         expect(page).to have_css('input[name="user[password]"][data-saved-value=""]')
         expect(page).to have_css('input[name="user[password_confirmation]"][data-saved-value=""]')
       end
+
+      it 'puts the photo input and the pending removal flag in the multipart profile form' do
+        get edit_profile_path
+
+        page = Capybara.string(response.body)
+        expect(page).to have_css('form#profile-form[enctype="multipart/form-data"]')
+        expect(page).to have_css('input[type="file"][name="user[avatar]"][form="profile-form"][data-saved-value=""]', visible: :all)
+        expect(page).to have_css('input[type="hidden"][name="user[remove_avatar]"][form="profile-form"][value=""][data-saved-value=""]', visible: :all)
+        expect(page).to have_css('[data-controller="avatar-crop avatar-draft"][data-avatar-draft-invalid-type-value="Foto deve ser JPG, PNG ou WebP"][data-avatar-draft-discard-label-value="Descartar prévia"][data-avatar-draft-remove-label-value="Remover foto"]')
+        expect(page).to have_no_css('#avatar-form', visible: :all)
+      end
     end
 
     context 'when the account is managed by Google' do
