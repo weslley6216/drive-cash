@@ -15,6 +15,7 @@ module NotificationPreferences
             div(class: 'lg:max-w-2xl lg:mx-auto') do
               desktop_header
               div(class: 'space-y-3') do
+                render Notifications::PushDeviceCardComponent.new
                 list
                 mobile_note
               end
