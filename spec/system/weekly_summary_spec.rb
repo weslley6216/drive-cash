@@ -207,6 +207,25 @@ RSpec.describe 'Weekly summary', type: :system, js: true do
     expect(page).to fit_the_phone_width
   end
 
+  it 'hangs the red bar of a day in the red below the baseline on the same scale as the best day on a phone' do
+    create(:expense, user: current_user, date: Date.new(2026, 7, 7), amount: 300, category: 'insurance', paid: true)
+
+    visit weekly_summary_path('2026-07-06')
+
+    baseline = find('#screen-content .border-t.border-slate-300')
+    monday_fill = find('[data-weekday="0"] [data-bar-tooltip-target="fill"]')
+    tuesday_fill = find('[data-weekday="1"] [data-bar-tooltip-target="fill"]')
+    track = find('[data-weekday="0"]').find(:xpath, '..')
+
+    expect(box(monday_fill)['bottom']).to be_within(1).of(box(baseline)['y'])
+    expect(box(monday_fill)['height']).to be_within(1).of(75)
+    expect(box(tuesday_fill)['y']).to be_within(1).of(box(baseline)['y'])
+    expect(box(tuesday_fill)['height']).to be_within(1).of(37.5)
+    expect(box(track)['height']).to be_within(1).of(133.5)
+    expect(find('[data-weekday="1"] span', text: 'ter')['class']).to include('font-semibold', 'text-red-600')
+    expect(page).to fit_the_phone_width
+  end
+
   it 'opens the day tooltip on hover beside the bar when the card sits at the top, to the left from thursday on a desktop screen' do
     emulate_desktop_screen
 
@@ -256,6 +275,21 @@ RSpec.describe 'Weekly summary', type: :system, js: true do
     expect(page).to have_link('Ver lançamentos da semana', href: '/history?week=2026-07-06')
     expect(page).to have_link('Análise de julho →', href: '/analysis?month=7&year=2026')
     expect(page).to have_no_css("[aria-label='#{I18n.t('weekly_summaries.show.back')}']")
+  end
+
+  it 'grows the track by the red area below the 129px of positive bars on a desktop screen' do
+    create(:expense, user: current_user, date: Date.new(2026, 7, 7), amount: 300, category: 'insurance', paid: true)
+    emulate_desktop_screen
+
+    visit weekly_summary_path('2026-07-06')
+
+    baseline = find('#screen-content .border-t.border-slate-300')
+    tuesday_fill = find('[data-weekday="1"] [data-bar-tooltip-target="fill"]')
+    track = find('[data-weekday="0"]').find(:xpath, '..')
+
+    expect(box(baseline)['y'] - box(track)['y']).to be_within(1).of(129)
+    expect(box(tuesday_fill)['height']).to be_within(1).of(64.5)
+    expect(box(track)['height']).to be_within(1).of(214.5)
   end
 
   it 'ends the desktop topbar with the bell after the week nav, the CTA and a divider' do

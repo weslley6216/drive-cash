@@ -52,7 +52,7 @@ module WeeklySummaries
         div(class: 'col-span-12 lg:col-span-7 flex flex-col gap-4 lg:gap-5') do
           render DailyBarsComponent.new(week: @summary.week, days: @summary.days,
                                         best_day_index: @summary.best_day_index, empty_days: @summary.empty_days,
-                                        blank_week: @summary.blank_week)
+                                        negative_days: @summary.negative_days, blank_week: @summary.blank_week)
           render TopCategoriesComponent.new(categories: @summary.top_categories, total: @summary.expenses_total)
           p(class: 'hidden lg:block text-sm') { analysis_link('font-medium text-blue-600 hover:underline') }
         end

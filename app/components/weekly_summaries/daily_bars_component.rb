@@ -2,11 +2,12 @@ module WeeklySummaries
   class DailyBarsComponent < ApplicationComponent
     include BarTooltip
 
-    def initialize(week:, days:, best_day_index:, empty_days: [], blank_week: false)
+    def initialize(week:, days:, best_day_index:, empty_days: [], negative_days: [], blank_week: false)
       @week = week
       @days = days
       @best_day_index = best_day_index
       @empty_days = empty_days
+      @negative_days = negative_days
       @blank_week = blank_week
     end
 
@@ -21,14 +22,20 @@ module WeeklySummaries
     private
 
     def bars
-      div(class: 'relative', data: { controller: 'bar-tooltip', bar_tooltip_placement_value: 'above-or-side',
-                                     bar_tooltip_dismiss_outside_value: 'true', bar_tooltip_dim_opacity_value: '0.4',
-                                     bar_tooltip_negative_class: 'text-red-400', bar_tooltip_positive_class: 'text-white' }) do
+      div(class: 'relative [--pos:75px] lg:[--pos:129px]', style: neg_style,
+          data: { controller: 'bar-tooltip', bar_tooltip_placement_value: 'above-or-side',
+                 bar_tooltip_dismiss_outside_value: 'true', bar_tooltip_dim_opacity_value: '0.4',
+                 bar_tooltip_negative_class: 'text-red-400', bar_tooltip_positive_class: 'text-white' }) do
         tooltip_node
-        div(class: 'flex items-end justify-between gap-2 h-[96px] lg:h-[150px]') do
+        baseline if @negative_days.any?
+        div(class: 'flex items-end justify-between gap-2 h-[calc(var(--pos)+var(--neg)+21px)]') do
           @days.each_with_index { |day, index| bar(day, index) }
         end
       end
+    end
+
+    def baseline
+      div(class: 'absolute left-0 right-0 border-t border-slate-300 pointer-events-none z-10', style: 'top: var(--pos)')
     end
 
     def bar(day, index)
@@ -40,8 +47,8 @@ module WeeklySummaries
 
       div(class: 'flex-1 h-full flex flex-col items-center gap-1.5 rounded-md outline-none cursor-pointer',
           role: 'button', tabindex: '0', aria_label: aria_label(day), data: column_data(day, index)) do
-        bar_fill(day.profit, best)
-        span(class: "text-[10px] #{best ? 'font-bold text-blue-600' : 'text-slate-400'}") do
+        bar_fill(day, best)
+        span(class: "text-[10px] #{past_label_class(day, best)}") do
           plain I18n.t('date.abbr_day_names')[day.date.wday]
         end
       end
@@ -50,18 +57,51 @@ module WeeklySummaries
     def future_bar(day, index)
       div(class: 'flex-1 h-full flex flex-col items-center gap-1.5 rounded-md outline-none',
           aria_hidden: 'true', data: { weekday: index }) do
-        bar_fill(day.profit, false)
+        bar_fill(day, false)
         span(class: "text-[10px] #{index == @best_day_index ? 'font-bold text-blue-600' : 'text-slate-300'}") do
           plain I18n.t('date.abbr_day_names')[day.date.wday]
         end
       end
     end
 
-    def bar_fill(value, best)
-      div(class: 'w-full flex-1 flex items-end') do
-        div(class: "w-full rounded-md #{bar_color(value, best)}", style: "height: #{bar_height(value)}",
-            data: { bar_tooltip_target: 'fill' })
+    def past_label_class(day, best)
+      return 'font-bold text-blue-600' if best
+      return 'font-semibold text-red-600' if negative_day?(day)
+
+      'text-slate-400'
+    end
+
+    def bar_fill(day, best)
+      div(class: 'w-full flex-1 flex flex-col') do
+        positive_area(day, best)
+        negative_area(day)
       end
+    end
+
+    def positive_area(day, best)
+      div(class: 'w-full flex-1 flex items-end') do
+        positive_fill(day, best) unless negative_day?(day)
+      end
+    end
+
+    def positive_fill(day, best)
+      div(class: "w-full rounded-md #{bar_color(day.profit, best)}", style: "height: #{bar_height(day.profit)}",
+          data: { bar_tooltip_target: 'fill' })
+    end
+
+    def negative_area(day)
+      div(class: 'w-full h-[var(--neg)]') do
+        negative_fill(day) if negative_day?(day)
+      end
+    end
+
+    def negative_fill(day)
+      div(class: 'w-full rounded-md bg-red-300', style: negative_bar_style(day),
+          data: { bar_tooltip_target: 'fill', active_classes: 'bg-red-500', inactive_classes: 'bg-red-300' })
+    end
+
+    def negative_day?(day)
+      @negative_days.include?(day)
     end
 
     def column_data(day, index)
@@ -140,11 +180,37 @@ module WeeklySummaries
     def bar_height(value)
       return '4px' unless value.positive?
 
-      "#{(value.to_f / best_value * 100).round(1)}%"
+      "#{(value.to_f / scale_reference * 100).round(1)}%"
     end
 
     def best_value
       @days[@best_day_index].profit
+    end
+
+    def negative_bar_style(day)
+      "height: max(4px, calc(var(--pos) * #{negative_ratio(day.profit)}))"
+    end
+
+    def negative_ratio(profit)
+      (profit.abs.to_f / scale_reference).round(3)
+    end
+
+    def neg_style
+      return '--neg: 0px' if @negative_days.empty?
+
+      "--neg: max(8px, calc(var(--pos) * #{negative_ratio(worst_negative_magnitude)}))"
+    end
+
+    def scale_reference
+      [best_profit, worst_negative_magnitude].max
+    end
+
+    def best_profit
+      @best_day_index ? best_value : 0
+    end
+
+    def worst_negative_magnitude
+      @negative_days.map { |day| day.profit.abs }.max || 0
     end
 
     def day_sentence
