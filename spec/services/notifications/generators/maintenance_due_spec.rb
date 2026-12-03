@@ -6,7 +6,7 @@ RSpec.describe Notifications::Generators::MaintenanceDue do
   let(:context) { Notifications::Context.new(user: user, date: Date.current) }
 
   it 'emits an overdue payload when the maintenance passed its interval' do
-    maintenance = create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 44_000,
+    maintenance = create(:maintenance, vehicle: vehicle, name: 'Troca de óleo', last_done_km: 44_000,
                                        interval_km: 5_000)
 
     payloads = described_class.new(context).call
@@ -15,14 +15,14 @@ RSpec.describe Notifications::Generators::MaintenanceDue do
       hash_including(
         kind:  'maintenance_due',
         data:  hash_including('maintenance_id' => maintenance.id, 'status' => 'overdue',
-                              'category' => 'oil_change', 'km_until' => -1_000),
+                              'name' => 'Troca de óleo', 'km_until' => -1_000),
         dedup: { 'maintenance_id' => maintenance.id, 'status' => 'overdue' }
       )
     )
   end
 
   it 'emits a soon payload when the maintenance crossed the soon threshold' do
-    create(:maintenance, vehicle: vehicle, category: 'tire_rotation', last_done_km: 41_000, interval_km: 10_000)
+    create(:maintenance, vehicle: vehicle, name: 'Rodízio de pneus', kind: 'tires', last_done_km: 41_000, interval_km: 10_000)
 
     payloads = described_class.new(context).call
 
@@ -30,7 +30,7 @@ RSpec.describe Notifications::Generators::MaintenanceDue do
   end
 
   it 'emits nothing when every maintenance is still on schedule' do
-    create(:maintenance, vehicle: vehicle, category: 'oil_change', last_done_km: 49_000, interval_km: 10_000)
+    create(:maintenance, vehicle: vehicle, name: 'Troca de óleo', last_done_km: 49_000, interval_km: 10_000)
 
     payloads = described_class.new(context).call
 

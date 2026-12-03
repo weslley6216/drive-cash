@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe Notifications::Presenters do
   describe 'maintenance_due' do
     let(:data) do
-      { 'maintenance_id' => 1, 'status' => 'overdue', 'category' => 'oil_change',
+      { 'maintenance_id' => 1, 'status' => 'overdue', 'name' => 'Troca de óleo',
         'km_until' => -412, 'interval_km' => 5_000 }
     end
 
@@ -26,7 +26,7 @@ RSpec.describe Notifications::Presenters do
     it 'renders the soon title and body with a delimited interval' do
       notification = build_stubbed(:notification, kind: 'maintenance_due',
                                                   data: data.merge('status' => 'soon', 'km_until' => 600,
-                                                                   'interval_km' => 10_000, 'category' => 'tire_rotation'))
+                                                                   'interval_km' => 10_000, 'name' => 'Rodízio de pneus'))
 
       row = described_class.present(notification)
 
@@ -251,7 +251,7 @@ RSpec.describe Notifications::Presenters do
 
   describe 'row destinations' do
     sample_data = {
-      'maintenance_due' => { 'maintenance_id' => 1, 'status' => 'overdue', 'category' => 'oil_change',
+      'maintenance_due' => { 'maintenance_id' => 1, 'status' => 'overdue', 'name' => 'Troca de óleo',
                              'km_until' => -412, 'interval_km' => 5_000 },
       'tank_low'        => { 'status' => 'negative', 'balance' => -80.0, 'last_fill_id' => 1 },
       'goal_reached'    => { 'goal_id' => 1, 'period_start' => '2026-07-01', 'kind' => 'monthly',
@@ -283,7 +283,7 @@ RSpec.describe Notifications::Presenters do
   describe '#destination' do
     it 'uses the inline path when tapped inline' do
       notification = build_stubbed(:notification, kind: 'maintenance_due', data: { 'maintenance_id' => 1, 'status' => 'overdue',
-                                                                                   'category' => 'oil_change', 'km_until' => -412,
+                                                                                   'name' => 'Troca de óleo', 'km_until' => -412,
                                                                                    'interval_km' => 5_000 })
 
       row = described_class.present(notification)
@@ -303,7 +303,7 @@ RSpec.describe Notifications::Presenters do
 
     it 'uses the row path when not tapped inline' do
       notification = build_stubbed(:notification, kind: 'maintenance_due', data: { 'maintenance_id' => 1, 'status' => 'overdue',
-                                                                                   'category' => 'oil_change', 'km_until' => -412,
+                                                                                   'name' => 'Troca de óleo', 'km_until' => -412,
                                                                                    'interval_km' => 5_000 })
 
       row = described_class.present(notification)

@@ -10,7 +10,7 @@ module Exports
       EARNING_COLUMNS = %w[date platform amount trips_count notes].freeze
       EXPENSE_COLUMNS = %w[date category vendor amount paid description].freeze
       REFUELING_COLUMNS = %w[date vendor liters price_per_liter total_amount odometer_km].freeze
-      MAINTENANCE_COLUMNS = %w[category interval_km last_done_km estimated_cost].freeze
+      MAINTENANCE_COLUMNS = %w[name interval_km last_done_km estimated_cost].freeze
       FORMULA_PREFIXES = ['=', '+', '-', '@', "\t", "\r"].freeze
 
       def self.call(payload:)
@@ -26,7 +26,7 @@ module Exports
         write_section(io, I18n.t('exports.report.sections.earnings'), EARNING_COLUMNS, earning_rows)
         write_section(io, I18n.t('exports.report.sections.expenses'), EXPENSE_COLUMNS, expense_rows)
         write_section(io, I18n.t('exports.report.sections.refuelings'), REFUELING_COLUMNS, @payload.refuelings)
-        write_section(io, I18n.t('exports.report.sections.maintenances'), MAINTENANCE_COLUMNS, maintenance_rows)
+        write_section(io, I18n.t('exports.report.sections.maintenances'), MAINTENANCE_COLUMNS, @payload.maintenances)
         io.rewind
 
         File.new(io: io, filename: "drivecash-export-#{Time.current.to_i}.csv", content_type: 'text/csv')
@@ -40,10 +40,6 @@ module Exports
 
       def expense_rows
         @payload.expenses.map { |row| row.merge(category: expense_category_label(row[:category])) }
-      end
-
-      def maintenance_rows
-        @payload.maintenances.map { |row| row.merge(category: maintenance_category_label(row[:category])) }
       end
 
       def write_section(io, label, columns, rows)

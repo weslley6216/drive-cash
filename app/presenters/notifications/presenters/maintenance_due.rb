@@ -8,7 +8,7 @@ module Notifications
       private
 
       def title
-        translate("title_#{data['status']}", item: category_label)
+        translate("title_#{data['status']}", item: data['name'])
       end
 
       def body
@@ -27,10 +27,6 @@ module Notifications
           path:  new_maintenance_mark_done_path(data['maintenance_id']),
           frame: 'modal'
         )
-      end
-
-      def category_label
-        I18n.t("vehicle.maintenances.catalog.#{data['category']}")
       end
 
       def delimited(value)

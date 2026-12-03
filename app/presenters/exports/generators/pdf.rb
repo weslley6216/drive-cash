@@ -89,7 +89,7 @@ module Exports
 
       def maintenance_table
         rows = @payload.maintenances.map do |maintenance|
-          [maintenance_category_label(maintenance[:category]), maintenance[:interval_km].to_s, maintenance[:last_done_km].to_s]
+          [maintenance[:name], maintenance[:interval_km].to_s, maintenance[:last_done_km].to_s]
         end
 
         [I18n.t('exports.report.headers.maintenances')] + rows

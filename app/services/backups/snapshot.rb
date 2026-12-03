@@ -36,7 +36,7 @@ module Backups
     end
 
     def maintenances
-      @vehicle ? @vehicle.maintenances.order(:category).to_a : []
+      @vehicle ? @vehicle.maintenances.order(:name).to_a : []
     end
 
     def goals
@@ -81,7 +81,7 @@ module Backups
 
     def maintenance_row(maintenance)
       [
-        I18n.t("vehicle.maintenances.catalog.#{maintenance.category}"),
+        maintenance.name,
         maintenance.interval_km,
         maintenance.last_done_km,
         maintenance.estimated_cost&.to_f

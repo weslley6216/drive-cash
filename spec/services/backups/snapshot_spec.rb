@@ -48,14 +48,14 @@ RSpec.describe Backups::Snapshot do
       expect(row).to eq(['2026-04-01', 'Shell', 32.5, 5.899, 191.72, 48_230, 'Sim'])
     end
 
-    it 'mirrors the vehicle maintenance plan with a translated item' do
+    it 'mirrors the vehicle maintenance plan with the free name' do
       vehicle.update!(odometer_km: 160_000)
-      create(:maintenance, vehicle: vehicle, category: 'oil_change', interval_km: 5_000,
-                           last_done_km: 158_318, estimated_cost: 280.00)
+      create(:maintenance, vehicle: vehicle, name: 'Troca de pneus', kind: 'tires', interval_km: 50_000,
+                           last_done_km: 158_310, estimated_cost: 1_600.00)
 
       row = described_class.call(user: user).rows[:maintenances].first
 
-      expect(row).to eq(['Troca de óleo', 5_000, 158_318, 280.0])
+      expect(row).to eq(['Troca de pneus', 50_000, 158_310, 1600.0])
     end
 
     it 'mirrors goals with translated kind and metric' do

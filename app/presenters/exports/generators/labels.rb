@@ -10,10 +10,6 @@ module Exports
       def expense_category_label(key)
         I18n.t("activerecord.attributes.expense.categories.#{key}")
       end
-
-      def maintenance_category_label(key)
-        I18n.t("vehicle.maintenances.catalog.#{key}")
-      end
     end
   end
 end

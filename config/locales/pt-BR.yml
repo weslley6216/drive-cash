@@ -363,15 +363,6 @@ pt-BR:
         ok: "Em dia"
         soon: "Em breve"
         overdue: "Vencida"
-      catalog:
-        oil_change: "Troca de óleo"
-        oil_filter: "Filtro de óleo"
-        air_filter: "Filtro de ar"
-        fuel_filter: "Filtro de combustível"
-        tire_rotation: "Rodízio de pneus"
-        brake_pads: "Pastilhas de freio"
-        spark_plugs: "Velas"
-        timing_belt: "Correia dentada"
     moves:
       title: "Movimentação do tanque"
       view_all: "Ver tudo →"

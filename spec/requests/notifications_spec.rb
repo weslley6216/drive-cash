@@ -136,7 +136,7 @@ RSpec.describe 'Notifications', type: :request do
     it 'redirects to the inline destination when tapped inline' do
       notification = create(:notification, user: user, kind: 'maintenance_due',
                                            data: { 'maintenance_id' => 1, 'status' => 'overdue',
-                                                   'category' => 'oil_change', 'km_until' => -412,
+                                                   'name' => 'Troca de óleo', 'km_until' => -412,
                                                    'interval_km' => 5_000 })
 
       patch open_notification_path(notification, via: 'inline')
