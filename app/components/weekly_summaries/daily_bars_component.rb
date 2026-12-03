@@ -215,10 +215,11 @@ module WeeklySummaries
 
     def day_sentence
       return blank_week_sentence if @blank_week
-      return if @best_day_index.nil? && @empty_days.empty?
+      return if @best_day_index.nil? && @empty_days.empty? && @negative_days.empty?
 
       p(class: 'text-xs text-slate-500 mt-3') do
         best_day_sentence
+        negative_days_sentence
         empty_days_sentence
       end
     end
@@ -243,6 +244,29 @@ module WeeklySummaries
       names = @empty_days.map { |date| I18n.t('weekly_summaries.show.weekdays')[date.wday].downcase }.to_sentence
 
       plain t('weekly_summaries.show.empty_days', days: upcase_first(names))
+    end
+
+    def negative_days_sentence
+      return if @negative_days.empty?
+
+      names = @negative_days.map { |day| I18n.t('weekly_summaries.show.weekdays')[day.date.wday].downcase }.to_sentence
+
+      plain "#{t('weekly_summaries.show.negative_days', count: @negative_days.size, days: upcase_first(names))} "
+      negative_values
+      plain '. '
+    end
+
+    def negative_values
+      @negative_days.each_with_index do |day, index|
+        plain negative_connector(index) if index.positive?
+        strong(class: 'text-red-700') { format_currency(day.profit) }
+      end
+    end
+
+    def negative_connector(index)
+      return I18n.t('support.array.two_words_connector') if @negative_days.size == 2
+
+      index == @negative_days.size - 1 ? I18n.t('support.array.last_word_connector') : I18n.t('support.array.words_connector')
     end
 
     def upcase_first(text)

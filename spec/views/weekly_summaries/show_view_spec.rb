@@ -75,6 +75,11 @@ RSpec.describe WeeklySummaries::ShowView, type: :component do
     expect(unpaid_page).to have_no_text('Onde foi o dinheiro')
   end
 
+  it 'tells the day that closed in the red under the daily bars' do
+    expect(page_html).to have_text("Quarta fechou no negativo: -R$ 150,00.")
+    expect(page_html).to have_css('strong.text-red-700', text: "-R$ 150,00")
+  end
+
   it 'links the CTA to the history of the week' do
     expect(page_html).to have_link('Ver lançamentos da semana', href: '/history?week=2026-07-06', count: 2)
   end

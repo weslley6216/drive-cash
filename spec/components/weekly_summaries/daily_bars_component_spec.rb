@@ -184,6 +184,13 @@ RSpec.describe WeeklySummaries::DailyBarsComponent, type: :component do
       expect(sunday_fill['class']).to include('bg-slate-100')
       expect(sunday_fill['style']).to eq('height: 4px')
     end
+
+    it 'tells the negative day in red between the best day and the days without records' do
+      sentence = page_html.find('p.text-slate-500.mt-3')
+
+      expect(sentence).to have_text("Quarta foi o melhor dia: R$ 469,20. Terça fechou no negativo: -R$ 184,77. Domingo sem lançamentos.")
+      expect(sentence).to have_css('strong.text-red-700', text: "-R$ 184,77")
+    end
   end
 
   context 'when the worst day outweighs the best' do
@@ -208,6 +215,14 @@ RSpec.describe WeeklySummaries::DailyBarsComponent, type: :component do
       expect(page_html.find('[data-weekday="0"] [data-bar-tooltip-target="fill"]')['style']).to eq('height: max(4px, calc(var(--pos) * 0.5))')
       expect(page_html.find('[data-weekday="1"] [data-bar-tooltip-target="fill"]')['style']).to eq('height: max(4px, calc(var(--pos) * 1.0))')
       expect(page_html).to have_css('span.font-semibold.text-red-600', count: 2)
+    end
+
+    it 'tells every day in the red in order without a best day' do
+      sentence = page_html.find('p.text-slate-500.mt-3')
+
+      expect(sentence).to have_text("Segunda e terça fecharam no negativo: -R$ 50,00 e -R$ 100,00.")
+      expect(sentence).to have_css('strong.text-red-700', count: 2)
+      expect(sentence).not_to have_text('melhor dia')
     end
   end
 
