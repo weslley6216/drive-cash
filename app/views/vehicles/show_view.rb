@@ -5,10 +5,11 @@ module Vehicles
 
     MOBILE_MAINTENANCE_LIMIT = 5
 
-    def initialize(payload:, unread_count:, vehicle_form: nil)
+    def initialize(payload:, unread_count:, vehicle_form: nil, modal_src: nil)
       @payload = payload
       @unread_count = unread_count
       @vehicle_form = vehicle_form
+      @modal_src = modal_src
     end
 
     def view_template
@@ -28,7 +29,7 @@ module Vehicles
             end
           end
         end
-        turbo_frame_tag 'modal'
+        turbo_frame_tag 'modal', src: @modal_src
       end
     end
 

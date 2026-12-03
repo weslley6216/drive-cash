@@ -2,7 +2,7 @@ class VehiclesController < ApplicationController
   def show
     @vehicle = current_user.vehicle
     if @vehicle
-      render Vehicles::ShowView.new(payload: show_payload, unread_count: current_user.unread_notifications_count)
+      render Vehicles::ShowView.new(payload: show_payload, unread_count: current_user.unread_notifications_count, modal_src: url_from(params[:modal]))
     else
       render Vehicles::ShowView.new(payload: show_payload, unread_count: current_user.unread_notifications_count, vehicle_form: current_user.build_vehicle)
     end

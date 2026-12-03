@@ -311,4 +311,32 @@ RSpec.describe Notifications::Presenters do
       expect(row.destination(nil)).to eq('/vehicle?highlight=maintenance_1')
     end
   end
+
+  describe 'destination from a push action' do
+    it 'opens the page with the inline modal on top for a modal action' do
+      notification = build_stubbed(:notification, kind: 'tank_low',
+                                                  data: { 'status' => 'negative', 'balance' => -3.0, 'last_fill_id' => 1 })
+
+      row = described_class.present(notification)
+
+      expect(row.destination('push')).to eq('/vehicle?highlight=vehicle_tank&modal=%2Frefuelings%2Fnew')
+    end
+
+    it 'opens the inline page directly for a full page action' do
+      notification = build_stubbed(:notification, kind: 'log_reminder', data: { 'date' => '2026-07-14' })
+
+      row = described_class.present(notification)
+
+      expect(row.destination('push')).to eq('/records/new?date=2026-07-13')
+    end
+
+    it 'falls back to the regular destination when the kind has no inline action' do
+      notification = build_stubbed(:notification, kind: 'weekly_summary',
+                                                  data: { 'week_start' => '2026-11-23', 'profit' => 900.0, 'trips' => 30 })
+
+      row = described_class.present(notification)
+
+      expect(row.destination('push')).to eq('/weekly_summaries/2026-11-23')
+    end
+  end
 end

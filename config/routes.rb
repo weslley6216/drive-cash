@@ -17,7 +17,7 @@ Rails.application.routes.draw do
       patch :read_all
       delete :clear
     end
-    member { patch :open }
+    member { match :open, via: %i[get patch] }
   end
   resources :weekly_summaries, only: :show, param: :week_start
   get '/auth/:provider/callback', to: 'sessions#oauth_callback'

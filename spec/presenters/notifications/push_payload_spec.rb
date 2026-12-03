@@ -1,0 +1,48 @@
+require 'rails_helper'
+
+RSpec.describe Notifications::PushPayload do
+  let(:user) { create(:user) }
+  let(:maintenance_data) do
+    { 'maintenance_id' => 7, 'status' => 'overdue', 'name' => 'Troca de óleo', 'km_until' => -412, 'interval_km' => 5_000 }
+  end
+
+  it 'reuses the notification center title and body' do
+    notification = create(:notification, user: user, kind: 'maintenance_due', data: maintenance_data)
+
+    payload = described_class.call(notification)
+
+    expect(payload).to include(title: 'Manutenção vencida: Troca de óleo', body: 'Passou 412 km do intervalo.')
+  end
+
+  it 'opens the notification through the open endpoint and tags it by id' do
+    notification = create(:notification, user: user, kind: 'maintenance_due', data: maintenance_data)
+
+    payload = described_class.call(notification)
+
+    expect(payload[:url]).to eq("/notifications/#{notification.id}/open")
+    expect(payload[:tag]).to eq("notification-#{notification.id}")
+  end
+
+  it 'counts the unread notifications for the app badge' do
+    create(:notification, user: user)
+    notification = create(:notification, user: user, kind: 'maintenance_due', data: maintenance_data)
+
+    expect(described_class.call(notification)[:badge_count]).to eq(2)
+  end
+
+  it 'offers the inline action as a push action' do
+    notification = create(:notification, user: user, kind: 'maintenance_due', data: maintenance_data)
+
+    payload = described_class.call(notification)
+
+    expect(payload[:actions]).to eq([{ action: 'inline', title: 'Marcar como feita',
+                                       url: "/notifications/#{notification.id}/open?via=push" }])
+  end
+
+  it 'offers no action for a kind without an inline action' do
+    notification = create(:notification, user: user, kind: 'weekly_summary',
+                                         data: { 'week_start' => '2026-11-23', 'profit' => 900.0, 'trips' => 30 })
+
+    expect(described_class.call(notification)[:actions]).to eq([])
+  end
+end

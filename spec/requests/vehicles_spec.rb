@@ -69,6 +69,18 @@ RSpec.describe 'Vehicles', type: :request do
 
         expect(topbar).to have_css("a.bg-amber-500[href='#{edit_vehicle_path}']", text: I18n.t('vehicle.odometer.update'))
       end
+
+      it 'loads the requested modal on top of the vehicle page' do
+        get vehicle_path(modal: '/refuelings/new')
+
+        expect(response.body).to include('<turbo-frame id="modal" src="/refuelings/new"')
+      end
+
+      it 'ignores a modal pointing outside the app' do
+        get vehicle_path(modal: 'https://evil.example/phish')
+
+        expect(response.body).to include('<turbo-frame id="modal"></turbo-frame>')
+      end
     end
 
     context 'with maintenances, refuelings and insights' do
