@@ -115,7 +115,7 @@ class User < ApplicationRecord
   end
 
   def remove_pending_avatar
-    self.avatar = nil if @remove_avatar && avatar.attached?
+    self.avatar = nil if @remove_avatar && avatar.attached? && !attachment_changes.key?('avatar')
   end
 
   def capture_avatar_change

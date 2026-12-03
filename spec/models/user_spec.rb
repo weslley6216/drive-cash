@@ -89,6 +89,15 @@ RSpec.describe User, type: :model do
 
       expect(user.reload.avatar).to be_attached
     end
+
+    it 'keeps the new photo when a removal is requested along with it' do
+      user.avatar = { io: file_fixture('avatar.png').open, filename: 'new.png', content_type: 'image/png' }
+      user.remove_avatar = '1'
+
+      user.save!
+
+      expect(user.reload.avatar.filename.to_s).to eq('new.png')
+    end
   end
 
   describe '#saved_profile_changes?' do
