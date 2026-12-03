@@ -224,6 +224,17 @@ RSpec.describe WeeklySummaries::DailyBarsComponent, type: :component do
       expect(sentence).to have_css('strong.text-red-700', count: 2)
       expect(sentence).not_to have_text('melhor dia')
     end
+
+    context 'with three days in the red' do
+      let(:profits) { [-50, -100, -25, 0, 0, 0, 0] }
+      let(:negative_days) { [days[0], days[1], days[2]] }
+
+      it 'joins the values of the days in the red like a sentence' do
+        sentence = page_html.find('p.text-slate-500.mt-3')
+
+        expect(sentence).to have_text("Segunda, terça e quarta fecharam no negativo: -R$ 50,00, -R$ 100,00 e -R$ 25,00.")
+      end
+    end
   end
 
   context 'on a week without profit' do
