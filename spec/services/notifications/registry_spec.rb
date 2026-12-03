@@ -12,6 +12,14 @@ RSpec.describe Notifications::Registry do
     )
   end
 
+  it 'lists the generators that run when the user saves a record' do
+    expect(described_class::EVENT_GENERATORS).to contain_exactly(
+      Notifications::Generators::MaintenanceDue,
+      Notifications::Generators::TankLow,
+      Notifications::Generators::GoalReached
+    )
+  end
+
   it 'derives one kind per generator from its class name' do
     expect(described_class::KINDS).to contain_exactly(
       'maintenance_due', 'goal_reached', 'goal_missed', 'tank_low', 'weekly_summary', 'log_reminder'

@@ -1,8 +1,9 @@
 module Notifications
   class Sweeper
-    def initialize(user:, date: Date.current)
+    def initialize(user:, date: Date.current, generators: Registry::GENERATORS)
       @user = user
       @date = date
+      @generators = generators
     end
 
     def call
@@ -20,7 +21,7 @@ module Notifications
     end
 
     def enabled_generators
-      Registry::GENERATORS.select { |generator| @user.notification_settings.enabled?(Registry.kind_for(generator)) }
+      @generators.select { |generator| @user.notification_settings.enabled?(Registry.kind_for(generator)) }
     end
 
     def already_notified?(payload)
