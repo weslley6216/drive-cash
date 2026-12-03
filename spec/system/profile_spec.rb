@@ -115,6 +115,27 @@ RSpec.describe 'Profile', type: :system, js: true do
     expect(blue).to be < 60
   end
 
+  it 'keeps the photo still when one finger of a pinch lifts and the other goes on dragging' do
+    visit edit_profile_path
+    attach_file I18n.t('profiles.edit_view.change_photo'), Rails.root.join('spec/fixtures/files/avatar_split.png'), make_visible: true
+    area = find('[data-avatar-crop-target="area"]')
+    center_x = box(area)['x'] + (box(area)['width'] / 2)
+    center_y = box(area)['y'] + (box(area)['height'] / 2)
+
+    page.execute_script(<<~JS, area, center_x, center_y)
+      const [element, centerX, centerY] = arguments
+      const fire = (type, pointerId, x) => element.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x, clientY: centerY, pointerId }))
+      fire('pointerdown', 1, centerX)
+      fire('pointerdown', 2, centerX + 100)
+      fire('pointermove', 2, centerX + 140)
+      fire('pointerup', 1, centerX)
+      fire('pointermove', 2, centerX + 141)
+    JS
+
+    expect(find_field(I18n.t('profiles.edit_view.zoom')).value).to eq('40')
+    expect(find('[data-avatar-crop-target="image"]')[:style]).to include('translate(calc(-50% + 1px), calc(-50% + 0px))')
+  end
+
   it 'zooms the photo in steps of ten with the 44px plus and minus buttons beside the slider' do
     visit edit_profile_path
     attach_file I18n.t('profiles.edit_view.change_photo'), Rails.root.join('spec/fixtures/files/avatar_split.png'), make_visible: true

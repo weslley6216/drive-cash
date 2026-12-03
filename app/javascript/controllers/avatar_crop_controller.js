@@ -113,6 +113,10 @@ export default class extends Controller {
   release(event) {
     this.pointers.delete(event.pointerId)
     if (this.pointers.size < 2) this.pinchStartDistance = null
+    if (this.pointers.size === 1) {
+      const [remaining] = this.pointers.values()
+      this.dragStart = { x: remaining.x, y: remaining.y, offsetX: this.offsetX, offsetY: this.offsetY }
+    }
     if (this.pointers.size === 0) this.dragStart = null
   }
 
