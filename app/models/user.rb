@@ -22,6 +22,9 @@ class User < ApplicationRecord
   has_one :vehicle, dependent: :destroy
   has_one_attached :avatar
 
+  before_save :remove_pending_avatar
+  after_save :capture_avatar_change
+
   composed_of :notification_settings,
               class_name: 'Notifications::Preferences',
               mapping:    { notification_preferences: :to_h }
@@ -41,6 +44,18 @@ class User < ApplicationRecord
 
   normalizes :email_address, with: ->(value) { value.strip.downcase }
   normalizes :name, :phone, with: ->(value) { value.strip.presence }
+
+  def remove_avatar=(value)
+    @remove_avatar = ActiveModel::Type::Boolean.new.cast(value)
+  end
+
+  def saved_change_to_avatar? = @saved_change_to_avatar.present?
+
+  def saved_avatar_removal? = saved_change_to_avatar? && !avatar.attached?
+
+  def saved_profile_changes? = saved_changes? || saved_change_to_avatar?
+
+  def avatar_persisted? = avatar.attached? && avatar.blob.persisted?
 
   def first_name = name&.split&.first
 
@@ -97,5 +112,13 @@ class User < ApplicationRecord
   def avatar_acceptable
     errors.add(:avatar, :content_type_invalid) unless AVATAR_CONTENT_TYPES.include?(avatar.blob.content_type)
     errors.add(:avatar, :too_large) if avatar.blob.byte_size > MAX_AVATAR_BYTES
+  end
+
+  def remove_pending_avatar
+    self.avatar = nil if @remove_avatar && avatar.attached?
+  end
+
+  def capture_avatar_change
+    @saved_change_to_avatar = attachment_changes.key?('avatar')
   end
 end
