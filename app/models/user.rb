@@ -40,6 +40,7 @@ class User < ApplicationRecord
   validate :avatar_acceptable, if: -> { avatar.attached? }
 
   normalizes :email_address, with: ->(value) { value.strip.downcase }
+  normalizes :name, :phone, with: ->(value) { value.strip.presence }
 
   def first_name = name.split.first
 

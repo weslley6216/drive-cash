@@ -89,6 +89,26 @@ RSpec.describe User, type: :model do
     expect(user.email_address).to eq('driver@gmail.com')
   end
 
+  it 'normalizes a blank phone to nil so an empty field does not count as a change' do
+    user = create(:user, phone: '   ')
+
+    expect(user.phone).to be_nil
+  end
+
+  it 'normalizes name and phone by stripping the surrounding spaces' do
+    user = create(:user, name: '  Joana Motorista ', phone: ' (11) 90000-0000 ')
+
+    expect(user.name).to eq('Joana Motorista')
+    expect(user.phone).to eq('(11) 90000-0000')
+  end
+
+  it 'normalizes a blank name to nil and still rejects it as missing' do
+    user = build(:user, name: '   ')
+
+    expect(user.name).to be_nil
+    expect(user).not_to be_valid
+  end
+
   it 'authenticates with correct password' do
     user = create(:user)
 
