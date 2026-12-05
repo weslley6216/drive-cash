@@ -66,12 +66,7 @@ module Dashboard
     def change_percent
       return nil unless month
 
-      current_index = month.to_i - 1
-      previous_index = current_index - 1
-      return nil if previous_index.negative?
-
-      series = profit_series.monthly
-      PercentChange.between(series[current_index], series[previous_index])
+      MonthOverMonthChange.new(user: @user, year: year, month: month, ledger: ledger).call
     end
   end
 end
