@@ -66,7 +66,7 @@ module Dashboard
     def change_percent
       return nil unless month
 
-      MonthOverMonthChange.new(user: @user, year: year, month: month, ledger: ledger).call
+      MonthOverMonthChange.call(user: @user, year: year, month: month, ledger: ledger)
     end
   end
 end
