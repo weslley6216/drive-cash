@@ -42,6 +42,18 @@ RSpec.describe Ai::Readers::Summary do
       expect(result[:profit_change]).to eq(50.0)
     end
 
+    it 'compares an in-progress month with the same days of the previous month' do
+      user = create(:user)
+      travel_to Date.new(2026, 6, 5)
+      create(:earning, user: user, amount: 400, date: Date.new(2026, 5, 3))
+      create(:earning, user: user, amount: 900, date: Date.new(2026, 5, 20))
+      create(:earning, user: user, amount: 600, date: Date.new(2026, 6, 4))
+
+      result = described_class.new({ 'year' => 2026, 'month' => 6 }, user: user).call
+
+      expect(result[:profit_change]).to eq(50.0)
+    end
+
     it 'compares January with December of the previous year' do
       user = create(:user)
       create(:earning, user: user, amount: 300, date: Date.new(2026, 1, 10))
@@ -50,6 +62,14 @@ RSpec.describe Ai::Readers::Summary do
       result = described_class.new({ 'year' => 2026, 'month' => 1 }, user: user).call
 
       expect(result[:profit_change]).to eq(50.0)
+    end
+
+    it 'loads the year once for the month totals and the comparison' do
+      user = create(:user)
+
+      queries = count_queries { described_class.new({ 'year' => 2026, 'month' => 6 }, user: user).call }
+
+      expect(queries).to eq(3)
     end
 
     it 'picks the best earning day of the month' do

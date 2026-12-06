@@ -9,7 +9,8 @@ module Ai
       def call
         year = @params['year']&.to_i || Date.current.year
         month = @params['month']&.to_i.presence
-        stats = Dashboard::StatsService.new(year: year, month: month, user: @user).metrics
+        ledger = Dashboard::YearLedger.new(user: @user, year: year)
+        stats = Dashboard::StatsService.new(year: year, month: month, user: @user, ledger: ledger).metrics
 
         {
           year:          year,
@@ -17,17 +18,9 @@ module Ai
           profit:        stats[:profit].to_f,
           earnings:      stats[:earnings].to_f,
           expenses:      stats[:expenses].to_f,
-          profit_change: month && previous_month_profit_change(year, month, stats[:profit]),
+          profit_change: month && Dashboard::MonthOverMonthChange.call(user: @user, year: year, month: month, ledger: ledger),
           best_day:      month && Ai::Readers::BestDay.new(@params, user: @user).call
         }
-      end
-
-      private
-
-      def previous_month_profit_change(year, month, profit)
-        previous = Date.new(year, month).prev_month
-        previous_profit = Dashboard::StatsService.new(year: previous.year, month: previous.month, user: @user).metrics[:profit]
-        Dashboard::PercentChange.between(profit, previous_profit)
       end
     end
   end
