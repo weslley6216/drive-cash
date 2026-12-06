@@ -14,7 +14,7 @@ module Dashboard
     def daily
       return nil unless month
 
-      (1..last_plotted_day).map { |day| (ledger.earned_on(day_date(day)) - ledger.spent_on(day_date(day))).to_f.round(2) }
+      (1..last_plotted_day).map { |day| ledger.profit_on(day_date(day)).to_f.round(2) }
     end
 
     private

@@ -27,6 +27,10 @@ module Dashboard
       spent_by_day.fetch(date, 0)
     end
 
+    def profit_on(date)
+      earned_on(date) - spent_on(date)
+    end
+
     def spent_by_category(month = nil)
       expenses_by_day_and_category
         .select { |(date, _category), _amount| month.nil? || date.month == month }

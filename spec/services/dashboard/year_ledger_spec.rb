@@ -38,6 +38,16 @@ RSpec.describe Dashboard::YearLedger do
     end
   end
 
+  describe '#profit_on' do
+    it 'subtracts only the paid expenses of the day from its earnings' do
+      create(:earning, user: user, date: Date.new(2026, 3, 5), amount: 100)
+      create(:expense, user: user, date: Date.new(2026, 3, 5), amount: 40, paid: true)
+      create(:expense, user: user, date: Date.new(2026, 3, 5), amount: 999, paid: false)
+
+      expect(ledger.profit_on(Date.new(2026, 3, 5))).to eq(60)
+    end
+  end
+
   describe 'days and months without records' do
     it 'answers zero for days and months without records' do
       expect(ledger.earned_on(Date.new(2026, 2, 1))).to eq(0)

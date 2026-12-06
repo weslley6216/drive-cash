@@ -22,7 +22,7 @@ module Dashboard
     private
 
     def profit_between(ledger, first_day, last_day)
-      (first_day..last_day).sum(0) { |date| ledger.earned_on(date) - ledger.spent_on(date) }
+      (first_day..last_day).sum(0) { |date| ledger.profit_on(date) }
     end
 
     def in_progress?
