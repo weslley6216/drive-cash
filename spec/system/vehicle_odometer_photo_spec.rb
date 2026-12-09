@@ -47,6 +47,20 @@ RSpec.describe 'Vehicle odometer photo', type: :system, js: true do
     expect(page).to have_text('Atualizado hoje')
   end
 
+  it 'reports each step of the photo reading from the phone to the server log' do
+    stages = []
+    allow(Llm::Client).to receive(:read_image).and_return({ 'odometer_km' => 161_482 })
+    allow(Vehicles::OdometerReadingLog).to receive(:client) { |stage:, **| stages << stage }
+    visit vehicle_path
+    click_on I18n.t('vehicle.odometer.update')
+
+    attach_file 'Ler pela foto do painel', Rails.root.join('spec/fixtures/files/avatar.png'), make_visible: true
+
+    expect(page).to have_text('Lido da foto · confira')
+    wait_until { stages.include?('rendered') }
+    expect(stages).to include('picked', 'resized', 'sent', 'response', 'submit_end', 'rendered')
+  end
+
   it 'warns without blocking when the photo reads less than the current km on a phone' do
     allow(Llm::Client).to receive(:read_image).and_return({ 'odometer_km' => 106_928 })
     visit vehicle_path

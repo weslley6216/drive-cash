@@ -45,6 +45,35 @@ RSpec.describe Vehicles::OdometerReader do
       expect(described_class.call(photo: data_url)).to be_nil
     end
 
+    it 'logs the photo it received and the km the model answered' do
+      allow(Llm::Client).to receive(:read_image).and_return({ 'odometer_km' => 161_482 })
+      allow(Vehicles::OdometerReadingLog).to receive(:server)
+
+      described_class.call(photo: data_url)
+
+      expect(Vehicles::OdometerReadingLog).to have_received(:server)
+        .with('photo_received', mime: 'image/jpeg', chars: data_url.length)
+      expect(Vehicles::OdometerReadingLog).to have_received(:server)
+        .with('model_answered', km: '161482', ms: kind_of(Integer))
+    end
+
+    it 'logs the provider error when every provider fails' do
+      allow(Llm::Client).to receive(:read_image).and_raise(Llm::RateLimitError, 'busy')
+      allow(Vehicles::OdometerReadingLog).to receive(:server)
+
+      described_class.call(photo: data_url)
+
+      expect(Vehicles::OdometerReadingLog).to have_received(:server).with('model_failed', error: 'Llm::RateLimitError')
+    end
+
+    it 'logs the rejected photo when it is not a readable image' do
+      allow(Vehicles::OdometerReadingLog).to receive(:server)
+
+      described_class.call(photo: 'data:image/gif;base64,R0lGODlh')
+
+      expect(Vehicles::OdometerReadingLog).to have_received(:server).with('photo_rejected', chars: 30)
+    end
+
     it 'skips the model when the photo is not a readable image' do
       allow(Llm::Client).to receive(:read_image)
 

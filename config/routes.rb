@@ -53,7 +53,9 @@ Rails.application.routes.draw do
     end
   end
   resource :vehicle, only: %i[show edit update] do
-    resource :odometer_reading, only: :create, module: :vehicles
+    resource :odometer_reading, only: :create, module: :vehicles do
+      resources :events, only: :create, module: :odometer_readings
+    end
   end
   resources :maintenances, only: %i[new create edit update destroy] do
     resource :mark_done, only: %i[new update destroy], module: :maintenances
