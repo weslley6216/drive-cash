@@ -138,6 +138,7 @@ O `build` evita ir ao banco à toa (validações e métodos de instância não p
 - Variável de bloco de uma letra (`|r|`, `|g|`, `|i|`).
 - Factory para value object; `.new` cru para model/service.
 - Deixar linha nova sem cobertura (quebra SimpleCov 100%).
+- `attach_file(..., file_fixture('x.png'))` em system spec — caminho relativo trava o Chromium; usar `Rails.root.join('spec/fixtures/files/x.png')`.
 
 ---
 
