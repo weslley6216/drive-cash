@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe Goals::GoalBadgeComponent, type: :component do
   let(:html) do
-    view_context.render(described_class.new(text:    '✅ Meta batida',
+    view_context.render(described_class.new(text:    'Meta batida',
                                             colors:  'bg-emerald-50 border-emerald-200 text-emerald-700',
                                             size:    :compact,
                                             spacing: 'mt-1',
@@ -11,7 +11,7 @@ RSpec.describe Goals::GoalBadgeComponent, type: :component do
 
   it 'renders the text inside a bordered rounded pill with the given colors after the spacing' do
     expect(html).to include('class="mt-1 px-2.5 py-1.5 gap-1.5 border rounded-lg inline-flex items-center bg-emerald-50 border-emerald-200 text-emerald-700"')
-    expect(html).to include('<span class="text-xs font-medium">✅ Meta batida</span>')
+    expect(html).to include('<span class="text-xs font-medium">Meta batida</span>')
   end
 
   it 'sizes the icon for the compact pill' do

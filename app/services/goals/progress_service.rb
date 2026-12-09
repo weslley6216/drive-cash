@@ -51,7 +51,8 @@ module Goals
         goal:    goal,
         current: current,
         target:  target,
-        percent: target.zero? ? 0 : (current / target * 100)
+        percent: target.zero? ? 0 : (current / target * 100),
+        locked:  EditLock.locked?(goal, current: current)
       }
     end
 

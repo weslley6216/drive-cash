@@ -109,7 +109,9 @@ RSpec.describe 'Goals', type: :system, js: true do
     it 'swaps the months left line for the reached badge with the surplus on a phone' do
       visit goals_path
 
-      expect(page).to have_text('✅ Meta batida · +R$ 440,60 acima da meta')
+      expect(page).to have_text('Meta batida · +R$ 440,60 acima da meta')
+      expect(page).to have_no_text('✅')
+      expect(page).to have_no_css("a[href='#{edit_goal_path(current_user.goals.first)}']")
       expect(page).to have_no_text(I18n.t('goals.index.annual.months_left', count: 7))
       expect(page).to fit_the_phone_width
     end
@@ -119,7 +121,7 @@ RSpec.describe 'Goals', type: :system, js: true do
 
       visit goals_path
 
-      expect(page).to have_text('✅ Meta batida · +R$ 440,60 acima da meta')
+      expect(page).to have_text('Meta batida · +R$ 440,60 acima da meta')
       expect(page).to have_no_text(I18n.t('goals.index.annual.remaining_months', count: 7))
     end
 

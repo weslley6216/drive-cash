@@ -93,10 +93,9 @@ module Goals
     end
 
     def edit_link
-      goal = @progress[:goal]
-      return if goal.ended?
+      return if @progress[:locked]
 
-      link_to(helpers.edit_goal_path(goal),
+      link_to(helpers.edit_goal_path(@progress[:goal]),
               class: 'w-7 h-7 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-700',
               aria:  { label: t('goals.index.edit_aria') },
               data:  { turbo_frame: 'modal' }) do

@@ -47,6 +47,14 @@ RSpec.describe Goals::ProgressService do
         expect(result[:monthly][:daily_pace].round(2)).to eq(100.00)
       end
 
+      it 'keeps the running goal below the target open to edits' do
+        travel_to reference_date
+
+        result = described_class.new(user: user, date: reference_date).call
+
+        expect(result[:monthly][:locked]).to be(false)
+      end
+
       it 'flags on_track when projection reaches target' do
         create(:earning, user: user, date: Date.new(2026, 6, 10), amount: 5000)
 
@@ -64,6 +72,14 @@ RSpec.describe Goals::ProgressService do
           expect(result[:monthly][:reached]).to be(true)
           expect(result[:monthly][:surplus]).to eq(1000)
           expect(result[:monthly][:remaining_per_day]).to eq(0)
+        end
+
+        it 'locks the running goal against edits' do
+          travel_to reference_date
+
+          result = described_class.new(user: user, date: reference_date).call
+
+          expect(result[:monthly][:locked]).to be(true)
         end
       end
 

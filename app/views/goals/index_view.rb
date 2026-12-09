@@ -133,7 +133,7 @@ module Goals
             span(class: 'text-xs font-medium text-emerald-700 bg-emerald-50 px-2 py-1 lg:py-0.5 rounded-full') do
               plain "#{format_percentage(weekly[:percent].to_f)}%"
             end
-            unless goal.ended?
+            unless weekly[:locked]
               link_to(helpers.edit_goal_path(goal),
                       class: 'w-7 h-7 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-700',
                       aria:  { label: t('goals.index.edit_aria') },

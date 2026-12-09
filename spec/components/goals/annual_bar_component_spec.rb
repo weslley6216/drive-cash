@@ -60,14 +60,10 @@ RSpec.describe Goals::AnnualBarComponent, type: :component do
     expect(html).to include('turbo-frame="modal"')
   end
 
-  it 'hides the edit link when the annual goal has ended' do
-    ended_goal = build_stubbed(:goal, kind:         'annual',
-                                      period_start: Date.current.prev_year.beginning_of_year,
-                                      period_end:   Date.current.prev_year.end_of_year)
+  it 'hides the edit link when the annual goal is locked' do
+    output = view_context.render(described_class.new(progress: progress.merge(locked: true)))
 
-    output = view_context.render(described_class.new(progress: progress.merge(goal: ended_goal)))
-
-    expect(output).not_to include("href=\"#{view_context.edit_goal_path(ended_goal)}\"")
+    expect(output).not_to include("href=\"#{view_context.edit_goal_path(goal)}\"")
     expect(output).not_to include('turbo-frame="modal"')
   end
 
@@ -79,7 +75,7 @@ RSpec.describe Goals::AnnualBarComponent, type: :component do
     end
     let(:reached_progress) do
       progress.merge(goal: running_goal, current: 75_440.60, target: 75_000, percent: 100.587,
-                     reached: true, surplus: 440.60, days_remaining: 24)
+                     reached: true, locked: true, surplus: 440.60, days_remaining: 24)
     end
     let(:reached_html) { view_context.render(described_class.new(progress: reached_progress)) }
 
@@ -107,9 +103,8 @@ RSpec.describe Goals::AnnualBarComponent, type: :component do
       expect(reached_html).to include('h-2 bg-slate-100 rounded-full overflow-hidden mt-3 mb-3')
     end
 
-    it 'keeps the pencil as the only link while the year runs' do
-      expect(reached_html.scan('<a ').size).to eq(1)
-      expect(reached_html).to include("href=\"#{view_context.edit_goal_path(running_goal)}\"")
+    it 'drops the pencil so the card has no link' do
+      expect(reached_html.scan('<a ').size).to eq(0)
     end
   end
 end

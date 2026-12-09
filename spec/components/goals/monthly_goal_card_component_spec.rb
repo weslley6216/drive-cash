@@ -175,8 +175,8 @@ RSpec.describe Goals::MonthlyGoalCardComponent, type: :component do
       expect(html).to include(%(aria-label="#{I18n.t('goals.index.edit_aria')}"))
     end
 
-    it 'hides the edit link when the goal has ended' do
-      html = view_context.render(described_class.new(progress: progress.merge(goal: ended_goal)))
+    it 'hides the edit link when the goal is locked' do
+      html = view_context.render(described_class.new(progress: progress.merge(goal: ended_goal, locked: true)))
 
       expect(html).not_to include("href=\"#{view_context.edit_goal_path(ended_goal)}\"")
       expect(html).not_to include('turbo-frame="modal"')

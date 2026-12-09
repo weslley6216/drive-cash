@@ -27,7 +27,7 @@ pt-BR:
           other: "%{count} dias restantes"
         on_track_projection: "Vai bater · projeção %{value}"
         at_risk_projection: "Em risco · projeção %{value}"
-        reached: "✅ Meta batida · +%{surplus} acima da meta"
+        reached: "Meta batida · +%{surplus} acima da meta"
         missed: "❌ Meta não batida · %{shortfall} abaixo da meta"
         tracking: "Acompanhando…"
         remaining: "Faltam"
@@ -89,7 +89,7 @@ pt-BR:
       created: "Meta criada com sucesso."
       updated: "Meta atualizada."
       destroyed: "Meta removida."
-      ended_not_editable: "Metas encerradas não podem ser editadas."
+      locked_not_editable: "Metas batidas ou encerradas não podem ser editadas."
     errors:
       invalid_kind: "Período de meta inválido. Use semanal, mensal ou anual."
       invalid_metric: "Métrica inválida. Use lucro ou receita."

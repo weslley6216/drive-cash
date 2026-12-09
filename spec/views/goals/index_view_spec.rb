@@ -139,7 +139,7 @@ RSpec.describe Goals::IndexView, type: :component do
     end
   end
 
-  context 'when the weekly goal has ended' do
+  context 'when the weekly goal is locked' do
     let(:weekly_goal) do
       create(:goal, user: user, kind: 'weekly',
                     period_start: Date.current.beginning_of_week - 7, period_end: Date.current.end_of_week - 7)
@@ -147,7 +147,7 @@ RSpec.describe Goals::IndexView, type: :component do
     let(:progress) do
       {
         weekly:       {
-          goal: weekly_goal, current: 500, target: 1400, percent: 35,
+          goal: weekly_goal, current: 500, target: 1400, percent: 35, locked: true,
           days: (weekly_goal.period_start..weekly_goal.period_end).map { |day|
             { date: day, value: 100, done: true, today: false }
           }

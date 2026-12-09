@@ -179,7 +179,18 @@ RSpec.describe 'Goals', type: :request do
         get edit_goal_path(ended_goal)
 
         expect(response).to redirect_to(goals_path)
-        expect(flash[:alert]).to eq(I18n.t('goals.index.ended_not_editable'))
+        expect(flash[:alert]).to eq(I18n.t('goals.index.locked_not_editable'))
+      end
+    end
+
+    context 'when the running goal is already reached' do
+      before { create(:earning, user: current_user, amount: 5000, date: Date.current) }
+
+      it 'redirects to goals and does not render the edit modal' do
+        get edit_goal_path(goal)
+
+        expect(response).to redirect_to(goals_path)
+        expect(flash[:alert]).to eq(I18n.t('goals.index.locked_not_editable'))
       end
     end
   end
@@ -232,7 +243,7 @@ RSpec.describe 'Goals', type: :request do
 
         expect(response.body).to include('action="update"').and include('action="refresh"')
         expect(ended_goal.reload.target_amount).to eq(5000)
-        expect(flash[:alert]).to eq(I18n.t('goals.index.ended_not_editable'))
+        expect(flash[:alert]).to eq(I18n.t('goals.index.locked_not_editable'))
       end
 
       it 'redirects the html update without persisting' do

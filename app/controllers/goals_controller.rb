@@ -1,6 +1,6 @@
 class GoalsController < ApplicationController
   before_action :find_goal, only: %i[edit update destroy]
-  before_action :reject_ended_goal, only: %i[edit update]
+  before_action :reject_locked_goal, only: %i[edit update]
   before_action :load_filters, only: :index
 
   def index
@@ -56,10 +56,10 @@ class GoalsController < ApplicationController
     @goal = current_user.goals.find(params[:id])
   end
 
-  def reject_ended_goal
-    return unless @goal.ended?
+  def reject_locked_goal
+    return unless Goals::EditLock.call(@goal)
 
-    flash[:alert] = t('goals.index.ended_not_editable')
+    flash[:alert] = t('goals.index.locked_not_editable')
     respond_with_modal_refresh(html_redirect: goals_path)
   end
 
