@@ -58,6 +58,14 @@ RSpec.describe Dashboard::RecentActivityService do
         expect(row[:description]).to eq('Posto Shell')
       end
 
+      it 'carries the record so the row can open its detail' do
+        expense = create(:expense, user: user, date: Date.new(2025, 6, 12), amount: 80, paid: true)
+
+        row = described_class.new(year: 2025, month: 6, user: user).call.first
+
+        expect(row[:record]).to eq(expense)
+      end
+
       it 'falls back to expense description when vendor is blank' do
         create(:expense, user: user, date: Date.new(2025, 6, 12), amount: 30, category: 'meals', vendor: nil, description: 'Lanche da tarde', paid: true)
 

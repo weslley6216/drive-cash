@@ -3,8 +3,10 @@ require 'rails_helper'
 RSpec.describe RecentActivityComponent, type: :component do
   let(:rows) do
     [
-      { type: :expense, date: Date.new(2025, 6, 12), date_label: '12 de junho', label: 'Combustível', description: 'Posto Shell', amount: 80.0 },
-      { type: :earning, date: Date.new(2025, 6, 10), date_label: '10 de junho', label: 'Uber', description: '3 corridas', amount: 200.0 }
+      { type: :expense, date: Date.new(2025, 6, 12), date_label: '12 de junho', label: 'Combustível', description: 'Posto Shell', amount: 80.0,
+        record: build_stubbed(:expense, id: 7) },
+      { type: :earning, date: Date.new(2025, 6, 10), date_label: '10 de junho', label: 'Uber', description: '3 corridas', amount: 200.0,
+        record: build_stubbed(:earning, id: 9) }
     ]
   end
   let(:html) { view_context.render(RecentActivityComponent.new(rows: rows)) }
@@ -15,6 +17,13 @@ RSpec.describe RecentActivityComponent, type: :component do
 
   it 'renders one row per item' do
     expect(html.scan('data-recent-activity-row').size).to eq(2)
+  end
+
+  it 'opens each record detail in the modal frame' do
+    expect(html).to include('data-turbo-frame="modal" data-recent-activity-row="expense" href="/expenses/7"')
+    expect(html).to include('data-turbo-frame="modal" data-recent-activity-row="earning" href="/earnings/9"')
+    expect(html).to include(%(aria-label="#{I18n.t('recent_activity_component.open.expense')}"))
+    expect(html).to include(%(aria-label="#{I18n.t('recent_activity_component.open.earning')}"))
   end
 
   it 'uses Truck icon with emerald color for earnings' do

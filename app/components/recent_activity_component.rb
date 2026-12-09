@@ -55,7 +55,10 @@ class RecentActivityComponent < ApplicationComponent
   def activity_row(row)
     style = STYLES.fetch(row[:type])
 
-    div(class: 'flex items-center gap-3 px-4 py-3 lg:gap-4 lg:px-5 lg:py-3.5', data: { recent_activity_row: row[:type] }) do
+    link_to(helpers.polymorphic_path(row[:record]),
+            class: 'flex items-center gap-3 px-4 py-3 lg:gap-4 lg:px-5 lg:py-3.5 hover:bg-slate-50 active:bg-slate-50 transition-colors',
+            aria:  { label: I18n.t("recent_activity_component.open.#{row[:type]}") },
+            data:  { turbo_frame: 'modal', recent_activity_row: row[:type] }) do
       div(class: class_names('flex items-center justify-center w-9 h-9 lg:w-10 lg:h-10 rounded-lg shrink-0', style[:icon_bg], style[:icon_color])) do
         render style[:icon].new(class: 'w-4 h-4 lg:w-[18px] lg:h-[18px]')
       end
