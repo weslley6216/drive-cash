@@ -1,7 +1,7 @@
 module Notifications
   module Generators
     class TankLow
-      ALERT_STATUSES = %i[negative critical].freeze
+      ALERT_STATUSES = %i[negative].freeze
 
       def initialize(context)
         @context = context

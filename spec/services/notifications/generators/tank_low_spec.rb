@@ -27,4 +27,13 @@ RSpec.describe Notifications::Generators::TankLow do
 
     expect(payloads).to be_empty
   end
+
+  it 'emits nothing when the tank is low but still positive' do
+    create(:refueling, vehicle: vehicle, date: 10.days.ago.to_date, total_amount: 100, full_tank: true)
+    create(:expense, user: user, category: 'fuel', date: 2.days.ago.to_date, amount: 90, paid: true)
+
+    payloads = described_class.new(context).call
+
+    expect(payloads).to be_empty
+  end
 end
