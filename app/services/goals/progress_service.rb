@@ -30,7 +30,7 @@ module Goals
 
       goals.map do |goal|
         current = totals.metric_for(goal)
-        base_progress(goal, current).merge(achieved: goal.reached_by?(current))
+        base_progress(goal, current)
       end
     end
 
@@ -52,6 +52,7 @@ module Goals
         current: current,
         target:  target,
         percent: target.zero? ? 0 : (current / target * 100),
+        reached: goal.reached_by?(current),
         locked:  goal.locked_by?(current)
       }
     end
@@ -66,7 +67,6 @@ module Goals
       {
         projection:        projection_value(current, total_days, days_elapsed, reached),
         on_track:          reached || (current * (total_days.to_f / days_elapsed) >= target),
-        reached:           reached,
         ended:             goal.ended?,
         tracking:          !reached && days_elapsed < MIN_DAYS_FOR_PROJECTION,
         surplus:           reached ? current - target : 0,

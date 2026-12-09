@@ -139,6 +139,32 @@ RSpec.describe Goals::IndexView, type: :component do
     end
   end
 
+  context 'when the weekly goal is reached' do
+    let(:weekly_goal) do
+      create(:goal, user: user, kind: 'weekly',
+                    period_start: Date.current.beginning_of_week, period_end: Date.current.end_of_week)
+    end
+    let(:progress) do
+      {
+        weekly:       {
+          goal: weekly_goal, current: 1500, target: 1400, percent: 107, reached: true, locked: true,
+          days: (weekly_goal.period_start..weekly_goal.period_end).map { |day|
+            { date: day, value: 100, done: day < Date.current, today: day == Date.current }
+          }
+        },
+        monthly:      nil,
+        annual:       nil,
+        achievements: []
+      }
+    end
+    let(:html) { view_context.render(described_class.new(progress: progress, filters: filters, unread_count: 0)) }
+
+    it 'links the whole weekly card to the goal outcome' do
+      expect(html).to include(%(<a class="block col-span-12 lg:col-span-5))
+      expect(html).to include(%(hover:bg-slate-50" href="/goals/#{weekly_goal.id}/outcomes/#{weekly_goal.period_start}?return_to=%2F">))
+    end
+  end
+
   context 'when the weekly goal is locked' do
     let(:weekly_goal) do
       create(:goal, user: user, kind: 'weekly',
@@ -170,7 +196,7 @@ RSpec.describe Goals::IndexView, type: :component do
                     period_start: Date.new(2026, 5, 1), period_end: Date.new(2026, 5, 31))
     end
     let(:past_monthly) do
-      [{ goal: missed_goal, current: 3000, target: 5000, percent: 60, achieved: false }]
+      [{ goal: missed_goal, current: 3000, target: 5000, percent: 60, reached: false }]
     end
     let(:progress) { { weekly: nil, monthly: nil, annual: nil, achievements: [] } }
     let(:html) do
@@ -183,7 +209,7 @@ RSpec.describe Goals::IndexView, type: :component do
     end
 
     it 'truncates the missed percentage in a bold amber chip' do
-      rows = [{ goal: missed_goal, current: 3995, target: 5000, percent: 79.9, achieved: false }]
+      rows = [{ goal: missed_goal, current: 3995, target: 5000, percent: 79.9, reached: false }]
 
       rendered = view_context.render(described_class.new(progress: progress, filters: filters, past_monthly: rows, unread_count: 0))
 
@@ -191,7 +217,7 @@ RSpec.describe Goals::IndexView, type: :component do
     end
 
     it 'labels a hit past goal with a bold emerald chip' do
-      rows = [{ goal: missed_goal, current: 5200, target: 5000, percent: 104, achieved: true }]
+      rows = [{ goal: missed_goal, current: 5200, target: 5000, percent: 104, reached: true }]
 
       rendered = view_context.render(described_class.new(progress: progress, filters: filters, past_monthly: rows, unread_count: 0))
 
@@ -201,7 +227,7 @@ RSpec.describe Goals::IndexView, type: :component do
     it 'links every past goal row to the outcome of its period' do
       hit_goal = create(:goal, user: user, kind: 'monthly', target_amount: 4000,
                                period_start: Date.new(2026, 4, 1), period_end: Date.new(2026, 4, 30))
-      rows = past_monthly + [{ goal: hit_goal, current: 4200, target: 4000, percent: 105, achieved: true }]
+      rows = past_monthly + [{ goal: hit_goal, current: 4200, target: 4000, percent: 105, reached: true }]
 
       rendered = view_context.render(described_class.new(progress: progress, filters: filters, past_monthly: rows, unread_count: 0))
 

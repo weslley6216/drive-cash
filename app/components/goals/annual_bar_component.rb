@@ -1,6 +1,7 @@
 module Goals
   class AnnualBarComponent < ApplicationComponent
     include CardStyles
+    include GoalOutcomeLinks
 
     DAYS_PER_MONTH = 30
 
@@ -9,7 +10,7 @@ module Goals
     end
 
     def view_template
-      div(class: "#{CARD} #{DESKTOP_FLAT} p-4 lg:p-5") do
+      outcome_card(@progress, "#{CARD} #{DESKTOP_FLAT} p-4 lg:p-5") do
         header
         phone_body
         desktop_body

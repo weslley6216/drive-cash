@@ -115,6 +115,16 @@ RSpec.describe Goals::MonthlyGoalCardComponent, type: :component do
       expect(html).to include('bg-emerald-50')
     end
 
+    it 'turns the whole compact and wide cards into links to the goal outcome' do
+      outcome_path = %(href="/goals/#{goal.id}/outcomes/2026-06-01?return_to=%2F">)
+
+      compact = view_context.render(described_class.new(progress: reached_progress))
+      wide = view_context.render(described_class.new(progress: reached_progress, variant: :wide))
+
+      expect(compact).to include(%(<a class="block bg-white rounded-2xl border-2 border-blue-200 p-5 shadow-sm hover:bg-slate-50" #{outcome_path}))
+      expect(wide).to include(%(<a class="block bg-white rounded-2xl border-2 border-blue-200 p-7 hover:bg-slate-50" #{outcome_path}))
+    end
+
     it 'omits the projection text when reached' do
       html = view_context.render(described_class.new(progress: reached_progress))
 

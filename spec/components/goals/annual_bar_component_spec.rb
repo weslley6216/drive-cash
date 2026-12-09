@@ -103,8 +103,11 @@ RSpec.describe Goals::AnnualBarComponent, type: :component do
       expect(reached_html).to include('h-2 bg-slate-100 rounded-full overflow-hidden mt-3 mb-3')
     end
 
-    it 'drops the pencil so the card has no link' do
-      expect(reached_html.scan('<a ').size).to eq(0)
+    it 'swaps the pencil for a link from the whole card to the goal outcome' do
+      outcome_path = view_context.goal_outcome_path(running_goal, running_goal.period_start, return_to: '/')
+
+      expect(reached_html.scan('<a ').size).to eq(1)
+      expect(reached_html).to include(%(hover:bg-slate-50" href="#{ERB::Util.html_escape(outcome_path)}">))
     end
   end
 end

@@ -116,6 +116,15 @@ RSpec.describe 'Goals', type: :system, js: true do
       expect(page).to fit_the_phone_width
     end
 
+    it 'opens the goal outcome from the reached year card on a phone' do
+      visit goals_path
+
+      find('p', text: I18n.t('goals.index.annual.label')).click
+
+      expect(page).to have_current_path(goal_outcome_path(current_user.goals.first, '2026-01-01', return_to: goals_path))
+      expect(page).to fit_the_phone_width
+    end
+
     it 'swaps the remaining months line for the reached badge on a desktop screen' do
       emulate_desktop_screen
 

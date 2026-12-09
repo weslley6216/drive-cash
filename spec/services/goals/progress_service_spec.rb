@@ -247,8 +247,8 @@ RSpec.describe Goals::ProgressService do
       result = described_class.new(user: user, date: reference_date).past_goals('monthly')
 
       expect(result.map { |row| row[:goal] }).to eq([missed_goal, achieved_goal])
-      expect(result.find { |row| row[:goal] == achieved_goal }[:achieved]).to be(true)
-      expect(result.find { |row| row[:goal] == missed_goal }[:achieved]).to be(false)
+      expect(result.find { |row| row[:goal] == achieved_goal }[:reached]).to be(true)
+      expect(result.find { |row| row[:goal] == missed_goal }[:reached]).to be(false)
     end
 
     it 'excludes goals whose period_end is greater than or equal to date' do
@@ -281,7 +281,7 @@ RSpec.describe Goals::ProgressService do
       result = described_class.new(user: user, date: reference_date).past_goals('monthly')
 
       expect(result.first[:current]).to eq(6000)
-      expect(result.first[:achieved]).to be(true)
+      expect(result.first[:reached]).to be(true)
     end
   end
 end

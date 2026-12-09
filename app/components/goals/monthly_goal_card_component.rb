@@ -1,5 +1,7 @@
 module Goals
   class MonthlyGoalCardComponent < ApplicationComponent
+    include GoalOutcomeLinks
+
     BADGE_SPACING = { compact: 'mt-3', wide: 'mt-4' }.freeze
 
     def initialize(progress:, variant: :compact)
@@ -14,7 +16,7 @@ module Goals
     private
 
     def compact_template
-      div(class: 'bg-white rounded-2xl border-2 border-blue-200 p-5 shadow-sm') do
+      outcome_card(@progress, 'bg-white rounded-2xl border-2 border-blue-200 p-5 shadow-sm') do
         card_header
         ring_section
         metrics_grid
@@ -22,7 +24,7 @@ module Goals
     end
 
     def wide_template
-      div(class: 'bg-white rounded-2xl border-2 border-blue-200 p-7') do
+      outcome_card(@progress, 'bg-white rounded-2xl border-2 border-blue-200 p-7') do
         div(class: 'grid grid-cols-12 gap-6 items-center') do
           div(class: 'col-span-12 lg:col-span-3 flex justify-center') do
             render Goals::ProgressRingComponent.new(percent: @progress[:percent], size: 200, color: '#2563eb')

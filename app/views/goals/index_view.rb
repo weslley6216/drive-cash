@@ -2,6 +2,7 @@ module Goals
   class IndexView < ApplicationComponent
     include CardStyles
     include TopbarStyles
+    include GoalOutcomeLinks
 
     def initialize(progress:, unread_count:, filters: {}, past_monthly: [], suggestion: nil)
       @progress = progress
@@ -117,7 +118,7 @@ module Goals
       weekly = @progress[:weekly]
       goal = weekly[:goal]
 
-      div(class: "col-span-12 lg:col-span-5 #{CARD} #{DESKTOP_FLAT} p-4 lg:p-5") do
+      outcome_card(weekly, "col-span-12 lg:col-span-5 #{CARD} #{DESKTOP_FLAT} p-4 lg:p-5") do
         div(class: 'flex items-center justify-between mb-3') do
           div(class: 'flex items-center gap-2') do
             div(class: 'w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600') do
@@ -195,7 +196,7 @@ module Goals
 
     def past_goal_row(row)
       goal = row[:goal]
-      link_to(helpers.goal_outcome_path(goal, goal.period_start, return_to: helpers.request.fullpath),
+      link_to(goal_outcome_return_path(goal),
               class: 'flex items-center justify-between gap-4 px-4 py-3 hover:bg-slate-50') do
         div(class: 'min-w-0') do
           p(class: 'text-sm font-semibold text-slate-800') { I18n.l(goal.period_start, format: '%B %Y').capitalize }
@@ -209,7 +210,7 @@ module Goals
     end
 
     def result_chip(row)
-      if row[:achieved]
+      if row[:reached]
         span(class: 'text-xs font-semibold px-2 py-1 rounded-full tabular-nums text-emerald-700 bg-emerald-50') do
           t('goals.index.past_goals.achieved_yes')
         end
