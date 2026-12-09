@@ -21,8 +21,8 @@ module Vehicles
 
           reading_block
 
-          form_with(model: @vehicle, url: helpers.vehicle_path, method: :patch, data: { turbo_frame: 'modal' }) do |form|
-            div(data: { controller: 'odometer-preview', odometer_preview_current_km_value: @vehicle.odometer_km }) do
+          form_with(model: @vehicle, url: helpers.vehicle_path, method: :patch, class: 'flex flex-col gap-4', data: { turbo_frame: 'modal' }) do |form|
+            div(class: 'flex flex-col gap-4', data: { controller: 'odometer-preview', odometer_preview_current_km_value: @vehicle.odometer_km }) do
               field_input(form)
               cards_section
             end
@@ -82,10 +82,10 @@ module Vehicles
         p(class: 'text-xs text-red-700 mt-0.5') { t('vehicle.odometer_reading.unreadable_tip') }
         div(class: 'flex gap-2 mt-3') do
           label(for:   'odometer_photo_input',
-                class: 'flex-1 rounded-lg bg-white border border-red-200 py-2 text-sm font-semibold text-red-700 text-center') do
+                class: 'flex-1 flex items-center justify-center min-h-11 rounded-lg bg-white border border-red-200 py-2 text-sm font-semibold text-red-700 cursor-pointer') do
             t('vehicle.odometer_reading.retry')
           end
-          button(type: 'button', class: 'flex-1 rounded-lg bg-white border border-slate-200 py-2 text-sm font-semibold text-slate-700',
+          button(type: 'button', class: 'flex-1 min-h-11 rounded-lg bg-white border border-slate-200 py-2 text-sm font-semibold text-slate-700',
                  data: { action: 'odometer-photo#focusField' }) { t('vehicle.odometer_reading.type_km') }
         end
       end
@@ -101,18 +101,20 @@ module Vehicles
     end
 
     def field_input(form)
-      label(class: 'block text-sm font-medium text-blue-900 mb-1') { t('vehicle.odometer_reading.label') }
-      div(class: 'relative', data: { controller: 'integer-field' }) do
-        input(type: 'text', inputmode: 'numeric', autocomplete: 'off',
-              value: helpers.number_with_delimiter(field_value, delimiter: '.'),
-              class: 'w-full rounded-lg border border-blue-200 px-3 py-3 pr-12 text-2xl font-bold tabular-nums ' \
-                     'focus:outline-none focus:ring-2 focus:ring-blue-500',
-              data: { integer_field_target: 'display', odometer_photo_target: 'field', action: 'input->integer-field#format' })
-        render form.hidden_field(:odometer_km, value: field_value, data: { integer_field_target: 'input' })
-        span(class: 'absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 font-medium') { t('vehicle.odometer.unit') }
-      end
-      p(class: 'text-xs text-slate-500 mt-1 tabular-nums') do
-        t('vehicle.odometer_reading.before', km: helpers.number_with_delimiter(@vehicle.odometer_km, delimiter: '.'))
+      div do
+        label(class: 'block text-sm font-medium text-blue-900 mb-1') { t('vehicle.odometer_reading.label') }
+        div(class: 'relative', data: { controller: 'integer-field' }) do
+          input(type: 'text', inputmode: 'numeric', autocomplete: 'off',
+                value: helpers.number_with_delimiter(field_value, delimiter: '.'),
+                class: 'w-full rounded-lg border border-blue-200 px-3 py-3 pr-12 text-2xl font-bold tabular-nums ' \
+                       'focus:outline-none focus:ring-2 focus:ring-blue-500',
+                data: { integer_field_target: 'display', odometer_photo_target: 'field', action: 'input->integer-field#format' })
+          render form.hidden_field(:odometer_km, value: field_value, data: { integer_field_target: 'input' })
+          span(class: 'absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 font-medium') { t('vehicle.odometer.unit') }
+        end
+        p(class: 'text-xs text-slate-500 mt-1 tabular-nums') do
+          t('vehicle.odometer_reading.before', km: helpers.number_with_delimiter(@vehicle.odometer_km, delimiter: '.'))
+        end
       end
     end
 

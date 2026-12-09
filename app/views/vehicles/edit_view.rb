@@ -30,7 +30,7 @@ module Vehicles
         input(type: 'file', id: 'odometer_photo_input', class: 'hidden', accept: 'image/*', capture: 'environment',
               data: { odometer_photo_target: 'file', action: 'change->odometer-photo#read' })
         form_with(url: helpers.vehicle_odometer_reading_path, method: :post,
-                  data: { turbo_frame: 'odometer_reading', odometer_photo_target: 'form' }, class: 'hidden') do
+                  data: { turbo_frame: 'odometer_reading', odometer_photo_target: 'form', loading_skip: '' }, class: 'hidden') do
           input(type: 'hidden', name: 'photo', data: { odometer_photo_target: 'photo' })
         end
         render Vehicles::OdometerReadingView.new(vehicle: @vehicle)

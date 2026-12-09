@@ -27,6 +27,7 @@ RSpec.describe 'Vehicle odometer photo', type: :system, js: true do
 
     expect(page).to have_text('Lendo o odômetro…')
     expect(page).to have_button('Confirmar km', disabled: true)
+    expect(page).to have_no_css('#loading-overlay')
 
     gate << :read
 
@@ -35,6 +36,8 @@ RSpec.describe 'Vehicle odometer photo', type: :system, js: true do
     expect(page).to have_text('Antes: 160.928 km')
     expect(page).to have_text('160.928 → 161.482 km · +554 km')
     expect(page).to have_css('label', text: 'Tentar outra foto')
+    expect(box(find('[data-odometer-preview-target="advance"]'))['top'] - box(find('p', text: 'Antes: 160.928 km'))['bottom']).to be >= 16
+    expect(box(find('label', text: 'Tentar outra foto'))['top'] - box(find('[data-odometer-preview-target="advance"]'))['bottom']).to be >= 16
     expect(page).to fit_the_phone_width
 
     click_on 'Confirmar km'
@@ -70,7 +73,8 @@ RSpec.describe 'Vehicle odometer photo', type: :system, js: true do
 
     expect(page).to have_text('Não consegui ler o painel')
     expect(page).to have_text('Tire a foto com o painel aceso e o número inteiro aparecendo.')
-    expect(page).to have_css('label', text: 'Tentar outra foto')
+    expect(box(find('label', text: 'Tentar outra foto'))['height']).to be >= 44
+    expect(box(find_button('Digitar km'))['height']).to be >= 44
     expect(page).to fit_the_phone_width
 
     click_on 'Digitar km'
