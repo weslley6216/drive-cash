@@ -60,6 +60,9 @@ pt-BR:
         goal_completed:
           short: "Meta de %{period}"
           long: "Meta de %{period} batida (%{percent}%)"
+        annual_goal_completed:
+          short: "Meta de %{period}"
+          long: "Meta de %{period} batida (%{percent}%)"
         best_day:
           short: "Melhor dia: %{value}"
           long: "Melhor dia: %{value} em %{date}"

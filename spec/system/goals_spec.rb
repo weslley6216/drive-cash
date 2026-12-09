@@ -122,6 +122,38 @@ RSpec.describe 'Goals', type: :system, js: true do
       expect(page).to have_text('✅ Meta batida · +R$ 440,60 acima da meta')
       expect(page).to have_no_text(I18n.t('goals.index.annual.remaining_months', count: 7))
     end
+
+    context 'with a seven day streak and April hit' do
+      before do
+        (16..22).each { |day| create(:earning, user: current_user, amount: 250, date: Date.new(2026, 5, day)) }
+        create(:goal, user: current_user, kind: 'monthly', target_amount: 5000,
+               period_start: Date.new(2026, 4, 1), period_end: Date.new(2026, 4, 30))
+        create(:earning, user: current_user, amount: 5400, date: Date.new(2026, 4, 10))
+      end
+
+      it 'opens the achievements with the year goal and wraps the fourth one on a phone' do
+        visit goals_path
+
+        first_achievement = find('h3', text: I18n.t('goals.index.achievements.title'))
+          .find(:xpath, 'following-sibling::div/div[1]')
+
+        expect(first_achievement).to have_text('Meta de 2026')
+        expect(page).to have_text('Sequência 7 dias')
+        expect(page).to have_text('Meta de Abril')
+        expect(page).to have_text('Melhor dia: R$ 75.441')
+        expect(page).to have_no_text('Meta de 2026 batida (110,1%)')
+        expect(page).to fit_the_phone_width
+      end
+
+      it 'shows the year goal sentence with one decimal on a desktop screen' do
+        emulate_desktop_screen
+
+        visit goals_path
+
+        expect(page).to have_text('Meta de 2026 batida (110,1%)')
+        expect(page).to have_text('Meta de Abril batida (108%)')
+      end
+    end
   end
 
   it 'shows the empty block without the past goals section on a phone' do
