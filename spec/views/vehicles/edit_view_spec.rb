@@ -22,12 +22,18 @@ RSpec.describe Vehicles::EditView, type: :component do
       expect(page).to have_no_css('form #odometer_photo_input', visible: :all)
     end
 
-    it 'posts the photo as a plain text field to the odometer reading frame' do
+    it 'posts the photo as a multipart text field to the odometer reading frame' do
       form = Capybara.string(html).find("form[action='/vehicle/odometer_reading']", visible: :all)
 
       expect(form['data-turbo-frame']).to eq('odometer_reading')
-      expect(form[:enctype]).to be_nil
+      expect(form[:enctype]).to eq('multipart/form-data')
       expect(form).to have_css('input[type="hidden"][name="photo"][data-odometer-photo-target="photo"]', visible: :all)
+    end
+
+    it 'gives up on a photo reading that gets no answer in 20 seconds' do
+      reader = Capybara.string(html).find('[data-controller="odometer-photo"]', visible: :all)
+
+      expect(reader['data-odometer-photo-timeout-value']).to eq('20000')
     end
   end
 end

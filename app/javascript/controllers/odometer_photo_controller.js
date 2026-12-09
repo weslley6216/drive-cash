@@ -1,9 +1,11 @@
 import { Controller } from "@hotwired/stimulus"
 
-const MAX_SIDE = 1280
+const MAX_SIDE = 1024
+const JPEG_QUALITY = 0.8
 
 export default class extends Controller {
   static targets = ["file", "form", "photo", "reading", "thumb", "choice", "field", "confirm"]
+  static values = { timeout: Number }
 
   async read() {
     const file = this.fileTarget.files[0]
@@ -24,6 +26,28 @@ export default class extends Controller {
     this.formTarget.requestSubmit()
   }
 
+  watch(event) {
+    clearTimeout(this.timer)
+    const submission = event.detail.formSubmission
+    if (!this.photoTarget.value) return
+
+    this.timer = setTimeout(() => this.giveUp(submission), this.timeoutValue)
+  }
+
+  settle() {
+    clearTimeout(this.timer)
+  }
+
+  giveUp(submission) {
+    this.photoTarget.value = ""
+    submission.stop()
+    this.formTarget.requestSubmit()
+  }
+
+  disconnect() {
+    clearTimeout(this.timer)
+  }
+
   focusField() {
     this.fieldTarget.focus()
     this.fieldTarget.select()
@@ -38,7 +62,8 @@ export default class extends Controller {
 
     const context = canvas.getContext("2d")
     context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+    bitmap.close()
 
-    return canvas.toDataURL("image/jpeg", 0.85)
+    return canvas.toDataURL("image/jpeg", JPEG_QUALITY)
   }
 }

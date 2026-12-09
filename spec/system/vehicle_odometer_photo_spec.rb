@@ -82,6 +82,26 @@ RSpec.describe 'Vehicle odometer photo', type: :system, js: true do
     expect(page.evaluate_script('document.activeElement.dataset.odometerPhotoTarget')).to eq('field')
   end
 
+  it 'stops waiting and offers another photo or typing when the reading gets no answer on a phone' do
+    gate = Queue.new
+    allow(Llm::Client).to receive(:read_image) do
+      gate.pop(timeout: 5)
+      { 'odometer_km' => 161_482 }
+    end
+    visit vehicle_path
+    click_on I18n.t('vehicle.odometer.update')
+    page.execute_script("document.querySelector('[data-controller=\"odometer-photo\"]').dataset.odometerPhotoTimeoutValue = '500'")
+
+    attach_file 'Ler pela foto do painel', Rails.root.join('spec/fixtures/files/avatar.png'), make_visible: true
+
+    expect(page).to have_text('Não consegui ler o painel')
+    expect(page).to have_no_text('Lendo o odômetro…')
+    expect(page).to have_css('label', text: 'Tentar outra foto')
+    expect(page).to fit_the_phone_width
+
+    gate << :read
+  end
+
   it 'answers unreadable without asking the model when the browser cannot decode the photo on a phone' do
     allow(Llm::Client).to receive(:read_image)
     visit vehicle_path

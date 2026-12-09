@@ -1,5 +1,7 @@
 module Vehicles
   class EditView < ApplicationView
+    READING_TIMEOUT_MS = 20_000
+
     def initialize(vehicle:)
       @vehicle = vehicle
       @theme = :blue
@@ -26,11 +28,13 @@ module Vehicles
     end
 
     def render_body
-      div(data: { controller: 'odometer-photo' }) do
+      div(data: { controller: 'odometer-photo', odometer_photo_timeout_value: READING_TIMEOUT_MS }) do
         input(type: 'file', id: 'odometer_photo_input', class: 'hidden', accept: 'image/*', capture: 'environment',
               data: { odometer_photo_target: 'file', action: 'change->odometer-photo#read' })
-        form_with(url: helpers.vehicle_odometer_reading_path, method: :post,
-                  data: { turbo_frame: 'odometer_reading', odometer_photo_target: 'form', loading_skip: '' }, class: 'hidden') do
+        form_with(url: helpers.vehicle_odometer_reading_path, method: :post, multipart: true,
+                  data: { turbo_frame: 'odometer_reading', odometer_photo_target: 'form', loading_skip: '',
+                          action: 'turbo:submit-start->odometer-photo#watch turbo:submit-end->odometer-photo#settle' },
+                  class: 'hidden') do
           input(type: 'hidden', name: 'photo', data: { odometer_photo_target: 'photo' })
         end
         render Vehicles::OdometerReadingView.new(vehicle: @vehicle)
