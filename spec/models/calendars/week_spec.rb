@@ -26,6 +26,20 @@ RSpec.describe Calendars::Week do
     end
   end
 
+  describe '#predominant_month' do
+    it 'picks the month holding most days of a week that starts in the previous month' do
+      week = described_class.containing(Date.new(2026, 12, 1))
+
+      expect(week.predominant_month).to eq(Date.new(2026, 12, 1))
+    end
+
+    it 'keeps the month of the monday when it holds most days of the week' do
+      week = described_class.containing(Date.new(2026, 7, 27))
+
+      expect(week.predominant_month).to eq(Date.new(2026, 7, 1))
+    end
+  end
+
   describe '.parse' do
     it 'parses an ISO date into its week' do
       expect(described_class.parse('2026-07-09')).to eq(described_class.containing(Date.new(2026, 7, 6)))

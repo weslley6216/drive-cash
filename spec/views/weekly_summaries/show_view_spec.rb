@@ -100,12 +100,12 @@ RSpec.describe WeeklySummaries::ShowView, type: :component do
     expect(page_html).to have_css("p.hidden a[href='/analysis?month=7&year=2026']", text: 'Análise de julho →')
   end
 
-  it 'links the analysis of the month of the monday as a secondary link' do
-    week = Calendars::Week.containing(Date.new(2026, 6, 29))
+  it 'links the analysis of the month holding most days of a week across two months' do
+    week = Calendars::Week.containing(Date.new(2026, 11, 30))
 
     week_page = Capybara.string(view_context.render(described_class.new(summary: summary.with(week: week), unread_count: 0)))
 
-    expect(week_page).to have_link('Análise de junho →', href: '/analysis?month=6&year=2026', count: 2)
+    expect(week_page).to have_link('Análise de dezembro →', href: '/analysis?month=12&year=2026', count: 2)
   end
 
   it 'links back to the notification center' do

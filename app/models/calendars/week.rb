@@ -20,6 +20,10 @@ module Calendars
       monday..monday.end_of_week
     end
 
+    def predominant_month
+      monday.next_occurring(:thursday).beginning_of_month
+    end
+
     def previous
       self.class.containing(monday - 7)
     end

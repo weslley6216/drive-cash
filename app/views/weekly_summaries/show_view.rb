@@ -76,11 +76,11 @@ module WeeklySummaries
     end
 
     def analysis_link(css_class)
-      link_to(helpers.analysis_path(year: monday.year, month: monday.month), class: css_class) do
-        plain t('weekly_summaries.show.analysis_link', month: I18n.t('date.month_names')[monday.month])
+      link_to(helpers.analysis_path(year: month.year, month: month.month), class: css_class) do
+        plain t('weekly_summaries.show.analysis_link', month: I18n.t('date.month_names')[month.month])
       end
     end
 
-    def monday = @summary.week.monday
+    def month = @summary.week.predominant_month
   end
 end
