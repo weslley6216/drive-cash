@@ -29,6 +29,11 @@ class Vehicle < ApplicationRecord
     refuelings.minimum(:date)
   end
 
+  def odometer_km=(value)
+    super
+    odometer_km_will_change!
+  end
+
   private
 
   def stamp_odometer_freshness

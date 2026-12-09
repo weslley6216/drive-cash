@@ -1,0 +1,5 @@
+A imagem mostra o painel de um carro. Leia o ODÔMETRO TOTAL (o número que acumula toda a quilometragem do carro, não o contador de viagem/trip, nem a autonomia ou a temperatura).
+
+Responda apenas com um JSON no formato {"odometer_km": <inteiro sem separador de milhar>}.
+
+Se o número do odômetro total não estiver legível na foto, ou se a foto não mostrar um painel de carro, responda {"odometer_km": null}. Nunca chute dígitos que você não conseguir ler com certeza.

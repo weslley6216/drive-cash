@@ -52,7 +52,9 @@ Rails.application.routes.draw do
       post :retry
     end
   end
-  resource :vehicle, only: %i[show edit update]
+  resource :vehicle, only: %i[show edit update] do
+    resource :odometer_reading, only: :create, module: :vehicles
+  end
   resources :maintenances, only: %i[new create edit update destroy] do
     resource :mark_done, only: %i[new update destroy], module: :maintenances
   end

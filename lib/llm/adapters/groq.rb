@@ -32,6 +32,24 @@ module Llm
         response.body['text'].to_s.strip
       end
 
+      def read_image(image:, prompt:)
+        Rails.logger.info "[Groq] Reading image with #{vision_model}"
+
+        payload = {
+          model:           vision_model,
+          messages:        [{ role: 'user', content: [
+            { type: 'text', text: prompt },
+            { type: 'image_url', image_url: { url: image.data_url } }
+          ] }],
+          response_format: { type: 'json_object' }
+        }
+        response = send_request(connection(api_key), 'chat/completions', payload)
+
+        handle_error!(response) if response.status != 200
+
+        normalize_image_answer(response.body)
+      end
+
       private
 
       def api_key
@@ -40,6 +58,16 @@ module Llm
 
       def model
         ENV.fetch('GROQ_MODEL', 'openai/gpt-oss-120b')
+      end
+
+      def vision_model
+        ENV.fetch('GROQ_VISION_MODEL', 'qwen/qwen3.8-27b')
+      end
+
+      def normalize_image_answer(body)
+        JSON.parse(body.dig('choices', 0, 'message', 'content').to_s)
+      rescue JSON::ParserError
+        raise Llm::Error, 'Groq did not answer with JSON.'
       end
 
       def transcription_model

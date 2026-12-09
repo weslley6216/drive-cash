@@ -94,6 +94,32 @@ RSpec.describe Llm::Client do
     end
   end
 
+  describe '.read_image' do
+    let(:image) { Vehicles::OdometerPhoto.parse("data:image/jpeg;base64,#{Base64.strict_encode64('jpeg-bytes')}") }
+
+    before { stub_const('ENV', ENV.to_h.merge('LLM_PROVIDER' => 'groq', 'LLM_FALLBACK' => 'gemini')) }
+
+    it 'returns the answer of the primary provider' do
+      allow(groq_adapter).to receive(:read_image).with(image: image, prompt: 'Leia').and_return({ 'odometer_km' => 161_482 })
+
+      expect(described_class.read_image(image: image, prompt: 'Leia')).to eq({ 'odometer_km' => 161_482 })
+    end
+
+    it 'falls back to the next provider when the primary fails' do
+      allow(groq_adapter).to receive(:read_image).and_raise(Llm::RateLimitError, 'Groq busy')
+      allow(gemini_adapter).to receive(:read_image).with(image: image, prompt: 'Leia').and_return({ 'odometer_km' => 161_482 })
+
+      expect(described_class.read_image(image: image, prompt: 'Leia')).to eq({ 'odometer_km' => 161_482 })
+    end
+
+    it 'raises the last error when every provider fails' do
+      allow(groq_adapter).to receive(:read_image).and_raise(Llm::Error, 'Groq error')
+      allow(gemini_adapter).to receive(:read_image).and_raise(Llm::Error, 'Gemini error')
+
+      expect { described_class.read_image(image: image, prompt: 'Leia') }.to raise_error(Llm::Error, 'Gemini error')
+    end
+  end
+
   describe '.transcribe' do
     let(:audio) { instance_double(ActionDispatch::Http::UploadedFile) }
 

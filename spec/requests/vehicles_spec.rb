@@ -141,7 +141,7 @@ RSpec.describe 'Vehicles', type: :request do
       get edit_vehicle_path
 
       expect(response).to have_http_status(:success)
-      expect(response.body).to include(I18n.t('vehicle.form.edit_title'))
+      expect(response.body).to include(I18n.t('vehicle.odometer_reading.title'))
       expect(response.body).to include('turbo-frame id="modal"')
     end
 

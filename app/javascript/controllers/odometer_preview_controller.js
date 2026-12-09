@@ -32,7 +32,7 @@ export default class extends Controller {
       }
       this.toggle(this.advanceTarget, true)
       this.toggle(this.warnTarget, false)
-    } else if (Number.isFinite(reading) && reading > 0) {
+    } else if (Number.isFinite(reading) && reading > 0 && reading < current) {
       this.toggle(this.advanceTarget, false)
       this.toggle(this.warnTarget, true)
     } else {

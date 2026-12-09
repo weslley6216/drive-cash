@@ -96,7 +96,6 @@ module Vehicles
       p(class: caption_classes) do
         render PhlexIcons::Lucide::Camera.new(class: 'w-3.5 h-3.5') if @variant == :desktop
         plain t('vehicle.odometer.photo_hint')
-        span(class: 'text-slate-500') { " · #{t('vehicle.odometer.soon')}" }
       end
     end
 
