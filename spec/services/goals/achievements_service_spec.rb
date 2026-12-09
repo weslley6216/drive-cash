@@ -90,6 +90,55 @@ RSpec.describe Goals::AchievementsService do
       expect(types).not_to include(:goal_completed)
     end
 
+    it 'returns the annual goal badge first as soon as the running year goal is hit' do
+      create(:goal, user: user, kind: 'annual', target_amount: 10_000,
+             period_start: Date.new(2026, 1, 1), period_end: Date.new(2026, 12, 31), metric: 'profit')
+      create(:earning, user: user, date: Date.new(2026, 3, 10), amount: 12_000)
+
+      result = described_class.new(user: user, date: reference_date).call
+
+      expect(result.first).to eq(type: :annual_goal_completed, period_start: Date.new(2026, 1, 1), percent: 120)
+    end
+
+    it 'keeps last year hit goal after the year turns while this year is not hit yet' do
+      create(:goal, user: user, kind: 'annual', target_amount: 10_000,
+             period_start: Date.new(2026, 1, 1), period_end: Date.new(2026, 12, 31), metric: 'profit')
+      create(:earning, user: user, date: Date.new(2026, 5, 10), amount: 12_000)
+      create(:goal, user: user, kind: 'annual', target_amount: 50_000,
+             period_start: Date.new(2027, 1, 1), period_end: Date.new(2027, 12, 31), metric: 'profit')
+      create(:earning, user: user, date: Date.new(2027, 1, 15), amount: 1_000)
+
+      result = described_class.new(user: user, date: Date.new(2027, 2, 10)).call
+
+      annual = result.find { |badge| badge[:type] == :annual_goal_completed }
+      expect(annual).to eq(type: :annual_goal_completed, period_start: Date.new(2026, 1, 1), percent: 120)
+    end
+
+    it 'prefers this year hit goal over last year hit goal' do
+      create(:goal, user: user, kind: 'annual', target_amount: 10_000,
+             period_start: Date.new(2026, 1, 1), period_end: Date.new(2026, 12, 31), metric: 'profit')
+      create(:earning, user: user, date: Date.new(2026, 5, 10), amount: 12_000)
+      create(:goal, user: user, kind: 'annual', target_amount: 5_000,
+             period_start: Date.new(2027, 1, 1), period_end: Date.new(2027, 12, 31), metric: 'profit')
+      create(:earning, user: user, date: Date.new(2027, 3, 10), amount: 6_000)
+
+      result = described_class.new(user: user, date: Date.new(2027, 6, 15)).call
+
+      annual = result.find { |badge| badge[:type] == :annual_goal_completed }
+      expect(annual).to eq(type: :annual_goal_completed, period_start: Date.new(2027, 1, 1), percent: 120)
+    end
+
+    it 'does not return the annual badge when the hit year goal is two years old' do
+      create(:goal, user: user, kind: 'annual', target_amount: 10_000,
+             period_start: Date.new(2026, 1, 1), period_end: Date.new(2026, 12, 31), metric: 'profit')
+      create(:earning, user: user, date: Date.new(2026, 5, 10), amount: 12_000)
+
+      result = described_class.new(user: user, date: Date.new(2028, 3, 10)).call
+
+      types = result.map { |badge| badge[:type] }
+      expect(types).not_to include(:annual_goal_completed)
+    end
+
     it 'ignores activity and goals of other users' do
       other_user = create(:user)
       (Date.new(2026, 6, 9)..Date.new(2026, 6, 15)).each do |earning_date|
@@ -98,6 +147,8 @@ RSpec.describe Goals::AchievementsService do
       create(:goal, user: other_user, kind: 'monthly', target_amount: 500,
              period_start: Date.new(2026, 5, 1), period_end: Date.new(2026, 5, 31), metric: 'profit')
       create(:earning, user: other_user, date: Date.new(2026, 5, 10), amount: 600)
+      create(:goal, user: other_user, kind: 'annual', target_amount: 500,
+             period_start: Date.new(2026, 1, 1), period_end: Date.new(2026, 12, 31), metric: 'profit')
 
       result = described_class.new(user: user, date: reference_date).call
 
