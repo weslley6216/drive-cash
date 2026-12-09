@@ -182,6 +182,22 @@ RSpec.describe Goals::IndexView, type: :component do
       expect(html).to include(I18n.t('goals.index.past_goals.achieved_no', percent: 60))
     end
 
+    it 'truncates the missed percentage in a bold amber chip' do
+      rows = [{ goal: missed_goal, current: 3995, target: 5000, percent: 79.9, achieved: false }]
+
+      rendered = view_context.render(described_class.new(progress: progress, filters: filters, past_monthly: rows, unread_count: 0))
+
+      expect(rendered).to include('font-semibold px-2 py-1 rounded-full tabular-nums text-amber-700 bg-amber-50">79%</span>')
+    end
+
+    it 'labels a hit past goal with a bold emerald chip' do
+      rows = [{ goal: missed_goal, current: 5200, target: 5000, percent: 104, achieved: true }]
+
+      rendered = view_context.render(described_class.new(progress: progress, filters: filters, past_monthly: rows, unread_count: 0))
+
+      expect(rendered).to include('font-semibold px-2 py-1 rounded-full tabular-nums text-emerald-700 bg-emerald-50">Batida</span>')
+    end
+
     it 'links every past goal row to the outcome of its period' do
       hit_goal = create(:goal, user: user, kind: 'monthly', target_amount: 4000,
                                period_start: Date.new(2026, 4, 1), period_end: Date.new(2026, 4, 30))

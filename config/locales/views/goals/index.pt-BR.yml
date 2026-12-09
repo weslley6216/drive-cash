@@ -10,8 +10,8 @@ pt-BR:
         title: "Metas anteriores"
         target_label: "Alvo"
         achieved_label: "Atingido"
-        achieved_yes: "✅ batida"
-        achieved_no: "❌ %{percent}%%"
+        achieved_yes: "Batida"
+        achieved_no: "%{percent}%%"
       suggestion:
         label: "Sugestão"
         text_before: "Com base nos seus últimos 3 meses, uma meta realista seria "

@@ -114,6 +114,41 @@ RSpec.describe Goal, type: :model do
     end
   end
 
+  describe '#reached_by?' do
+    it 'is reached once the amount meets the target' do
+      goal = build(:goal, target_amount: 5000)
+
+      expect(goal.reached_by?(5000)).to be(true)
+    end
+
+    it 'is not reached while the amount stays below the target' do
+      goal = build(:goal, target_amount: 5000)
+
+      expect(goal.reached_by?(4999.99)).to be(false)
+    end
+  end
+
+  describe '#locked_by?' do
+    let(:running_goal) do
+      build(:goal, target_amount: 5000, period_start: Date.current.beginning_of_month, period_end: Date.current.end_of_month)
+    end
+
+    it 'leaves a running goal below the target open' do
+      expect(running_goal.locked_by?(4999.99)).to be(false)
+    end
+
+    it 'locks a running goal once the amount meets the target' do
+      expect(running_goal.locked_by?(5000)).to be(true)
+    end
+
+    it 'locks an ended goal even below the target' do
+      goal = build(:goal, target_amount: 5000, period_start: Date.current.prev_month.beginning_of_month,
+                          period_end: Date.current.prev_month.end_of_month)
+
+      expect(goal.locked_by?(0)).to be(true)
+    end
+  end
+
   describe '.new_form_defaults' do
     it 'returns kind monthly, metric profit, and current month range' do
       travel_to Date.new(2026, 6, 15) do

@@ -18,7 +18,7 @@ module Notifications
         return nil unless totals.active_in?(goal.period_start..goal.period_end)
 
         current = totals.metric_for(goal)
-        return nil if current >= goal.target_amount
+        return nil if goal.reached_by?(current)
 
         {
           kind:  'goal_missed',

@@ -210,12 +210,12 @@ module Goals
 
     def result_chip(row)
       if row[:achieved]
-        span(class: 'text-xs font-medium text-emerald-700 bg-emerald-50 px-2 py-1 rounded-full') do
+        span(class: 'text-xs font-semibold px-2 py-1 rounded-full tabular-nums text-emerald-700 bg-emerald-50') do
           t('goals.index.past_goals.achieved_yes')
         end
       else
-        span(class: 'text-xs font-medium text-amber-700 bg-amber-50 px-2 py-1 rounded-full') do
-          t('goals.index.past_goals.achieved_no', percent: row[:percent].to_f.round(0))
+        span(class: 'text-xs font-semibold px-2 py-1 rounded-full tabular-nums text-amber-700 bg-amber-50') do
+          t('goals.index.past_goals.achieved_no', percent: row[:percent].to_f.floor)
         end
       end
     end

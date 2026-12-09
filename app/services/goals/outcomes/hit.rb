@@ -9,7 +9,7 @@ module Goals
       end
 
       def self.applies?(goal:, achieved:, date:)
-        achieved >= goal.target_amount
+        goal.reached_by?(achieved)
       end
 
       def call
@@ -37,7 +37,7 @@ module Goals
 
       def hit_on
         running = 0
-        period.find { |day| (running += @totals.metric_on(@goal, day)) >= @goal.target_amount }
+        period.find { |day| @goal.reached_by?(running += @totals.metric_on(@goal, day)) }
       end
     end
   end

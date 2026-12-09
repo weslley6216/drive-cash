@@ -40,6 +40,14 @@ class Goal < ApplicationRecord
     period_end < Date.current
   end
 
+  def reached_by?(amount)
+    amount >= target_amount
+  end
+
+  def locked_by?(amount)
+    ended? || reached_by?(amount)
+  end
+
   def next_period
     Goal.period_for(kind, period_end + 1)
   end
