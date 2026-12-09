@@ -170,6 +170,44 @@ RSpec.describe 'Vehicle', type: :system, js: true do
       expect(page).to have_text(I18n.t('vehicle.tank.refuel_desktop'))
     end
 
+    it 'calls a tank above a quarter No tanque in blue without a warning on a phone' do
+      create(:refueling, vehicle: @vehicle, date: Date.new(2026, 11, 7), vendor: 'Posto Orense', liters: 44.1, total_amount: BigDecimal('263.73'), full_tank: true)
+      create(:expense, user: current_user, category: 'fuel', amount: BigDecimal('156.54'), description: 'Rota Shopee', date: Date.new(2026, 11, 9))
+
+      visit vehicle_path
+
+      card = find('#vehicle_tank > div')
+
+      expect(card).to have_css('span.text-blue-700.bg-blue-50.border-blue-200', text: /no tanque/i)
+      expect(card).to have_text('R$ 107,19')
+      expect(card).to have_no_text(I18n.t('vehicle.tank.note.low'))
+      expect(page).to fit_the_phone_width
+    end
+
+    it 'warns Saldo baixo in amber with the refill note below a quarter of the tank on a phone' do
+      create(:refueling, vehicle: @vehicle, date: Date.new(2026, 11, 7), vendor: 'Posto Orense', liters: 44.1, total_amount: 260, full_tank: true)
+      create(:expense, user: current_user, category: 'fuel', amount: 200, description: 'Rota Shopee', date: Date.new(2026, 11, 9))
+
+      visit vehicle_path
+
+      card = find('#vehicle_tank > div')
+
+      expect(card[:class].split).to include('border-amber-200')
+      expect(card).to have_css('span.text-amber-700.bg-amber-100.border-amber-200', text: /saldo baixo/i)
+      expect(card).to have_css('p.text-amber-700', text: 'Tanque acabando — considere completar.')
+      expect(card).to have_css('a.bg-blue-600', text: I18n.t('vehicle.tank.refuel'))
+      expect(page).to fit_the_phone_width
+    end
+
+    it 'borders the ok tank card in blue on a desktop screen' do
+      create(:refueling, vehicle: @vehicle, date: Date.current, vendor: 'Posto Orense', liters: 44.1, total_amount: 260, full_tank: true)
+      emulate_desktop_screen
+
+      visit vehicle_path
+
+      expect(find('#vehicle_tank > div')[:class].split).to include('border-2', 'border-blue-200')
+    end
+
     it 'sums the routes since the last full tank and lists them as fuel expenses in a divided card on a desktop screen' do
       create(:refueling, vehicle: @vehicle, date: Date.new(2026, 11, 7), vendor: 'Posto Orense', liters: 44.1, total_amount: 260, full_tank: true)
       3.times { |offset| create(:expense, user: current_user, category: 'fuel', amount: 45, description: 'Rota Shopee', date: Date.new(2026, 11, 8 + offset)) }

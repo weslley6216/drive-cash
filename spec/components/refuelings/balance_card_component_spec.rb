@@ -7,10 +7,10 @@ RSpec.describe Refuelings::BalanceCardComponent, type: :component do
     html = Capybara.string(view_context.render(component))
 
     expect(html).to have_css('div.bg-white.rounded-xl.shadow-sm.border.border-slate-100.p-4')
-    expect(html).to have_css('p.text-2xl.font-bold.text-orange-700', text: "R$\u00A065,00")
+    expect(html).to have_css('p.text-2xl.font-bold.text-amber-700', text: "R$\u00A065,00")
     expect(html).to have_text("de R$\u00A0260,00")
     expect(html).to have_text('desde 07 jun')
-    expect(html).to have_css('div.h-1\.5 div.bg-orange-500[style="width: 25%"]')
+    expect(html).to have_css('div.h-1\.5 div.bg-amber-500[style="width: 25%"]')
   end
 
   it 'shows a larger balance with the tank date on the desktop card' do
@@ -20,7 +20,7 @@ RSpec.describe Refuelings::BalanceCardComponent, type: :component do
     expect(html).to have_css('div.bg-white.rounded-xl.border.border-slate-200.p-5')
     expect(html).to have_css('p.text-4xl', text: "R$\u00A065,00")
     expect(html).to have_text("de R$\u00A0260,00 · tanque de 07 jun")
-    expect(html).to have_css('div.h-2 div.bg-orange-500[style="width: 25%"]')
+    expect(html).to have_css('div.h-2 div.bg-amber-500[style="width: 25%"]')
   end
 
   it 'shows a negative balance in red with an empty bar' do
