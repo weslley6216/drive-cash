@@ -116,6 +116,14 @@ RSpec.describe Vehicle, type: :model do
       expect(vehicle.odometer_updated_at).to be_within(1.second).of(Time.current)
     end
 
+    it 'stamps the timestamp when the driver confirms the same odometer' do
+      vehicle = create(:vehicle, odometer_km: 48_000, odometer_updated_at: 10.days.ago)
+
+      vehicle.update!(odometer_km: 48_000)
+
+      expect(vehicle.odometer_updated_at).to be_within(1.second).of(Time.current)
+    end
+
     it 'keeps an explicitly provided timestamp when the odometer changes' do
       vehicle = create(:vehicle, odometer_km: 48_000)
       explicit = Time.zone.local(2026, 5, 1, 12)
