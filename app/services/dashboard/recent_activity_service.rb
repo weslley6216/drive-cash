@@ -45,6 +45,7 @@ module Dashboard
       record = row[:record]
       base = {
         type:       row[:type],
+        record:     record,
         date:       record.date,
         date_label: format_date(record.date),
         amount:     record.amount.to_f

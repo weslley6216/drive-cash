@@ -12,6 +12,16 @@ RSpec.describe 'Home', type: :system, js: true do
     login_as(current_user)
   end
 
+  it 'opens the recent activity expense as its detail sheet on a phone' do
+    visit root_path
+
+    find("#recent_activity a[aria-label='#{I18n.t('recent_activity_component.open.expense')}']", text: 'Posto Orense').click
+
+    expect(page).to have_css('turbo-frame#modal', text: 'Posto Orense')
+    expect(page).to have_text('Sexta-feira, 22 mai 2026')
+    expect(page).to fit_the_phone_width
+  end
+
   it 'truncates large stat values inside the card and keeps the page within the phone width' do
     visit root_path
 
