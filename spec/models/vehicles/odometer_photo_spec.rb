@@ -29,6 +29,10 @@ RSpec.describe Vehicles::OdometerPhoto do
       expect(described_class.parse('data:image/png;base64,not base64!')).to be_nil
     end
 
+    it 'rejects a base64 payload with broken padding' do
+      expect(described_class.parse('data:image/png;base64,abc')).to be_nil
+    end
+
     it 'rejects an empty or missing photo' do
       expect(described_class.parse('')).to be_nil
       expect(described_class.parse(nil)).to be_nil
