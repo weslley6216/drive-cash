@@ -46,10 +46,7 @@ module Goals
           span(class: 'text-sm text-slate-500') { of_target }
         end
         bar('mb-2')
-        p(class: 'text-xs text-slate-500') do
-          span(class: 'font-medium text-purple-700') { percent_label }
-          plain " · #{t('goals.index.annual.months_left', count: months_remaining)}"
-        end
+        @progress[:reached] ? reached_badge : running_phone_label
       end
     end
 
@@ -57,11 +54,36 @@ module Goals
       div(class: 'hidden lg:block') do
         p(class: 'text-2xl font-bold text-slate-900 tabular-nums mt-2') { format_currency(@progress[:current]) }
         p(class: 'text-xs text-slate-500') { of_target }
-        bar('mt-3')
-        p(class: 'text-xs text-purple-700 font-medium mt-2') do
-          plain "#{percent_label} · #{t('goals.index.annual.remaining_months', count: months_remaining)}"
+
+        if @progress[:reached]
+          bar('mt-3 mb-3')
+          reached_badge
+        else
+          bar('mt-3')
+          running_desktop_label
         end
       end
+    end
+
+    def running_phone_label
+      p(class: 'text-xs text-slate-500') do
+        span(class: 'font-medium text-purple-700') { percent_label }
+        plain " · #{t('goals.index.annual.months_left', count: months_remaining)}"
+      end
+    end
+
+    def running_desktop_label
+      p(class: 'text-xs text-purple-700 font-medium mt-2') do
+        plain "#{percent_label} · #{t('goals.index.annual.remaining_months', count: months_remaining)}"
+      end
+    end
+
+    def reached_badge
+      render Goals::GoalBadgeComponent.new(text:    t('goals.index.monthly.reached', surplus: format_currency(@progress[:surplus])),
+                                           colors:  'bg-emerald-50 border-emerald-200 text-emerald-700',
+                                           size:    :compact,
+                                           spacing: 'mt-1',
+                                           icon:    PhlexIcons::Lucide::Check)
     end
 
     def bar(spacing)

@@ -99,6 +99,31 @@ RSpec.describe 'Goals', type: :system, js: true do
     end
   end
 
+  context 'with the year goal already hit' do
+    before do
+      create(:earning, user: current_user, amount: 75_440.60, date: Date.new(2026, 5, 2))
+      create(:goal, user: current_user, kind: 'annual', target_amount: 75_000,
+             period_start: Date.new(2026, 1, 1), period_end: Date.new(2026, 12, 31))
+    end
+
+    it 'swaps the months left line for the reached badge with the surplus on a phone' do
+      visit goals_path
+
+      expect(page).to have_text('✅ Meta batida · +R$ 440,60 acima da meta')
+      expect(page).to have_no_text(I18n.t('goals.index.annual.months_left', count: 7))
+      expect(page).to fit_the_phone_width
+    end
+
+    it 'swaps the remaining months line for the reached badge on a desktop screen' do
+      emulate_desktop_screen
+
+      visit goals_path
+
+      expect(page).to have_text('✅ Meta batida · +R$ 440,60 acima da meta')
+      expect(page).to have_no_text(I18n.t('goals.index.annual.remaining_months', count: 7))
+    end
+  end
+
   it 'shows the empty block without the past goals section on a phone' do
     visit goals_path
 
