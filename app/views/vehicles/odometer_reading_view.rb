@@ -95,8 +95,10 @@ module Vehicles
       div(class: 'hidden flex items-center gap-3 rounded-xl bg-slate-50 border border-slate-200 p-3',
           data:  { odometer_photo_target: 'reading' }) do
         img(class: 'w-14 h-14 rounded-lg object-cover', alt: '', data: { odometer_photo_target: 'thumb' })
-        div(class: 'w-4 h-4 rounded-full border-2 border-slate-300 border-t-blue-600 animate-spin')
-        span(class: 'text-sm font-medium text-slate-700') { t('vehicle.odometer_reading.reading') }
+        div(class: 'flex items-center gap-2') do
+          div(class: 'w-4 h-4 rounded-full border-2 border-slate-300 border-t-blue-600 animate-spin')
+          span(class: 'text-sm font-medium text-slate-700') { t('vehicle.odometer_reading.reading') }
+        end
       end
     end
 
