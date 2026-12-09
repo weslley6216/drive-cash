@@ -8,7 +8,7 @@ if [ "$(id -u)" = "0" ]; then
   chown appuser:appuser /app/tmp /app/tmp/pids
   rm -f /app/tmp/pids/server.pid
 
-  exec su -s /bin/bash -c "$*" appuser
+  exec su -s /bin/bash -c 'exec "$@"' appuser -- entrypoint "$@"
 fi
 
 rm -f tmp/pids/server.pid
