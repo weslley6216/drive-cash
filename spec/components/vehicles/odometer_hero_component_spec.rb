@@ -37,6 +37,19 @@ RSpec.describe Vehicles::OdometerHeroComponent, type: :component do
       expect(html).to include('ring-amber-400/60')
     end
 
+    it 'says the odometer was updated today when confirmed on the same day' do
+      html = view_context.render(described_class.new(current_km: 10, km_this_month: 0, updated_days_ago: 0, stale: false))
+
+      expect(html).to include('Atualizado hoje')
+    end
+
+    it 'keeps the photo reading caption without the coming soon tag' do
+      html = view_context.render(described_class.new(current_km: 10, km_this_month: 0, updated_days_ago: 3, stale: false))
+
+      expect(html).to include(I18n.t('vehicle.odometer.photo_hint'))
+      expect(html).not_to include('em breve')
+    end
+
     it 'renders the camera update button on mobile' do
       html = view_context.render(described_class.new(current_km: 10, km_this_month: 0, updated_days_ago: 3, stale: false))
 

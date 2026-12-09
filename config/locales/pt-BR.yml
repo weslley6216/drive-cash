@@ -305,8 +305,8 @@ pt-BR:
       unit: "km"
       update: "Atualizar km"
       photo_hint: "Leitura automática por foto"
-      soon: "em breve"
       fresh:
+        zero: "Atualizado hoje"
         one: "Atualizado há %{count} dia"
         other: "Atualizado há %{count} dias"
       stale: "Atualize · há %{count} dias"
