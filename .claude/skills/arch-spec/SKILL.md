@@ -32,6 +32,7 @@ todo spec, de qualquer camada.
 | **Sem referência a ACs** | o nome do exemplo descreve o comportamento e faz sentido sozinho |
 | **Teste só-negativo exige par positivo** | um `not_to include/match/have_key` sem exemplo positivo de estado oposto passa pra sempre — não escrever. Exceções (têm par de estado): `not_to be_valid`, isolamento entre usuários, filtros/scopes, elementos condicionais |
 | **Sem var de bloco de 1 letra** | `|record|` não `|r|`; usar o nome do domínio |
+| **`attach_file` com caminho absoluto** | em system spec, `attach_file(..., Rails.root.join('spec/fixtures/files/x.png'))`, nunca `file_fixture('x.png')`: `file_fixture` devolve caminho **relativo**, o Chromium o resolve contra o próprio cwd e a aba trava (`Ferrum::ScriptTimeoutError` em toda chamada seguinte, sem erro no `attach_file`). `file_fixture` segue normal para ler bytes em Ruby (`.binread`). Exemplar: `spec/system/profile_spec.rb` |
 | **Construção por camada** | **Value object** usa `.new(...)` (sem factory); **model/service/controller/component** usam FactoryBot (`build`/`create`) |
 
 ## Setup disponível (spec/support + helpers)
