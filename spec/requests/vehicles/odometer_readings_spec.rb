@@ -29,6 +29,13 @@ RSpec.describe 'Vehicles::OdometerReadings', type: :request do
         expect(response.body).to include(I18n.t('vehicle.odometer_reading.unreadable_title'))
       end
 
+      it 'answers the frame with the unreadable panel when the browser could not shrink the photo' do
+        post vehicle_odometer_reading_path, params: { photo: '' }
+
+        expect(response).to have_http_status(:success)
+        expect(response.body).to include(I18n.t('vehicle.odometer_reading.unreadable_title'))
+      end
+
       it 'keeps the photo out of the request log' do
         filter = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
 

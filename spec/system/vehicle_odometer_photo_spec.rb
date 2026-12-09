@@ -82,6 +82,17 @@ RSpec.describe 'Vehicle odometer photo', type: :system, js: true do
     expect(page.evaluate_script('document.activeElement.dataset.odometerPhotoTarget')).to eq('field')
   end
 
+  it 'answers unreadable without asking the model when the browser cannot decode the photo on a phone' do
+    allow(Llm::Client).to receive(:read_image)
+    visit vehicle_path
+    click_on I18n.t('vehicle.odometer.update')
+
+    attach_file 'Ler pela foto do painel', Rails.root.join('spec/fixtures/files/undecodable.jpg'), make_visible: true
+
+    expect(page).to have_text('Não consegui ler o painel')
+    expect(Llm::Client).not_to have_received(:read_image)
+  end
+
   it 'stamps today when the driver confirms the same km on a phone' do
     visit vehicle_path
     click_on I18n.t('vehicle.odometer.update')

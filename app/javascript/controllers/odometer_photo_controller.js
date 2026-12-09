@@ -9,10 +9,11 @@ export default class extends Controller {
     const file = this.fileTarget.files[0]
     if (!file) return
 
-    const dataUrl = await this.resize(file)
+    const dataUrl = await this.resize(file).catch(() => "")
 
     this.photoTarget.value = dataUrl
     this.thumbTarget.src = dataUrl
+    this.thumbTarget.hidden = !dataUrl
     this.readingTarget.classList.remove("hidden")
     this.choiceTargets.forEach((element) => element.classList.add("hidden"))
     this.fieldTarget.value = ""
