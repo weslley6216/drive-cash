@@ -144,6 +144,8 @@ O protótipo React é a **única fonte de verdade** para qualquer decisão visua
 
 Vault Obsidian em `~/Obsidian/DriveCash/system-design/` — abrir com alias `design`.
 
+**Sincronização com o design**: desde 09/12/2026 o protótipo é desenhado no artifact "Design System DriveCash" do Claude (Claude Design avulso fecha em 14/12/2026). A skill pessoal `/design` (`.claude/skills/design/`) faz `pull` (protótipo + cards do `project/outbox/tasks/` → vault) no começo do `/discovery` de tela e `push` (protótipo + contexto da main, vault e tasks em `project/context/`) no fim do `/ship`. Sem zip: o vault segue sendo o que o fluxo lê.
+
 ### Regras obrigatórias por fase
 
 **Discovery**: antes de qualquer discovery de tela, ler `screen-[nome].jsx` e a seção correspondente em `screens-desktop.jsx`. Extrair classes Tailwind, valores exatos, estrutura de grid e nomes de ícones. Nunca descrever o design de memória.
