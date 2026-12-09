@@ -33,6 +33,12 @@ RSpec.describe Vehicles::OdometerReader do
       expect(described_class.call(photo: data_url)).to be_nil
     end
 
+    it 'returns nil when the model answers json that is not an object' do
+      allow(Llm::Client).to receive(:read_image).and_return([161_482])
+
+      expect(described_class.call(photo: data_url)).to be_nil
+    end
+
     it 'returns nil when every provider fails' do
       allow(Llm::Client).to receive(:read_image).and_raise(Llm::RateLimitError, 'busy')
 
