@@ -495,6 +495,80 @@ RSpec.describe Llm::Adapters::Groq do
     end
   end
 
+  describe '#read_image' do
+    let(:image) { Vehicles::OdometerPhoto.parse("data:image/jpeg;base64,#{Base64.strict_encode64('jpeg-bytes')}") }
+    let(:response_mock) { instance_double(Faraday::Response) }
+    let(:connection_mock) { instance_double(Faraday::Connection) }
+    let(:builder_mock) { double('FaradayBuilder', request: true, response: true, adapter: true) }
+
+    before do
+      allow(ENV).to receive(:fetch).and_call_original
+      allow(ENV).to receive(:fetch).with('GROQ_API_KEY').and_return('fake-key')
+      allow(Faraday).to receive(:new).and_yield(builder_mock).and_return(connection_mock)
+      allow(connection_mock).to receive(:post).and_return(response_mock)
+    end
+
+    context 'when Groq answers the JSON asked for' do
+      before do
+        allow(response_mock).to receive(:status).and_return(200)
+        allow(response_mock).to receive(:body).and_return({ 'choices' => [{ 'message' => { 'content' => '{"odometer_km": 161482}' } }] })
+      end
+
+      it 'returns the parsed JSON answer' do
+        expect(adapter.read_image(image: image, prompt: 'Leia o odômetro')).to eq({ 'odometer_km' => 161_482 })
+      end
+
+      it 'sends the image as a data url to the default vision model asking for a JSON object' do
+        adapter.read_image(image: image, prompt: 'Leia o odômetro')
+
+        expect(connection_mock).to have_received(:post).with('chat/completions', hash_including(
+          model:           'qwen/qwen3.8-27b',
+          messages:        [{ role: 'user', content: [
+            { type: 'text', text: 'Leia o odômetro' },
+            { type: 'image_url', image_url: { url: image.data_url } }
+          ] }],
+          response_format: { type: 'json_object' }
+        ))
+      end
+    end
+
+    context 'when GROQ_VISION_MODEL is set' do
+      before do
+        allow(ENV).to receive(:fetch).with('GROQ_VISION_MODEL', anything).and_return('meta-llama/vision-test')
+        allow(response_mock).to receive(:status).and_return(200)
+        allow(response_mock).to receive(:body).and_return({ 'choices' => [{ 'message' => { 'content' => '{"odometer_km": null}' } }] })
+      end
+
+      it 'reads with the configured model' do
+        adapter.read_image(image: image, prompt: 'Leia o odômetro')
+
+        expect(connection_mock).to have_received(:post).with('chat/completions', hash_including(model: 'meta-llama/vision-test'))
+      end
+    end
+
+    context 'when Groq answers something other than JSON' do
+      before do
+        allow(response_mock).to receive(:status).and_return(200)
+        allow(response_mock).to receive(:body).and_return({ 'choices' => [{ 'message' => { 'content' => 'não sei' } }] })
+      end
+
+      it 'raises Llm::Error so the next provider is tried' do
+        expect { adapter.read_image(image: image, prompt: 'Leia o odômetro') }.to raise_error(Llm::Error, /JSON/)
+      end
+    end
+
+    context 'when the per-minute token limit is hit' do
+      before do
+        allow(response_mock).to receive(:status).and_return(429)
+        allow(response_mock).to receive(:body).and_return({ 'error' => { 'message' => 'Rate limit reached on tokens per minute (TPM)' } })
+      end
+
+      it 'raises Llm::RateLimitError' do
+        expect { adapter.read_image(image: image, prompt: 'Leia o odômetro') }.to raise_error(Llm::RateLimitError, /tokens per minute/)
+      end
+    end
+  end
+
   describe '#chat against the recorded Groq API' do
     context 'when Groq answers in plain text', vcr: { cassette_name: 'llm/groq/text_answer' } do
       it 'returns a normalized text response' do
@@ -525,6 +599,18 @@ RSpec.describe Llm::Adapters::Groq do
         result = adapter.transcribe(audio: Rack::Test::UploadedFile.new(file_fixture('voice_sample.webm'), 'audio/webm'))
 
         expect(result).to be_a(String).and be_present
+      end
+    end
+  end
+
+  describe '#read_image against the recorded Groq API' do
+    context 'when Groq reads a dashboard photo', vcr: { cassette_name: 'llm/groq/odometer_reading' } do
+      it 'returns the odometer total, not the trip' do
+        photo = Vehicles::OdometerPhoto.parse("data:image/jpeg;base64,#{Base64.strict_encode64(file_fixture('odometer.jpg').binread)}")
+
+        result = adapter.read_image(image: photo, prompt: Rails.root.join('app/services/ai/prompts/odometer_reading.txt').read)
+
+        expect(result).to eq({ 'odometer_km' => 161_482 })
       end
     end
   end
