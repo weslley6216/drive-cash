@@ -1,9 +1,6 @@
 module Goals
   class MonthlyGoalCardComponent < ApplicationComponent
-    BADGE_SIZES = {
-      compact: { box: 'mt-3 px-2.5 py-1.5 gap-1.5', icon: 'w-3 h-3', text: 'text-xs' },
-      wide:    { box: 'mt-4 px-3 py-2 gap-2', icon: 'w-3.5 h-3.5', text: 'text-sm' }
-    }.freeze
+    BADGE_SPACING = { compact: 'mt-3', wide: 'mt-4' }.freeze
 
     def initialize(progress:, variant: :compact)
       @progress = progress
@@ -119,19 +116,17 @@ module Goals
     end
 
     def reached_badge
-      badge('bg-emerald-50 border-emerald-200 text-emerald-700', PhlexIcons::Lucide::Check) do
-        t('goals.index.monthly.reached', surplus: format_currency(@progress[:surplus]))
-      end
+      badge(t('goals.index.monthly.reached', surplus: format_currency(@progress[:surplus])),
+            'bg-emerald-50 border-emerald-200 text-emerald-700', PhlexIcons::Lucide::Check)
     end
 
     def missed_badge
-      badge('bg-rose-50 border-rose-200 text-rose-700') do
-        t('goals.index.monthly.missed', shortfall: format_currency([@progress[:target] - @progress[:current], 0].max))
-      end
+      badge(t('goals.index.monthly.missed', shortfall: format_currency([@progress[:target] - @progress[:current], 0].max)),
+            'bg-rose-50 border-rose-200 text-rose-700')
     end
 
     def tracking_badge
-      badge('bg-slate-50 border-slate-200 text-slate-600', PhlexIcons::Lucide::Clock) { t('goals.index.monthly.tracking') }
+      badge(t('goals.index.monthly.tracking'), 'bg-slate-50 border-slate-200 text-slate-600', PhlexIcons::Lucide::Clock)
     end
 
     def classic_projection_badge
@@ -139,15 +134,11 @@ module Goals
       key = on_track ? 'goals.index.monthly.on_track_projection' : 'goals.index.monthly.at_risk_projection'
       colors = on_track ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-amber-50 border-amber-200 text-amber-700'
 
-      badge(colors, PhlexIcons::Lucide::TrendingUp) { t(key, value: projection_text) }
+      badge(t(key, value: projection_text), colors, PhlexIcons::Lucide::TrendingUp)
     end
 
-    def badge(colors, icon = nil, &)
-      size = BADGE_SIZES.fetch(@variant)
-      div(class: "#{size[:box]} border rounded-lg inline-flex items-center #{colors}") do
-        render icon.new(class: size[:icon], 'stroke-width': '2.5') if icon
-        span(class: "#{size[:text]} font-medium", &)
-      end
+    def badge(text, colors, icon = nil)
+      render Goals::GoalBadgeComponent.new(text:, colors:, size: @variant, spacing: BADGE_SPACING.fetch(@variant), icon:)
     end
 
     def projection_text
