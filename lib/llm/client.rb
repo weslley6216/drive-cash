@@ -8,10 +8,18 @@ module Llm
     def self.transcribe(audio:) = Adapters::Groq.new.transcribe(audio: audio)
 
     def self.chat(messages:, tools: [], system: nil)
+      with_fallback { |adapter| adapter.chat(messages: messages, tools: tools, system: system) }
+    end
+
+    def self.read_image(image:, prompt:)
+      with_fallback { |adapter| adapter.read_image(image: image, prompt: prompt) }
+    end
+
+    private_class_method def self.with_fallback
       last_error = nil
 
       adapter_chain.each do |adapter_class|
-        return adapter_class.new.chat(messages: messages, tools: tools, system: system)
+        return yield(adapter_class.new)
       rescue Llm::RateLimitError => e
         Rails.logger.warn "[LLM] #{adapter_class.name} rate limited: #{e.message}. Trying next provider."
         last_error = e
