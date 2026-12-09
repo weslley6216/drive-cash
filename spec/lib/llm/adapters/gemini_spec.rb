@@ -195,4 +195,71 @@ RSpec.describe Llm::Adapters::Gemini do
       end
     end
   end
+
+  describe '#read_image' do
+    let(:image) { Vehicles::OdometerPhoto.parse("data:image/jpeg;base64,#{Base64.strict_encode64('jpeg-bytes')}") }
+
+    context 'when Gemini answers the JSON asked for' do
+      before do
+        allow(response_mock).to receive(:status).and_return(200)
+        allow(response_mock).to receive(:body).and_return({
+          'candidates' => [{ 'content' => { 'parts' => [{ 'text' => '{"odometer_km": 161482}' }] } }]
+        })
+      end
+
+      it 'returns the parsed JSON answer' do
+        expect(adapter.read_image(image: image, prompt: 'Leia o odômetro')).to eq({ 'odometer_km' => 161_482 })
+      end
+
+      it 'sends the prompt with the inline image and asks for a JSON response' do
+        adapter.read_image(image: image, prompt: 'Leia o odômetro')
+
+        expect(connection_mock).to have_received(:post).with(
+          '/v1beta/models/gemini-test:generateContent?key=fake-key',
+          {
+            contents:         [{ role: 'user', parts: [
+              { text: 'Leia o odômetro' },
+              { inline_data: { mime_type: 'image/jpeg', data: Base64.strict_encode64('jpeg-bytes') } }
+            ] }],
+            generationConfig: { responseMimeType: 'application/json' }
+          }
+        )
+      end
+    end
+
+    context 'when Gemini answers something other than JSON' do
+      before do
+        allow(response_mock).to receive(:status).and_return(200)
+        allow(response_mock).to receive(:body).and_return({
+          'candidates' => [{ 'content' => { 'parts' => [{ 'text' => 'não sei' }] } }]
+        })
+      end
+
+      it 'raises Llm::Error so the next provider is tried' do
+        expect { adapter.read_image(image: image, prompt: 'Leia o odômetro') }.to raise_error(Llm::Error, /JSON/)
+      end
+    end
+
+    context 'when Gemini returns no candidate' do
+      before do
+        allow(response_mock).to receive(:status).and_return(200)
+        allow(response_mock).to receive(:body).and_return({ 'candidates' => [] })
+      end
+
+      it 'raises Llm::Error so the next provider is tried' do
+        expect { adapter.read_image(image: image, prompt: 'Leia o odômetro') }.to raise_error(Llm::Error, /JSON/)
+      end
+    end
+
+    context 'when the API returns 503' do
+      before do
+        allow(response_mock).to receive(:status).and_return(503)
+        allow(response_mock).to receive(:body).and_return({ 'error' => { 'message' => 'High demand' } })
+      end
+
+      it 'raises Llm::RateLimitError' do
+        expect { adapter.read_image(image: image, prompt: 'Leia o odômetro') }.to raise_error(Llm::RateLimitError)
+      end
+    end
+  end
 end
