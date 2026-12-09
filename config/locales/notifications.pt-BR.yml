@@ -44,7 +44,7 @@ pt-BR:
           when: "Quando um item passa de 80% do intervalo ou vence."
         tank_low:
           title: "Tanque no vermelho"
-          when: "Quando o tanque estimado cai abaixo de 1/4 ou você roda além do último abastecimento."
+          when: "Quando você roda além do último tanque."
         goal_reached:
           title: "Meta batida"
           when: "No dia em que você bate uma meta: da semana, do mês ou do ano."

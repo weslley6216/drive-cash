@@ -1,12 +1,10 @@
 module Vehicles
   class TankBalanceCardComponent < ApplicationComponent
     STATUS_STYLES = {
-      negative: { bar_class: 'bg-red-500', num_class: 'text-red-700', chip_class: 'text-red-700 bg-red-100 border-red-200', border_class: 'border-red-200' },
-      empty:    { bar_class: 'bg-red-500', num_class: 'text-red-700', chip_class: 'text-red-700 bg-red-100 border-red-200', border_class: 'border-red-200' },
-      critical: { bar_class: 'bg-red-500', num_class: 'text-red-700', chip_class: 'text-red-700 bg-red-100 border-red-200', border_class: 'border-red-200' },
-      low:      { bar_class: 'bg-orange-500', num_class: 'text-orange-700', chip_class: 'text-orange-700 bg-orange-100 border-orange-200', border_class: 'border-orange-200' },
-      mid:      { bar_class: 'bg-amber-500', num_class: 'text-amber-700', chip_class: 'text-amber-700 bg-amber-100 border-amber-200', border_class: 'border-amber-200' },
-      ok:       { bar_class: 'bg-blue-500', num_class: 'text-slate-900', chip_class: 'text-blue-700 bg-blue-50 border-blue-200', border_class: 'border-slate-100' }
+      negative: { bar_class: 'bg-red-500', num_class: 'text-red-700', chip_class: 'text-red-700 bg-red-100 border-red-200', border_class: 'border-red-200', desktop_border_class: 'border-red-200' },
+      empty:    { bar_class: 'bg-red-500', num_class: 'text-red-700', chip_class: 'text-red-700 bg-red-100 border-red-200', border_class: 'border-red-200', desktop_border_class: 'border-red-200' },
+      low:      { bar_class: 'bg-amber-500', num_class: 'text-amber-700', chip_class: 'text-amber-700 bg-amber-100 border-amber-200', border_class: 'border-amber-200', desktop_border_class: 'border-amber-200' },
+      ok:       { bar_class: 'bg-blue-500', num_class: 'text-slate-900', chip_class: 'text-blue-700 bg-blue-50 border-blue-200', border_class: 'border-slate-100', desktop_border_class: 'border-blue-200' }
     }.freeze
 
     def initialize(balance:, full:, last_fill:, consumed: nil, variant: :mobile)
@@ -30,7 +28,7 @@ module Vehicles
     end
 
     def danger?
-      %i[empty negative critical].include?(@status_key)
+      %i[empty negative].include?(@status_key)
     end
 
     def mobile_card
@@ -43,7 +41,7 @@ module Vehicles
     end
 
     def desktop_card
-      div(class: "bg-white rounded-2xl border-2 #{@style[:border_class]} p-7") do
+      div(class: "bg-white rounded-2xl border-2 #{@style[:desktop_border_class]} p-7") do
         header_row
         desktop_balance_row
       end
@@ -139,7 +137,7 @@ module Vehicles
     def note_line
       if @status_key == :ok
         p(class: 'text-xs mt-2.5 text-slate-500') { last_fill_text }
-      elsif I18n.exists?("vehicle.tank.note.#{@status_key}")
+      else
         p(class: "text-xs mt-2.5 #{@style[:num_class]}") { t("vehicle.tank.note.#{@status_key}") }
       end
     end

@@ -18,6 +18,14 @@ RSpec.describe Notifications::PreferenceRows do
     expect(row.rule).to eq('No máximo 1 por dia, só em dias que você costuma rodar.')
   end
 
+  it 'describes the tank alert as running past the last tank' do
+    rows = described_class.call(settings)
+
+    row = rows.find { |candidate| candidate.kind == 'tank_low' }
+
+    expect(row.rule).to eq('Quando você roda além do último tanque.')
+  end
+
   it 'takes icon and palette from the kind presenter' do
     rows = described_class.call(settings)
     maintenance_due = rows.find { |candidate| candidate.kind == 'maintenance_due' }

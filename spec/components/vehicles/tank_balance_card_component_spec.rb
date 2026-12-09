@@ -11,27 +11,32 @@ RSpec.describe Vehicles::TankBalanceCardComponent, type: :component do
       expect(html).to include('bg-blue-500')
       expect(html).to include('Posto Orense')
       expect(html).to include("R$\u00A0220,00")
+      expect(html).to include('No tanque')
     end
 
-    it 'renders the mid state with amber styling between 50 and 75 percent' do
-      html = view_context.render(described_class.new(balance: 150, full: 260, last_fill: fill))
-
-      expect(html).to include(I18n.t('vehicle.tank.status.mid'))
-      expect(html).to include('bg-amber-500')
-    end
-
-    it 'renders the low state with orange styling between 25 and 50 percent' do
+    it 'calls a tank just above a quarter No tanque without the refill note' do
       html = view_context.render(described_class.new(balance: 80, full: 260, last_fill: fill))
 
-      expect(html).to include(I18n.t('vehicle.tank.status.low'))
-      expect(html).to include('bg-orange-500')
+      expect(html).to include('No tanque')
+      expect(html).to include('bg-blue-500')
+      expect(html).not_to include(I18n.t('vehicle.tank.note.low'))
     end
 
-    it 'renders the critical state with red styling below 25 percent' do
+    it 'renders the low state in amber with the refill note at a quarter or less' do
       html = view_context.render(described_class.new(balance: 30, full: 260, last_fill: fill))
 
-      expect(html).to include(I18n.t('vehicle.tank.status.critical'))
-      expect(html).to include('bg-red-500')
+      expect(html).to include('Saldo baixo')
+      expect(html).to include('Tanque acabando — considere completar.')
+      expect(html).to include('text-amber-700 bg-amber-100 border-amber-200')
+      expect(html).to include('bg-amber-500')
+      expect(html).to include('rounded-xl shadow-sm border border-amber-200')
+      expect(html).to include('bg-blue-600')
+    end
+
+    it 'renders the low state for a positive balance without a full tank' do
+      html = view_context.render(described_class.new(balance: 50, full: nil, last_fill: nil))
+
+      expect(html).to include('Saldo baixo')
     end
 
     it 'renders the empty state note' do
@@ -39,6 +44,7 @@ RSpec.describe Vehicles::TankBalanceCardComponent, type: :component do
 
       expect(html).to include(I18n.t('vehicle.tank.status.empty'))
       expect(html).to include(I18n.t('vehicle.tank.note.empty'))
+      expect(html).to include('bg-red-600')
     end
 
     it 'renders the negative state with a minus sign' do
@@ -92,6 +98,12 @@ RSpec.describe Vehicles::TankBalanceCardComponent, type: :component do
       expect(html).to include('rounded-2xl border-2')
     end
 
+    it 'borders the ok desktop card in blue' do
+      html = view_context.render(described_class.new(balance: 220, full: 260, last_fill: fill, variant: :desktop))
+
+      expect(html).to include('rounded-2xl border-2 border-blue-200')
+    end
+
     context 'with the desktop variant' do
       it 'summarizes the last full tank and the routes consumed since it' do
         html = view_context.render(described_class.new(balance: 125, full: 260, last_fill: fill, consumed: { amount: 135, routes: 3 }, variant: :desktop))
@@ -100,11 +112,12 @@ RSpec.describe Vehicles::TankBalanceCardComponent, type: :component do
         expect(html).to include("<span class=\"text-slate-400\">Consumido R$\u00A0135,00 em 3 rotas</span>")
       end
 
-      it 'keeps the summary instead of the level warning in a danger state' do
+      it 'keeps the summary instead of the refill note in the low state' do
         html = view_context.render(described_class.new(balance: 30, full: 260, last_fill: fill, consumed: { amount: 230, routes: 5 }, variant: :desktop))
 
         expect(html).to include("Consumido R$\u00A0230,00 em 5 rotas")
-        expect(html).not_to include(I18n.t('vehicle.tank.note.critical'))
+        expect(html).to include('rounded-2xl border-2 border-amber-200')
+        expect(html).not_to include(I18n.t('vehicle.tank.note.low'))
       end
 
       it 'counts a single route in the singular' do

@@ -11,7 +11,7 @@ RSpec.describe Vehicles::TankBalanceService do
 
     expect(result[:balance]).to eq(125)
     expect(result[:full]).to eq(260)
-    expect(result[:status_key]).to eq(:low)
+    expect(result[:status_key]).to eq(:ok)
   end
 
   it 'excludes fuel expenses that produced a refueling from the debit' do
