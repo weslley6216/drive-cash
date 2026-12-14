@@ -6,6 +6,9 @@ const ASSETS_TO_CACHE = [
   '/offline.html'
 ];
 
+const TAP_CACHE = 'notification-tap';
+const TAP_KEY = '/notification-tap';
+
 const STATIC_ASSET_PATTERN = /^\/(assets\/|icon[-.])/;
 
 function isNavigationRequest(request) {
@@ -16,6 +19,33 @@ function isStaticAsset(request) {
   const url = new URL(request.url);
   return url.origin === self.location.origin &&
     (STATIC_ASSET_PATTERN.test(url.pathname) || ASSETS_TO_CACHE.includes(url.pathname));
+}
+
+async function rememberTap(url) {
+  const cache = await caches.open(TAP_CACHE);
+  await cache.put(TAP_KEY, Response.json({ url, at: Date.now() }));
+}
+
+async function forgetReachedTap(request) {
+  const cache = await caches.open(TAP_CACHE);
+  const storedTap = await cache.match(TAP_KEY);
+  if (!storedTap) return;
+
+  const tap = await storedTap.json();
+  const reached = new URL(tap.url, self.location.origin).pathname === new URL(request.url).pathname;
+  if (reached) await cache.delete(TAP_KEY);
+}
+
+// iOS lists the window of an app it is still launching, but focus() and navigate() reject there,
+// so the page itself follows the remembered tap (utils/notification_tap.js)
+async function openTap(url) {
+  await rememberTap(url);
+
+  const [client] = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+  if (!client) return clients.openWindow(url);
+
+  client.postMessage({ type: 'notification-tap' });
+  return client.focus().catch(() => {});
 }
 
 // Install - cache assets
@@ -45,6 +75,7 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   if (isNavigationRequest(event.request)) {
+    event.waitUntil(forgetReachedTap(event.request));
     event.respondWith(
       fetch(event.request).catch(() => caches.match('/offline.html'))
     );
@@ -97,15 +128,5 @@ self.addEventListener('notificationclick', (event) => {
   const tappedAction = event.notification.data.actions.find((action) => action.action === event.action);
   const url = tappedAction ? tappedAction.url : event.notification.data.url;
 
-  event.waitUntil(
-    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
-      const client = windowClients[0];
-      if (client) {
-        client.focus();
-        return client.navigate(url);
-      }
-
-      return clients.openWindow(url);
-    })
-  );
+  event.waitUntil(openTap(url));
 });

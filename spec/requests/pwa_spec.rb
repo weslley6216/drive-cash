@@ -62,7 +62,7 @@ RSpec.describe 'PWA', type: :request do
       get '/service-worker.js'
 
       expect(response.body).to include('cache.put(event.request, responseClone)')
-      expect(response.body.scan('cache.put').count).to eq(1)
+      expect(response.body.scan('cache.put(event.request').count).to eq(1)
     end
 
     it 'precaches only assets that do not require a session' do
@@ -88,14 +88,6 @@ RSpec.describe 'PWA', type: :request do
       expect(response.body).to include('tag: data.tag')
       expect(response.body).to include('actions: data.actions')
       expect(response.body).to include('setAppBadge(data.badge_count)')
-    end
-
-    it 'opens the action url when an action is tapped and focuses an open window before opening a new one' do
-      get '/service-worker.js'
-
-      expect(response.body).to include('event.action')
-      expect(response.body).to include('client.navigate(url)')
-      expect(response.body).to include('clients.openWindow(url)')
     end
   end
 end

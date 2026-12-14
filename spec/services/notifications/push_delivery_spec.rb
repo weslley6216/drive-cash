@@ -17,6 +17,16 @@ RSpec.describe Notifications::PushDelivery do
     expect(notification.reload.pushed_at).to be_present
   end
 
+  it 'logs which notification reached which device' do
+    phone = create(:push_subscription, user: user, endpoint: 'https://push.example/phone')
+    stub_request(:post, phone.endpoint).to_return(status: 201)
+    allow(Rails.logger).to receive(:info)
+
+    described_class.call(notification, badge_count: 1)
+
+    expect(Rails.logger).to have_received(:info).with("[Push] notification #{notification.id} (log_reminder) sent to subscription #{phone.id}")
+  end
+
   it 'removes a subscription the push service reports gone and keeps delivering to the other devices' do
     gone = create(:push_subscription, user: user, endpoint: 'https://push.example/gone')
     alive = create(:push_subscription, user: user, endpoint: 'https://push.example/alive')
