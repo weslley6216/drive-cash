@@ -193,6 +193,20 @@ RSpec.describe 'Goals', type: :request do
         expect(flash[:alert]).to eq(I18n.t('goals.index.locked_not_editable'))
       end
     end
+
+    context 'when the running goal was hit and slipped back below the target' do
+      before do
+        create(:earning, user: current_user, amount: 5000, date: Date.current.beginning_of_month)
+        create(:expense, user: current_user, amount: 10, date: Date.current.end_of_month, paid: true)
+      end
+
+      it 'redirects to goals and does not render the edit modal' do
+        get edit_goal_path(goal)
+
+        expect(response).to redirect_to(goals_path)
+        expect(flash[:alert]).to eq(I18n.t('goals.index.locked_not_editable'))
+      end
+    end
   end
 
   describe 'PATCH /goals/:id' do

@@ -1,7 +1,8 @@
 module Goals
   class EditLock
     def self.call(goal)
-      goal.locked_by?(DailyTotals.for_goals(user: goal.user, goals: [goal]).metric_for(goal))
+      totals = DailyTotals.for_goals(user: goal.user, goals: [goal])
+      goal.locked_by?(FirstHit.new(goal: goal, totals: totals).day)
     end
   end
 end

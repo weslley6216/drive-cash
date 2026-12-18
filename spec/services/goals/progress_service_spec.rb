@@ -53,6 +53,7 @@ RSpec.describe Goals::ProgressService do
         result = described_class.new(user: user, date: reference_date).call
 
         expect(result[:monthly][:locked]).to be(false)
+        expect(result[:monthly]).to include(hit_on: nil, slipped: false)
       end
 
       it 'flags on_track when projection reaches target' do
@@ -80,6 +81,35 @@ RSpec.describe Goals::ProgressService do
           result = described_class.new(user: user, date: reference_date).call
 
           expect(result[:monthly][:locked]).to be(true)
+        end
+      end
+
+      context 'when the goal was hit and then slipped below the target' do
+        before do
+          create(:earning, user: user, date: Date.new(2026, 6, 10), amount: 4600)
+          create(:expense, user: user, date: Date.new(2026, 6, 12), amount: 200, paid: true)
+        end
+
+        it 'keeps the real result, dates the first hit and flags the slip' do
+          result = described_class.new(user: user, date: reference_date).call
+
+          expect(result[:monthly]).to include(current: 5900, reached: false, hit_on: Date.new(2026, 6, 10), slipped: true)
+        end
+
+        it 'keeps the slipped goal locked against edits' do
+          travel_to reference_date
+
+          result = described_class.new(user: user, date: reference_date).call
+
+          expect(result[:monthly][:locked]).to be(true)
+        end
+
+        it 'flags the goal reached again once the result climbs back over the target' do
+          create(:earning, user: user, date: Date.new(2026, 6, 14), amount: 300)
+
+          result = described_class.new(user: user, date: reference_date).call
+
+          expect(result[:monthly]).to include(current: 6200, reached: true, hit_on: Date.new(2026, 6, 10), slipped: false)
         end
       end
 
@@ -144,6 +174,23 @@ RSpec.describe Goals::ProgressService do
         result = described_class.new(user: user, date: Date.new(2026, 6, 10)).call
 
         expect(result[:weekly][:current]).to eq(500)
+      end
+    end
+
+    context 'with a weekly profit goal hit and then slipped below the target' do
+      before do
+        create(:goal, user: user, kind: 'weekly', metric: 'profit', target_amount: 900,
+                      period_start: Date.new(2026, 6, 8), period_end: Date.new(2026, 6, 14))
+        create(:earning, user: user, date: Date.new(2026, 6, 8), amount: 1000)
+        create(:expense, user: user, date: Date.new(2026, 6, 9), amount: 200, paid: true)
+      end
+
+      it 'keeps the slipped weekly goal locked against edits' do
+        travel_to Date.new(2026, 6, 10)
+
+        result = described_class.new(user: user, date: Date.new(2026, 6, 10)).call
+
+        expect(result[:weekly]).to include(current: 800, slipped: true, locked: true)
       end
     end
 
