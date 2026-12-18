@@ -40,6 +40,18 @@ RSpec.describe Goals::ProgressRingComponent, type: :component do
       expect(output).to include('>0<span')
     end
 
+    it 'rounds down a goal just short of the target so it never reads 100' do
+      output = view_context.render(described_class.new(percent: 99.78))
+
+      expect(output).to include('>99<span')
+    end
+
+    it 'shows 100 once the goal reaches the target exactly' do
+      output = view_context.render(described_class.new(percent: 100))
+
+      expect(output).to include('>100<span')
+    end
+
     it 'accepts string-like numeric input' do
       output = view_context.render(described_class.new(percent: '42'))
 

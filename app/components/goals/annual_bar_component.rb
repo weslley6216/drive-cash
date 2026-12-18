@@ -109,11 +109,11 @@ module Goals
     end
 
     def percent_label
-      "#{format_percentage(@progress[:percent].to_f)}%"
+      "#{format_percentage(@progress[:percent].to_f.floor(1))}%"
     end
 
     def width
-      @progress[:percent].to_f.clamp(0, 100).round
+      @progress[:percent].to_f.clamp(0, 100).floor
     end
 
     def metric_name

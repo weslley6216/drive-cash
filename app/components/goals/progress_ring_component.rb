@@ -26,7 +26,7 @@ module Goals
             yield
           else
             span(class: 'text-2xl font-bold text-slate-800') do
-              plain @percent.round.to_s
+              plain @percent.floor.to_s
               span(class: 'text-sm font-medium text-slate-500') { '%' }
             end
           end

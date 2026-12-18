@@ -34,6 +34,20 @@ RSpec.describe Goals::AnnualBarComponent, type: :component do
     expect(html).to include('25,0%')
   end
 
+  context 'when the goal is a hair short of the target' do
+    let(:progress) do
+      { goal: goal, current: 79_970, target: 80_000, percent: 99.9625, days_remaining: 199 }
+    end
+
+    it 'rounds the percentage down so it never reads 100' do
+      expect(html).to include('99,9%')
+    end
+
+    it 'keeps the bar width short of full' do
+      expect(html).to include('width: 99%')
+    end
+  end
+
   it 'keeps the percent line and no badge while the goal is running' do
     expect(html).to include('25,0%')
     expect(html).not_to include('bg-emerald-50')
