@@ -61,6 +61,18 @@ RSpec.describe 'Home', type: :system, js: true do
     expect(page).to fit_the_phone_width
   end
 
+  it 'swaps the projection for the amber hit-on chip on the month goal card on a phone' do
+    create(:goal, user: current_user, kind: 'monthly', target_amount: 5000,
+                  period_start: Date.new(2026, 5, 1), period_end: Date.new(2026, 5, 31))
+    create(:earning, user: current_user, date: Date.new(2026, 5, 17), amount: 5000)
+    create(:expense, user: current_user, date: Date.new(2026, 5, 20), amount: 300, category: 'maintenance')
+
+    visit root_path
+
+    expect(page).to have_text('Bateu em 17/05 · faltam R$ 135,00 de novo')
+    expect(page).to fit_the_phone_width
+  end
+
   it 'opens the account hub from the header avatar on a phone' do
     visit root_path
 

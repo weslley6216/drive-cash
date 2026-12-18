@@ -159,6 +159,35 @@ RSpec.describe Goals::MonthlyGoalCardComponent, type: :component do
     end
   end
 
+  context 'when the goal was hit and then slipped below the target' do
+    let(:slipped_progress) do
+      progress.merge(current: 5950, percent: 99, hit_on: Date.new(2026, 6, 12), slipped: true, locked: true)
+    end
+
+    it 'swaps the projection for the amber hit-on chip with what is missing again' do
+      html = view_context.render(described_class.new(progress: slipped_progress))
+
+      expect(html).to include(I18n.t('goals.index.monthly.slipped', hit_on: '12/06', missing: "R$\u00A050,00"))
+      expect(html).to include('bg-amber-50 border-amber-200 text-amber-700')
+      expect(html).to include(PhlexIcons::Lucide::RotateCcw.new(class: 'w-3 h-3', 'stroke-width': '2.5').call)
+      expect(html).not_to include(I18n.t('goals.index.monthly.at_risk_projection', value: "R$\u00A03.000"))
+    end
+
+    it 'renders the wide chip on the desktop hero' do
+      html = view_context.render(described_class.new(progress: slipped_progress, variant: :wide))
+
+      expect(html).to include(I18n.t('goals.index.monthly.slipped', hit_on: '12/06', missing: "R$\u00A050,00"))
+      expect(html).to include(PhlexIcons::Lucide::RotateCcw.new(class: 'w-3.5 h-3.5', 'stroke-width': '2.5').call)
+    end
+
+    it 'keeps the missed badge for an ended goal that was hit and slipped' do
+      html = view_context.render(described_class.new(progress: slipped_progress.merge(ended: true)))
+
+      expect(html).to include(I18n.t('goals.index.monthly.missed', shortfall: "R$\u00A050,00"))
+      expect(html).not_to include(I18n.t('goals.index.monthly.slipped', hit_on: '12/06', missing: "R$\u00A050,00"))
+    end
+  end
+
   it 'uses daily_pace for the current_pace metric' do
     html = view_context.render(described_class.new(progress: progress))
 
