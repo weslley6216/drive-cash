@@ -44,8 +44,8 @@ class Goal < ApplicationRecord
     amount >= target_amount
   end
 
-  def locked_by?(amount)
-    ended? || reached_by?(amount)
+  def locked_by?(hit_on)
+    ended? || hit_on.present?
   end
 
   def next_period

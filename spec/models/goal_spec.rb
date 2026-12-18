@@ -133,19 +133,19 @@ RSpec.describe Goal, type: :model do
       build(:goal, target_amount: 5000, period_start: Date.current.beginning_of_month, period_end: Date.current.end_of_month)
     end
 
-    it 'leaves a running goal below the target open' do
-      expect(running_goal.locked_by?(4999.99)).to be(false)
+    it 'leaves a running goal that was never hit open' do
+      expect(running_goal.locked_by?(nil)).to be(false)
     end
 
-    it 'locks a running goal once the amount meets the target' do
-      expect(running_goal.locked_by?(5000)).to be(true)
+    it 'locks a running goal from the day it was first hit' do
+      expect(running_goal.locked_by?(Date.current.beginning_of_month)).to be(true)
     end
 
-    it 'locks an ended goal even below the target' do
+    it 'locks an ended goal that was never hit' do
       goal = build(:goal, target_amount: 5000, period_start: Date.current.prev_month.beginning_of_month,
                           period_end: Date.current.prev_month.end_of_month)
 
-      expect(goal.locked_by?(0)).to be(true)
+      expect(goal.locked_by?(nil)).to be(true)
     end
   end
 

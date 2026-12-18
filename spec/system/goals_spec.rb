@@ -167,6 +167,32 @@ RSpec.describe 'Goals', type: :system, js: true do
     end
   end
 
+  context 'with the month goal hit on the 17th and slipped below it by a later expense' do
+    before do
+      create(:earning, user: current_user, amount: 5004.05, date: Date.new(2026, 5, 17))
+      create(:expense, user: current_user, amount: 44.85, date: Date.new(2026, 5, 20), category: 'maintenance')
+      create(:goal, user: current_user, kind: 'monthly', target_amount: 5000,
+             period_start: Date.new(2026, 5, 1), period_end: Date.new(2026, 5, 31))
+    end
+
+    it 'swaps the projection for the amber hit-on chip and hides the pencil on a phone' do
+      visit goals_path
+
+      expect(page).to have_text('Bateu em 17/05 · faltam R$ 40,80 de novo')
+      expect(page).to have_no_css("a[href='#{edit_goal_path(current_user.goals.first)}']")
+      expect(page).to fit_the_phone_width
+    end
+
+    it 'swaps the projection for the amber hit-on chip and hides the pencil on a desktop screen' do
+      emulate_desktop_screen
+
+      visit goals_path
+
+      expect(page).to have_text('Bateu em 17/05 · faltam R$ 40,80 de novo')
+      expect(page).to have_no_css("a[href='#{edit_goal_path(current_user.goals.first)}']")
+    end
+  end
+
   it 'shows the empty block without the past goals section on a phone' do
     visit goals_path
 

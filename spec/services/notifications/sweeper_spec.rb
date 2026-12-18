@@ -80,4 +80,18 @@ RSpec.describe Notifications::Sweeper do
 
     expect(user.notifications.where(kind: 'goal_missed').count).to eq(1)
   end
+
+  it 'notifies a reached goal once even after it slips and climbs back over the target' do
+    create(:goal, user: user, kind: 'monthly', metric: 'profit', target_amount: 1_000,
+                  period_start: Date.new(2026, 7, 1), period_end: Date.new(2026, 7, 31))
+    create(:earning, user: user, date: Date.new(2026, 7, 6), amount: 1_000)
+    described_class.new(user: user, date: Date.new(2026, 7, 14)).call
+    create(:expense, user: user, date: Date.new(2026, 7, 14), amount: 50, paid: true)
+    described_class.new(user: user, date: Date.new(2026, 7, 15)).call
+    create(:earning, user: user, date: Date.new(2026, 7, 15), amount: 100)
+
+    described_class.new(user: user, date: Date.new(2026, 7, 16)).call
+
+    expect(user.notifications.where(kind: 'goal_reached').count).to eq(1)
+  end
 end

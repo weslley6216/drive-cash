@@ -29,6 +29,7 @@ pt-BR:
         at_risk_projection: "Em risco · projeção %{value}"
         reached: "Meta batida · +%{surplus} acima da meta"
         missed: "❌ Meta não batida · %{shortfall} abaixo da meta"
+        slipped: "Bateu em %{hit_on} · faltam %{missing} de novo"
         tracking: "Acompanhando…"
         remaining: "Faltam"
         per_day: "Por dia"

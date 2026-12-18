@@ -52,7 +52,7 @@ module Goals
 
     def wide_metrics
       div(class: 'grid grid-cols-3 gap-4') do
-        wide_metric(t('goals.index.monthly.remaining'), format_currency([@progress[:target] - @progress[:current], 0].max))
+        wide_metric(t('goals.index.monthly.remaining'), format_currency(shortfall))
         wide_metric(t('goals.index.monthly.per_day'), format_currency(@progress[:remaining_per_day]))
         wide_metric(t('goals.index.monthly.current_pace'), format_currency(pace))
       end
@@ -112,6 +112,7 @@ module Goals
     def projection_badge
       return reached_badge if @progress[:reached]
       return missed_badge if @progress[:ended]
+      return slipped_badge if @progress[:slipped]
       return tracking_badge if @progress[:tracking]
 
       classic_projection_badge
@@ -123,8 +124,13 @@ module Goals
     end
 
     def missed_badge
-      badge(t('goals.index.monthly.missed', shortfall: format_currency([@progress[:target] - @progress[:current], 0].max)),
+      badge(t('goals.index.monthly.missed', shortfall: format_currency(shortfall)),
             'bg-rose-50 border-rose-200 text-rose-700')
+    end
+
+    def slipped_badge
+      badge(t('goals.index.monthly.slipped', hit_on: l(@progress[:hit_on], format: :day_month), missing: format_currency(shortfall)),
+            'bg-amber-50 border-amber-200 text-amber-700', PhlexIcons::Lucide::RotateCcw)
     end
 
     def tracking_badge
@@ -153,7 +159,7 @@ module Goals
 
     def metrics_grid
       div(class: 'mt-4 pt-4 border-t border-slate-100 grid grid-cols-3 gap-3') do
-        metric_block(t('goals.index.monthly.remaining'), format_currency([@progress[:target] - @progress[:current], 0].max))
+        metric_block(t('goals.index.monthly.remaining'), format_currency(shortfall))
         metric_block(t('goals.index.monthly.per_day'), format_currency(@progress[:remaining_per_day]), middle: true)
         metric_block(t('goals.index.monthly.current_pace'), format_currency(pace))
       end
@@ -169,6 +175,10 @@ module Goals
 
     def pace
       @progress[:daily_pace] || 0
+    end
+
+    def shortfall
+      [@progress[:target] - @progress[:current], 0].max
     end
   end
 end

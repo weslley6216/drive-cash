@@ -28,10 +28,7 @@ module Goals
 
       totals = DailyTotals.for_goals(user: @user, goals: goals)
 
-      goals.map do |goal|
-        current = totals.metric_for(goal)
-        base_progress(goal, current)
-      end
+      goals.map { |goal| base_progress(goal, totals) }
     end
 
     private
@@ -40,20 +37,26 @@ module Goals
       goal = @user.goals.for_kind(kind).active_at(@date).first
       return nil unless goal
 
-      base = base_progress(goal, compute_metric_for_period(goal))
-      goal.kind_weekly? ? base.merge(days: days_breakdown(goal)) : base.merge(projection_for(goal, base[:current]))
+      totals = totals_for(goal.period_start..goal.period_end)
+      base = base_progress(goal, totals)
+      goal.kind_weekly? ? base.merge(days: days_breakdown(goal, totals)) : base.merge(projection_for(goal, base[:current]))
     end
 
-    def base_progress(goal, current)
+    def base_progress(goal, totals)
       target = goal.target_amount
+      current = totals.metric_for(goal)
+      hit_on = FirstHit.new(goal: goal, totals: totals).day
+      reached = goal.reached_by?(current)
 
       {
         goal:    goal,
         current: current,
         target:  target,
         percent: target.zero? ? 0 : (current / target * 100),
-        reached: goal.reached_by?(current),
-        locked:  goal.locked_by?(current)
+        reached: reached,
+        hit_on:  hit_on,
+        slipped: hit_on.present? && !reached,
+        locked:  goal.locked_by?(hit_on)
       }
     end
 
@@ -89,14 +92,8 @@ module Goals
       [(target - current) / days_remaining, 0].max
     end
 
-    def compute_metric_for_period(goal)
+    def days_breakdown(goal, totals)
       range = goal.period_start..goal.period_end
-      totals_for(range).metric_for(goal)
-    end
-
-    def days_breakdown(goal)
-      range = goal.period_start..goal.period_end
-      totals = totals_for(range)
 
       range.map do |day|
         { date: day, today: day == @date, done: day < @date, value: totals.metric_on(goal, day) }

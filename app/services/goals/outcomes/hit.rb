@@ -36,8 +36,7 @@ module Goals
       private
 
       def hit_on
-        running = 0
-        period.find { |day| @goal.reached_by?(running += @totals.metric_on(@goal, day)) }
+        Goals::FirstHit.new(goal: @goal, totals: @totals).day
       end
     end
   end
