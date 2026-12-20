@@ -29,7 +29,7 @@ gem 'tailwindcss-rails'
 gem 'turbo-rails'
 
 # Phlex for components
-gem 'phlex-rails', '~> 2.4.0'
+gem 'phlex-rails', '~> 3.0.0'
 gem 'phlex-icons-lucide', '~> 2.56'
 
 gem 'bootsnap', require: false
